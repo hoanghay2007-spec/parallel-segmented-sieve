@@ -1,0 +1,60 @@
+
+#ifndef SIEVE_COMMON_HPP
+#define SIEVE_COMMON_HPP
+
+#include <cstdint>
+#include <cstddef>
+#include <vector>
+
+namespace sieve {
+
+// Kiểu dữ liệu chung
+using Limit = std::uint64_t;
+using Prime = std::uint32_t;
+using PrimeList = std::vector<Prime>;
+
+// Chính sách phân phối công việc
+enum class SchedulePolicy {
+    Static,
+    Dynamic
+};
+
+// Chế độ xuất kết quả
+enum class OutputMode {
+    CountOnly,
+    CollectPrimes
+};
+
+// Cấu hình đầu vào cho các thuật toán
+struct SieveConfig {
+    Limit n = 0;
+
+    // Dung lượng buffer đánh dấu mỗi segment (byte)
+    std::size_t segment_bytes = 32 * 1024;
+
+    // Số luồng OpenMP
+    int num_threads = 1;
+
+    SchedulePolicy schedule = SchedulePolicy::Static;
+
+    // Chunk size dành riêng cho V2
+    int v2_mark_chunk_size = 1;
+
+    // Chunk size dành riêng cho V3-P
+    int v3_segment_chunk_size = 1;
+
+    OutputMode output_mode = OutputMode::CountOnly;
+};
+
+// Kết quả và thời gian của thuật toán
+struct SieveResult {
+    std::uint64_t count = 0;
+    PrimeList primes;
+
+    double init_ms = 0.0;
+    double compute_ms = 0.0;
+};
+
+} // namespace sieve
+
+#endif // SIEVE_COMMON_HPP
