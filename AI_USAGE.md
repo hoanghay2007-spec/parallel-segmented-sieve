@@ -19,6 +19,19 @@ Nhóm cam kết khai báo trung thực các nội dung được AI hỗ trợ. M
 - **Kiểm chứng:** Đối chiếu với yêu cầu B.1, B.2 và Chủ đề 3 trong đề bài; kiểm tra các nội dung hướng dẫn không khẳng định những chức năng chưa được triển khai.
 - **Commit/issue liên quan:** [Bổ sung sau khi commit]
 
+### 2. Cài đặt cấu hình OpenMP scheduling
+
+- **Thời gian:** 2026-12-05
+- **Người sử dụng:** Lê Thị Thu Hiền
+- **Công cụ/mô hình:** Claude Code – Claude Sonnet 5.5
+- **Mục đích:** Cài đặt hàm `configure_openmp_schedule` theo interface trong `include/sieve/scheduling.hpp`.
+- **Prompt hoặc tóm tắt prompt:** Làm phần việc scheduling được phân công theo kế hoạch từng bước nhỏ: viết mã, build, chạy thử và giải thích.
+- **Kết quả:** AI viết mã trong `src/common/scheduling.cpp`: kiểm tra `chunk_size >= 1`, đặt lịch static/dynamic bằng `omp_set_schedule`.
+- **Phần đã sử dụng:** Toàn bộ mã của `src/common/scheduling.cpp`.
+- **Chỉnh sửa của nhóm:** [Hiền bổ sung sau khi rà soát; ghi "Không" nếu không sửa]
+- **Kiểm chứng:** AI build bằng g++ 16.2.0 (`-std=c++17 -O2 -fopenmp -Wall -Wextra -Wpedantic`), không có cảnh báo; chương trình thử tạm (không đưa vào repo) đạt: `omp_get_schedule` đúng policy và chunk, vòng lặp `schedule(runtime)` với static chunk 3 và 4 thread chia đúng, chunk 0 và -1 bị từ chối. Chưa thử phân phối của dynamic và chưa tích hợp với V2/V3-P.
+- **Commit/issue liên quan:** [Bổ sung sau khi commit]
+
 ## Tuyên bố
 
 Nhóm chịu trách nhiệm về tính đúng đắn, bản quyền, số liệu thực nghiệm và mọi nội dung đã nộp.
