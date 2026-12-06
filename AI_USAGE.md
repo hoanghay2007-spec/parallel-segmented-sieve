@@ -30,6 +30,19 @@ Nhóm cam kết khai báo trung thực các nội dung được AI hỗ trợ. M
 - **Phần đã sử dụng:** Toàn bộ mã của `src/common/scheduling.cpp`.
 - **Chỉnh sửa của nhóm:** [Hiền bổ sung sau khi rà soát; ghi "Không" nếu không sửa]
 - **Kiểm chứng:** AI build bằng g++ 16.2.0 (`-std=c++17 -O2 -fopenmp -Wall -Wextra -Wpedantic`), không có cảnh báo; chương trình thử tạm (không đưa vào repo) đạt: `omp_get_schedule` đúng policy và chunk, vòng lặp `schedule(runtime)` với static chunk 3 và 4 thread chia đúng, chunk 0 và -1 bị từ chối. Chưa thử phân phối của dynamic và chưa tích hợp với V2/V3-P.
+- **Commit/issue liên quan:** 2b81335
+
+### 3. Ma trận thí nghiệm và môi trường đo
+
+- **Thời gian:** 2026-12-07
+- **Người sử dụng:** Lê Thị Thu Hiền
+- **Công cụ/mô hình:** Claude Code – Claude Sonnet 5.5
+- **Mục đích:** Bổ sung `docs/experiments.md` trước khi viết benchmark.
+- **Prompt hoặc tóm tắt prompt:** Làm bước tiếp theo trong kế hoạch: ghi môi trường đo và ma trận thí nghiệm.
+- **Kết quả:** AI soạn ma trận E1-E6 (mục 3.1), đề xuất ranh giới đo (5.1), bảng môi trường (8.1) và quy tắc đo trên nhiều máy (8.2).
+- **Phần đã sử dụng:** Các mục 3.1, 5.1, 8.1, 8.2.
+- **Chỉnh sửa của nhóm:** [Hiền bổ sung sau khi rà soát; ghi "Không" nếu không sửa]
+- **Kiểm chứng:** AI lấy thông số máy và phiên bản công cụ bằng lệnh trên máy đo. Ma trận và ranh giới đo là đề xuất, chưa chạy thử và chưa được nhóm xác nhận.
 - **Commit/issue liên quan:** [Bổ sung sau khi commit]
 
 ## Tuyên bố
