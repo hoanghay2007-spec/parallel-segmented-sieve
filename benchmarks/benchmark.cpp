@@ -1,1 +1,182 @@
-﻿// TODO (Hien): Implement benchmark driver.
+﻿#include "sieve/common.hpp"
+
+#include <charconv>
+#include <cstdint>
+#include <iostream>
+#include <limits>
+#include <stdexcept>
+#include <string>
+#include <system_error>
+
+namespace {
+
+enum class Variant { V1, V2, V3S, V3P };
+
+struct Options {
+    Variant variant = Variant::V1;
+    sieve::SieveConfig config;
+    bool show_help = false;
+};
+
+const char* const kUsage =
+    "Usage: benchmark --variant <v1|v2|v3s|v3p> --n <N> [options]\n"
+    "  --threads <T>                 default: 1 for v1/v3s, 8 for v2/v3p\n"
+    "  --segment-bytes <B>           default: 32768\n"
+    "  --schedule <static|dynamic>   default: static\n"
+    "  --chunk <C>                   default: 16384 for v2, 1 for v3p\n"
+    "  --output <count|collect>      default: count\n"
+    "  --help\n";
+
+// Đọc số nguyên trong [min, max]. Từ chối chuỗi có ký tự thừa như "10abc"
+// để cấu hình chạy luôn đúng với cấu hình người dùng đã gõ.
+std::uint64_t parse_integer(const std::string& name, const std::string& text,
+                            std::uint64_t min, std::uint64_t max) {
+    std::uint64_t value = 0;
+    const char* const end = text.data() + text.size();
+    const auto [ptr, ec] = std::from_chars(text.data(), end, value);
+    if (ec != std::errc{} || ptr != end || value < min || value > max) {
+        throw std::invalid_argument(
+            name + " must be an integer in [" + std::to_string(min) + ", " +
+            std::to_string(max) + "], got '" + text + "'");
+    }
+    return value;
+}
+
+Variant parse_variant(const std::string& text) {
+    if (text == "v1") return Variant::V1;
+    if (text == "v2") return Variant::V2;
+    if (text == "v3s") return Variant::V3S;
+    if (text == "v3p") return Variant::V3P;
+    throw std::invalid_argument("unknown variant '" + text + "'");
+}
+
+const char* variant_name(Variant variant) {
+    switch (variant) {
+        case Variant::V1: return "v1";
+        case Variant::V2: return "v2";
+        case Variant::V3S: return "v3s";
+        case Variant::V3P: return "v3p";
+    }
+    return "unknown";
+}
+
+Options parse_options(int argc, char** argv) {
+    constexpr std::uint64_t kMaxInt = std::numeric_limits<int>::max();
+    // Prime là uint32_t nên N không được vượt quá giới hạn của kiểu này.
+    constexpr std::uint64_t kMaxN = std::numeric_limits<sieve::Prime>::max();
+
+    Options options;
+    sieve::SieveConfig& config = options.config;
+    bool has_variant = false;
+    bool has_n = false;
+    int threads = 0;  // 0: người dùng không truyền, dùng mặc định
+    int chunk = 0;
+
+    for (int i = 1; i < argc; ++i) {
+        const std::string name = argv[i];
+        if (name == "--help") {
+            options.show_help = true;
+            return options;
+        }
+        if (i + 1 >= argc) {
+            throw std::invalid_argument("unknown option or missing value: " + name);
+        }
+        const std::string value = argv[++i];
+
+        if (name == "--variant") {
+            options.variant = parse_variant(value);
+            has_variant = true;
+        } else if (name == "--n") {
+            config.n = parse_integer(name, value, 0, kMaxN);
+            has_n = true;
+        } else if (name == "--threads") {
+            threads = static_cast<int>(parse_integer(name, value, 1, kMaxInt));
+        } else if (name == "--segment-bytes") {
+            config.segment_bytes =
+                static_cast<std::size_t>(parse_integer(name, value, 1, kMaxInt));
+        } else if (name == "--schedule") {
+            if (value == "static") {
+                config.schedule = sieve::SchedulePolicy::Static;
+            } else if (value == "dynamic") {
+                config.schedule = sieve::SchedulePolicy::Dynamic;
+            } else {
+                throw std::invalid_argument("unknown schedule '" + value + "'");
+            }
+        } else if (name == "--chunk") {
+            chunk = static_cast<int>(parse_integer(name, value, 1, kMaxInt));
+        } else if (name == "--output") {
+            if (value == "count") {
+                config.output_mode = sieve::OutputMode::CountOnly;
+            } else if (value == "collect") {
+                config.output_mode = sieve::OutputMode::CollectPrimes;
+            } else {
+                throw std::invalid_argument("unknown output mode '" + value + "'");
+            }
+        } else {
+            throw std::invalid_argument("unknown option '" + name + "'");
+        }
+    }
+
+    if (!has_variant || !has_n) {
+        throw std::invalid_argument("--variant and --n are required");
+    }
+
+    // Áp dụng mặc định sau vòng lặp vì chúng phụ thuộc vào variant,
+    // trong khi các tham số có thể được truyền theo thứ tự bất kỳ.
+    const bool is_serial =
+        options.variant == Variant::V1 || options.variant == Variant::V3S;
+    if (is_serial && threads > 1) {
+        throw std::invalid_argument("v1 and v3s only run with 1 thread");
+    }
+    config.num_threads = threads != 0 ? threads : (is_serial ? 1 : 8);
+
+    // Đơn vị chunk của V2 và V3-P khác nhau nên lưu vào hai trường riêng.
+    config.v2_mark_chunk_size = 16384;
+    config.v3_segment_chunk_size = 1;
+    if (chunk != 0) {
+        if (options.variant == Variant::V2) {
+            config.v2_mark_chunk_size = chunk;
+        } else if (options.variant == Variant::V3P) {
+            config.v3_segment_chunk_size = chunk;
+        } else {
+            throw std::invalid_argument("--chunk only applies to v2 and v3p");
+        }
+    }
+    return options;
+}
+
+void print_config(const Options& options) {
+    const sieve::SieveConfig& config = options.config;
+    std::cout << "variant=" << variant_name(options.variant) << '\n'
+              << "n=" << config.n << '\n'
+              << "threads=" << config.num_threads << '\n'
+              << "segment_bytes=" << config.segment_bytes << '\n'
+              << "schedule="
+              << (config.schedule == sieve::SchedulePolicy::Static ? "static"
+                                                                   : "dynamic")
+              << '\n'
+              << "v2_mark_chunk=" << config.v2_mark_chunk_size << '\n'
+              << "v3_segment_chunk=" << config.v3_segment_chunk_size << '\n'
+              << "output="
+              << (config.output_mode == sieve::OutputMode::CountOnly ? "count"
+                                                                     : "collect")
+              << '\n';
+}
+
+} // namespace
+
+int main(int argc, char** argv) {
+    try {
+        const Options options = parse_options(argc, argv);
+        if (options.show_help) {
+            std::cout << kUsage;
+            return 0;
+        }
+        // TODO (Hien): gọi hàm sàng, đo thời gian và in một dòng CSV.
+        print_config(options);
+        return 0;
+    } catch (const std::exception& error) {
+        std::cerr << "error: " << error.what() << "\n\n" << kUsage;
+        return 2;
+    }
+}

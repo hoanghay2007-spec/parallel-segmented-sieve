@@ -45,6 +45,19 @@ Nhóm cam kết khai báo trung thực các nội dung được AI hỗ trợ. M
 - **Kiểm chứng:** AI lấy thông số máy và phiên bản công cụ bằng lệnh trên máy đo. Ma trận và ranh giới đo là đề xuất, chưa chạy thử và chưa được nhóm xác nhận.
 - **Commit/issue liên quan:** b2e2884
 
+### 4. Đọc tham số dòng lệnh cho chương trình benchmark
+
+- **Thời gian:** 2026-12-16
+- **Người sử dụng:** Lê Thị Thu Hiền
+- **Công cụ/mô hình:** Claude Code – Claude Opus 5.5
+- **Mục đích:** Viết bước đầu tiên của `benchmarks/benchmark.cpp`.
+- **Prompt hoặc tóm tắt prompt:** Làm tiếp phần benchmark theo từng bước nhỏ, bắt đầu từ đọc tham số.
+- **Kết quả:** AI viết mã đọc và kiểm tra variant, N, threads, segment, schedule, chunk, output mode; in lại cấu hình. Chưa gọi hàm sàng và chưa đo thời gian.
+- **Phần đã sử dụng:** Toàn bộ mã của `benchmarks/benchmark.cpp`.
+- **Chỉnh sửa của nhóm:** [Hiền bổ sung sau khi rà soát; ghi "Không" nếu không sửa]
+- **Kiểm chứng:** AI build bằng MSVC (`/std:c++17 /W4 /permissive-`), không có cảnh báo từ trình biên dịch; chạy thử 3 cấu hình hợp lệ và 11 trường hợp sai tham số, kết quả đúng như mong đợi. Chưa build bằng g++ và chưa thêm vào CMake.
+- **Commit/issue liên quan:** [Bổ sung sau khi commit]
+
 ## Tuyên bố
 
 Nhóm chịu trách nhiệm về tính đúng đắn, bản quyền, số liệu thực nghiệm và mọi nội dung đã nộp.
