@@ -44,6 +44,20 @@ Cấu hình trùng nhau giữa các thí nghiệm chỉ đo một lần. Tổng 
 hình, tương đương 495 lần đo (chưa tính warm-up). Không chạy toàn bộ tổ hợp
 của mọi biến.
 
+Cách chạy, sau khi V1-V3 đã có mã (script vẽ cần matplotlib):
+
+``` text
+cmake -S . -B build -G Ninja -DSIEVE_BUILD_BENCHMARK=ON
+cmake --build build
+python benchmarks/run_benchmarks.py
+python benchmarks/analyze_results.py benchmarks/results/<file>.csv
+python benchmarks/plot_results.py benchmarks/results/<file>.csv
+```
+
+`run_benchmarks.py` nhận `--experiments E1 E2`, `--max-n` và `--dry-run` để
+chạy một phần hoặc xem trước. Mỗi lần chạy tạo một file CSV (số liệu từng lần
+đo) và một file JSON (môi trường).
+
 Marker representation chỉ được đưa vào ma trận nếu mã V3 có tùy chọn tương
 ứng; `SieveConfig` hiện chưa có.
 
@@ -70,7 +84,8 @@ lại trạng thái lỗi.
 - `compute_ms`: đánh dấu và đếm/thu số nguyên tố, gồm cả cấp phát buffer
   riêng của từng thread trong vùng parallel.
 - `total_ms`: driver đo quanh toàn bộ lời gọi hàm sàng.
-- `io_ms`: ghi kết quả; không nằm trong `total_ms`.
+- `io_ms`: ghi danh sách số nguyên tố ra file nhị phân; không nằm trong
+  `total_ms`. Với count_only không có dữ liệu để ghi nên bằng 0.
 - Warm-up: 1 lần cho mỗi cấu hình, không đưa vào thống kê.
 
 ## 6. Thống kê
@@ -83,6 +98,10 @@ Giữ dữ liệu từng lần chạy; không chỉ lưu giá trị tổng hợp
 \[ Speedup(P)=T\_{baseline}/T_P \] \[ Efficiency(P)=Speedup(P)/P \] Dùng
 V3-S làm baseline để đo tác động song song hóa V3-P; dùng V1 để đo tác
 động tổng thể. So sánh cùng N, output mode, môi trường và timing scope.
+
+`analyze_results.py` tính speedup từ median của `total_ms`, vì giá trị này do
+driver đo giống nhau cho mọi phiên bản. So với V3-S thì còn phải cùng segment
+size. Chỉ dùng các lần đo có `correctness=pass`.
 
 ## 8. Môi trường
 
