@@ -42,6 +42,36 @@ if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
     )
 endif()
 
+# Benchmark driver. Off by default until V1, V2, V3-S and V3-P are implemented,
+# because the driver links against all four.
+option(SIEVE_BUILD_BENCHMARK "Build the benchmark driver" OFF)
+
+if(SIEVE_BUILD_BENCHMARK)
+    if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
+        set(CMAKE_BUILD_TYPE Release CACHE STRING "Build type" FORCE)
+    endif()
+
+    add_executable(benchmark
+        benchmarks/benchmark.cpp
+        src/common/base_primes.cpp
+        src/common/scheduling.cpp
+        src/sequential/sequential_sieve.cpp
+        src/openmp/openmp_sieve.cpp
+        src/segmented/segmented_sieve.cpp
+        src/segmented/cache_opt.cpp
+    )
+    target_link_libraries(benchmark PRIVATE sieve_headers sieve_openmp)
+
+    # Record the actual flags in every result row.
+    string(TOUPPER "${CMAKE_BUILD_TYPE}" SIEVE_BUILD_TYPE)
+    string(JOIN " " SIEVE_FLAGS
+        ${CMAKE_CXX_FLAGS} ${CMAKE_CXX_FLAGS_${SIEVE_BUILD_TYPE}} ${OpenMP_CXX_FLAGS}
+    )
+    target_compile_definitions(benchmark
+        PRIVATE "SIEVE_COMPILER_FLAGS=\"${SIEVE_FLAGS}\""
+    )
+endif()
+
 message(STATUS "Project: ${PROJECT_NAME}")
 message(STATUS "C++ standard: ${CMAKE_CXX_STANDARD}")
 message(STATUS "Compiler: ${CMAKE_CXX_COMPILER_ID}")
