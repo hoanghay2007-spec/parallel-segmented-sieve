@@ -78,7 +78,7 @@ Compute. Không trộn phạm vi timing giữa phiên bản. Nếu có warm-up, 
 số lần warm-up. Loại run lỗi correctness khỏi thống kê hiệu năng và lưu
 lại trạng thái lỗi.
 
-### 5.1. Ranh giới đo (đề xuất, cần nhóm xác nhận trước khi cài V1-V3)
+### 5.1. Ranh giới đo (đã chốt ngày 2026-12-16)
 
 - `init_ms`: sinh base primes và cấp phát dữ liệu dùng chung.
 - `compute_ms`: đánh dấu và đếm/thu số nguyên tố, gồm cả cấp phát buffer

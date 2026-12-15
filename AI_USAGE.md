@@ -54,7 +54,7 @@ Nhóm cam kết khai báo trung thực các nội dung được AI hỗ trợ. M
 - **Prompt hoặc tóm tắt prompt:** Làm tiếp phần benchmark theo từng bước nhỏ, bắt đầu từ đọc tham số.
 - **Kết quả:** AI viết mã đọc và kiểm tra variant, N, threads, segment, schedule, chunk, output mode; in lại cấu hình. Chưa gọi hàm sàng và chưa đo thời gian.
 - **Phần đã sử dụng:** Toàn bộ mã của `benchmarks/benchmark.cpp`.
-- **Chỉnh sửa của nhóm:** [Hiền bổ sung sau khi rà soát; ghi "Không" nếu không sửa]
+- **Chỉnh sửa của nhóm:** Không
 - **Kiểm chứng:** AI build bằng MSVC (`/std:c++17 /W4 /permissive-`), không có cảnh báo từ trình biên dịch; chạy thử 3 cấu hình hợp lệ và 11 trường hợp sai tham số, kết quả đúng như mong đợi. Chưa build bằng g++ và chưa thêm vào CMake.
 - **Commit/issue liên quan:** 0bcea77
 
@@ -67,9 +67,9 @@ Nhóm cam kết khai báo trung thực các nội dung được AI hỗ trợ. M
 - **Prompt hoặc tóm tắt prompt:** Làm hoàn thiện phần benchmark còn lại.
 - **Kết quả:** AI viết phần đo và xuất CSV trong `benchmarks/benchmark.cpp`, target `benchmark` trong `CMakeLists.txt`, `run_benchmarks.py`, `analyze_results.py`, `plot_results.py` và bổ sung `docs/experiments.md` (mục 3.1, 5.1, 7).
 - **Phần đã sử dụng:** Toàn bộ các phần trên.
-- **Chỉnh sửa của nhóm:** [Hiền bổ sung sau khi rà soát; ghi "Không" nếu không sửa]
+- **Chỉnh sửa của nhóm:** Không
 - **Kiểm chứng:** AI build bằng g++ 16.2.0 và chạy thử toàn bộ quy trình trên máy Intel i7-3770K với mã sàng tạm do AI viết (không đưa vào repo). Số liệu thử đã loại bỏ, không phải kết quả thực nghiệm. Chưa chạy với V1-V3 của nhóm vì chưa có mã.
-- **Commit/issue liên quan:** [Bổ sung sau khi commit]
+- **Commit/issue liên quan:** bc55ae8, f802a80, 49528b9
 
 ## Tuyên bố
 
