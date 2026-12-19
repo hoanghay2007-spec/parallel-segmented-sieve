@@ -29,7 +29,10 @@ enum class OutputMode {
 struct SieveConfig {
     Limit n = 0;
 
-    // Dung lượng buffer đánh dấu mỗi segment (byte)
+    // Dung lượng marker buffer của mỗi segment, tính bằng byte.
+    // Với odd-only representation và uint8_t marker, mỗi byte biểu diễn
+    // một candidate lẻ; khoảng cách số học giữa hai candidate liên tiếp là 2.
+    // Vì vậy segment_bytes không phải số lượng số nguyên liên tiếp trong segment.
     std::size_t segment_bytes = 32 * 1024;
 
     // Số luồng OpenMP
