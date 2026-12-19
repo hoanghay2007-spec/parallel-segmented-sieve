@@ -17,7 +17,9 @@ namespace {
 
 using Clock = std::chrono::steady_clock;
 
-// Bộ đếm được căn chỉnh để hạn chế false sharing giữa các thread.
+// Căn chỉnh bộ đếm theo giả định cache line 64 byte của CPU mục tiêu.
+// Đây là tối ưu hiệu năng, không phải yêu cầu về tính đúng đắn hay bảo đảm
+// portable của C++ trên mọi kiến trúc.
 struct alignas(64) ThreadCount {
     std::uint64_t value = 0;
 };
@@ -186,7 +188,9 @@ SieveResult run_cache_sieve(
     const bool collect_primes =
         config.output_mode == OutputMode::CollectPrimes;
 
-    // Mỗi segment có một vùng kết quả riêng.
+    // Mỗi segment có một vector kết quả riêng. Metadata của các vector
+    // nằm liên tiếp trong mảng; false sharing là khả năng cần profiling,
+    // không thể kết luận chỉ từ layout này. Không padding trước khi đo.
     std::vector<PrimeList> segment_primes;
 
     if (collect_primes) {
@@ -199,12 +203,20 @@ SieveResult run_cache_sieve(
         ? config.num_threads
         : 1;
 
-    std::vector<std::vector<std::uint8_t>> thread_buffers(
-        static_cast<std::size_t>(thread_count),
-        std::vector<std::uint8_t>(
-            std::min(segment_bytes, odd_count), 0
-        )
-    );
+    // num_threads là số thread yêu cầu; OpenMP có thể tạo ít hơn,
+    // nhưng không tạo nhiều hơn giá trị trong num_threads clause.
+    // Chỉ tạo đúng một marker allocation cho mỗi thread được yêu cầu.
+    // Tránh khởi tạo bằng vector lvalue/rvalue dùng chung rồi copy sâu
+    // sang từng phần tử của thread_buffers.
+    std::vector<std::vector<std::uint8_t>> thread_buffers;
+    thread_buffers.reserve(static_cast<std::size_t>(thread_count));
+
+    const std::size_t marker_capacity =
+        std::min(segment_bytes, odd_count);
+
+    for (int tid = 0; tid < thread_count; ++tid) {
+        thread_buffers.emplace_back(marker_capacity, std::uint8_t{0});
+    }
 
     const auto init_end = Clock::now();
     result.init_ms = elapsed_ms(init_start, init_end);
