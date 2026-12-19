@@ -1,12 +1,17 @@
 
 #include "sieve/segmented.hpp"
 
-#include <cassert>
 #include <cstdint>
 #include <iostream>
 #include <stdexcept>
 
 using namespace sieve;
+
+void require(bool condition, const char* message) {
+    if (!condition) {
+        throw std::runtime_error(message);
+    }
+}
 
 // Kiểm tra một số có phải số nguyên tố hay không.
 bool is_prime_reference(Prime n) {
@@ -36,10 +41,10 @@ void verify_base_primes(Limit n) {
 
     // Kiểm tra thứ tự tăng dần và tính nguyên tố.
     for (std::size_t i = 0; i < primes.size(); ++i) {
-        assert(is_prime_reference(primes[i]));
+        require(is_prime_reference(primes[i]), "Base prime list contains a composite");
 
         if (i > 0) {
-            assert(primes[i - 1] < primes[i]);
+            require(primes[i - 1] < primes[i], "Base prime list is not strictly increasing");
         }
     }
 
@@ -48,26 +53,26 @@ void verify_base_primes(Limit n) {
 
     for (Limit x = 2; x <= limit; ++x) {
         if (is_prime_reference(static_cast<Prime>(x))) {
-            assert(index < primes.size());
-            assert(primes[index] == x);
+            require(index < primes.size(), "Base prime list is missing a prime");
+            require(primes[index] == x, "Base prime list contains an incorrect value");
             ++index;
         }
     }
 
     // Đảm bảo không có phần tử thừa.
-    assert(index == primes.size());
+    require(index == primes.size(), "Base prime list contains extra values");
 }
 
 int main() {
     // Kiểm tra các trường hợp nhỏ.
-    assert(generate_base_primes(0) == PrimeList{});
-    assert(generate_base_primes(1) == PrimeList{});
-    assert(generate_base_primes(2) == PrimeList{});
-    assert(generate_base_primes(3) == PrimeList{});
-    assert(generate_base_primes(4) == PrimeList{2});
-    assert(generate_base_primes(9) == (PrimeList{2, 3}));
-    assert(generate_base_primes(25) == (PrimeList{2, 3, 5}));
-    assert(generate_base_primes(100) == (PrimeList{2, 3, 5, 7}));
+    require(generate_base_primes(0) == PrimeList{}, "N=0");
+    require(generate_base_primes(1) == PrimeList{}, "N=1");
+    require(generate_base_primes(2) == PrimeList{}, "N=2");
+    require(generate_base_primes(3) == PrimeList{}, "N=3");
+    require(generate_base_primes(4) == PrimeList{2}, "N=4");
+    require(generate_base_primes(9) == (PrimeList{2, 3}), "N=9");
+    require(generate_base_primes(25) == (PrimeList{2, 3, 5}), "N=25");
+    require(generate_base_primes(100) == (PrimeList{2, 3, 5, 7}), "N=100");
 
     // Kiểm tra tính đúng đắn với nhiều giới hạn.
     verify_base_primes(100);
@@ -85,7 +90,7 @@ int main() {
         exception_thrown = true;
     }
 
-    assert(exception_thrown);
+    require(exception_thrown, "Out-of-range N must throw invalid_argument");
 
     std::cout << "All Base Primes tests passed.\n";
 
