@@ -46,3 +46,58 @@ message(STATUS "Project: ${PROJECT_NAME}")
 message(STATUS "C++ standard: ${CMAKE_CXX_STANDARD}")
 message(STATUS "Compiler: ${CMAKE_CXX_COMPILER_ID}")
 message(STATUS "OpenMP found: ${OpenMP_CXX_FOUND}")
+
+
+# Kiem thu module Base Primes
+add_executable(test_base_primes
+    tests/test_base_primes.cpp
+    src/common/base_primes.cpp
+)
+
+target_link_libraries(test_base_primes
+    PRIVATE
+        sieve_headers
+)
+
+
+add_executable(test_segmented
+    tests/test_segmented.cpp
+    src/common/base_primes.cpp
+    src/segmented/segmented_sieve.cpp
+)
+
+target_link_libraries(test_segmented
+    PRIVATE
+    sieve_headers
+    OpenMP::OpenMP_CXX
+)
+
+add_executable(test_cache_opt
+    tests/test_cache_opt.cpp
+    src/common/base_primes.cpp
+    src/segmented/cache_opt.cpp
+)
+
+target_link_libraries(test_cache_opt
+    PRIVATE
+    sieve_headers
+    OpenMP::OpenMP_CXX
+)
+
+# Enable CTest
+enable_testing()
+
+add_test(
+    NAME BasePrimes
+    COMMAND test_base_primes
+)
+
+add_test(
+    NAME SegmentedSieve
+    COMMAND test_segmented
+)
+
+add_test(
+    NAME CacheSieve
+    COMMAND test_cache_opt
+)
