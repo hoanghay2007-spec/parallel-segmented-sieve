@@ -9,9 +9,6 @@
 #include <stdexcept>
 #include <vector>
 
-#ifdef SIEVE_REPORT_THREADS
-#include <iostream>
-#endif
 
 #include <omp.h>
 
@@ -170,19 +167,16 @@ SieveResult openmp_sieve(const SieveConfig& config) {
 
     std::uint64_t odd_prime_count = 0;
 
-#ifdef SIEVE_REPORT_THREADS
-    int actual_threads = 1;
-#endif
+
 
     #pragma omp parallel num_threads(num_threads)
     {
-#ifdef SIEVE_REPORT_THREADS
-        // Ghi nhận số thread thực tế của team OpenMP.
         #pragma omp single
         {
-            actual_threads = omp_get_num_threads();
+            result.actual_threads = omp_get_num_threads();
         }
-#endif
+
+
 
         for (Prime base_p : odd_base_primes) {
             const Limit p = base_p;
@@ -273,11 +267,7 @@ SieveResult openmp_sieve(const SieveConfig& config) {
     result.compute_ms =
         elapsed_ms(compute_start, compute_end);
 
-#ifdef SIEVE_REPORT_THREADS
-    // In sau khi kết thúc Compute để không ảnh hưởng compute_ms.
-    std::cout << "[OpenMP] Requested threads: " << num_threads
-              << ", actual threads: " << actual_threads << '\n';
-#endif
+
 
     return result;
 }
