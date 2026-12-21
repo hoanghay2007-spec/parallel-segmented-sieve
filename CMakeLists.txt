@@ -6,40 +6,26 @@ project(ParallelSegmentedSieve
     LANGUAGES CXX
 )
 
-# C++ standard
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-# OpenMP
 find_package(OpenMP REQUIRED)
 
-# Header directory
-include_directories(${PROJECT_SOURCE_DIR}/include)
-
-# Common interface library
 add_library(sieve_headers INTERFACE)
-
 target_include_directories(sieve_headers
     INTERFACE
         ${PROJECT_SOURCE_DIR}/include
 )
 
-# OpenMP dependency for modules that use OpenMP
 add_library(sieve_openmp INTERFACE)
-
 target_link_libraries(sieve_openmp
     INTERFACE
         OpenMP::OpenMP_CXX
 )
 
-# Compiler warnings
 if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
-    add_compile_options(
-        -Wall
-        -Wextra
-        -Wpedantic
-    )
+    add_compile_options(-Wall -Wextra -Wpedantic)
 endif()
 
 message(STATUS "Project: ${PROJECT_NAME}")
@@ -47,29 +33,33 @@ message(STATUS "C++ standard: ${CMAKE_CXX_STANDARD}")
 message(STATUS "Compiler: ${CMAKE_CXX_COMPILER_ID}")
 message(STATUS "OpenMP found: ${OpenMP_CXX_FOUND}")
 
+# V1: sequential baseline.
+add_executable(test_sequential
+    tests/test_v1_v2.cpp
+    src/sequential/sequential_sieve.cpp
+    src/openmp/openmp_sieve.cpp
+)
+target_link_libraries(test_sequential PRIVATE sieve_headers sieve_openmp)
 
-# Kiem thu module Base Primes
+# V2: OpenMP baseline. The same test executable validates both V1 and V2
+# against an independent reference implementation.
+# Keep one executable to avoid compiling the same test source twice.
+
 add_executable(test_base_primes
     tests/test_base_primes.cpp
     src/common/base_primes.cpp
 )
-
-target_link_libraries(test_base_primes
-    PRIVATE
-        sieve_headers
-)
-
+target_link_libraries(test_base_primes PRIVATE sieve_headers)
 
 add_executable(test_segmented
     tests/test_segmented.cpp
     src/common/base_primes.cpp
     src/segmented/segmented_sieve.cpp
 )
-
 target_link_libraries(test_segmented
     PRIVATE
-    sieve_headers
-    OpenMP::OpenMP_CXX
+        sieve_headers
+        sieve_openmp
 )
 
 add_executable(test_cache_opt
@@ -77,27 +67,14 @@ add_executable(test_cache_opt
     src/common/base_primes.cpp
     src/segmented/cache_opt.cpp
 )
-
 target_link_libraries(test_cache_opt
     PRIVATE
-    sieve_headers
-    OpenMP::OpenMP_CXX
+        sieve_headers
+        sieve_openmp
 )
 
-# Enable CTest
 enable_testing()
-
-add_test(
-    NAME BasePrimes
-    COMMAND test_base_primes
-)
-
-add_test(
-    NAME SegmentedSieve
-    COMMAND test_segmented
-)
-
-add_test(
-    NAME CacheSieve
-    COMMAND test_cache_opt
-)
+add_test(NAME SequentialAndOpenMPSieve COMMAND test_sequential)
+add_test(NAME BasePrimes COMMAND test_base_primes)
+add_test(NAME SegmentedSieve COMMAND test_segmented)
+add_test(NAME CacheSieve COMMAND test_cache_opt)
