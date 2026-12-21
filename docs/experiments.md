@@ -97,3 +97,10 @@ Không so sánh Compute với Total. Không kết luận Cache-P tốt hơn V3-P
 ## 9. Điều kiện tái lập
 
 Lưu CSV gốc, JSON sidecar, commit hash, môi trường, flags, repeat/warm-up và cấu hình. Không ghi đè dữ liệu cũ. Không dùng CTest/smoke timings làm benchmark hiệu năng. Không tạo số liệu giả.
+
+
+## 10. Dữ liệu lịch sử trong repository
+
+Các file CSV ở thư mục gốc (`benchmark_results*.csv`, `benchmark_threads_check.csv`) hiện dùng schema cũ với cột `num_threads` mơ hồ và thiếu `requested_threads`, `actual_threads`, `output_mode`, metadata sidecar. Các file này được giữ nguyên để bảo toàn dữ liệu thành viên, nhưng analyzer mới sẽ từ chối chúng. Không suy ra actual_threads từ num_threads nếu không có log xác minh tương ứng.
+
+Các CSV/PNG trong `benchmark_analysis/` được tạo từ dữ liệu lịch sử theo analyzer cũ. Chúng được giữ nguyên như artifact lịch sử, không phải kết quả được tái tạo theo schema mới. Chỉ thay thế/cập nhật sau khi chạy benchmark mới và lưu CSV + JSON metadata có thể truy nguyên.
