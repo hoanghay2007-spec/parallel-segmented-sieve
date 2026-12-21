@@ -34,6 +34,8 @@ PAIR_ALGORITHMS = {
     "V3-S vs V3-P": ("V3-S", "V3-P"),
     "V1 vs V3-P": ("V1", "V3-P"),
     "Cache-S vs Cache-P": ("Cache-S", "Cache-P"),
+    "V3-S vs Cache-S": ("V3-S", "Cache-S"),
+    "V3-P vs Cache-P": ("V3-P", "Cache-P"),
 }
 MODES = {
     "V1": "Sequential", "V2": "Parallel",
@@ -161,7 +163,9 @@ def statistics(df: pd.DataFrame) -> pd.DataFrame:
 def speedups(df: pd.DataFrame) -> pd.DataFrame:
     """Compare ordered baseline/candidate pairs with matching timing scopes.
 
-    V1 vs V3-S is a serial algorithm comparison, not parallel speedup;
+    V1 vs V3-S and V3-S vs Cache-S are serial algorithm comparisons;
+    V3-P vs Cache-P compares two parallel implementations. None is a
+    sequential-to-parallel efficiency measurement;
     its efficiency fields are intentionally NaN.
     """
     keys = ["pair", "n", *CONFIG]
@@ -178,7 +182,8 @@ def speedups(df: pd.DataFrame) -> pd.DataFrame:
             raise ValueError(f"Non-positive timing prevents ratio calculation: {key}")
         threads = sorted(candidate.actual_threads.unique().tolist())
         actual_threads = threads[0] if len(threads) == 1 else None
-        is_parallel = candidate.execution_mode.iloc[0] == "Parallel"
+        is_parallel = (baseline.execution_mode.iloc[0] == "Sequential" and
+                       candidate.execution_mode.iloc[0] == "Parallel")
         if is_parallel and actual_threads and actual_threads > 0:
             eff_c, eff_t = (bc / cc) / actual_threads, (bt / ct) / actual_threads
         else:
