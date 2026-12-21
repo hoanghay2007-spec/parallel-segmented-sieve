@@ -129,7 +129,7 @@ def main():
         "v2_chunk_size": args.v2_chunk,
         "v3_chunk_size": args.v3_chunk,
         "output_mode": "CountOnly",
-        "csv_file": str(output.relative_to(root)),
+        "csv_file": str(output),
         "metadata_completeness_note": "Unknown values are explicit; compiler flags and OpenMP runtime must be supplied/verified by the operator.",
     }
     with metadata_path.open("x", encoding="utf-8") as handle:
