@@ -57,7 +57,13 @@ Chạy một cấu hình và lưu metadata (ví dụ):
 python benchmarks/run_benchmarks.py --executable build/release/sieve_benchmark --output benchmarks/results/release_s32k_static.csv --threads 8 --segment-bytes 32768 --schedule static --v2-chunk 1 --v3-chunk 1 --build-type Release --compiler "GCC <version>" --compiler-flags "-O3 -DNDEBUG"
 ```
 
-Runner từ chối ghi đè CSV hoặc metadata đã tồn tại. Để chạy cấu hình khác, dùng tên output mới. Script không tự chạy sweep lớn.
+Runner từ chối ghi đè CSV hoặc metadata đã tồn tại. Để chạy cấu hình khác, dùng tên output mới. Script không tự chạy sweep lớn. Có thể chạy một one-factor sweep có kiểm soát (chỉ một tham số thay đổi mỗi lượt):
+
+```bash
+python benchmarks/run_benchmarks.py --executable build/release/sieve_benchmark --output benchmarks/results/segment.csv --sweep segment-bytes --values 16384 32768 65536 --threads 8 --schedule static
+```
+
+Các sweep được hỗ trợ: `threads`, `segment-bytes`, `schedule`, `v2-chunk`, `v3-chunk`. Mỗi cấu hình sinh CSV, JSON metadata và log riêng; file tồn tại bị skip và được báo lỗi, không ghi đè. Sweep threads lọc cấu hình lớn hơn số logical processors được hệ điều hành báo.
 
 Phân tích:
 
