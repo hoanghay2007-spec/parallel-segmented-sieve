@@ -1,110 +1,95 @@
-# Thiết kế kiến trúc module
+# Kiến trúc repository và PCAM
 
-## 1. Phạm vi
+## 1. Source of truth
 
-Kiến trúc cho V1, V2, V3-S, V3-P; tài liệu này xác định ranh giới module
-và interface.
+| Vai trò | File |
+|---|---|
+| Shared types/config/result | `include/sieve/common.hpp` |
+| V1 interface/implementation | `include/sieve/sequential.hpp`, `src/sequential/sequential_sieve.cpp` |
+| V2 interface/implementation | `include/sieve/openmp.hpp`, `src/openmp/openmp_sieve.cpp` |
+| V3 interface/implementation | `include/sieve/segmented.hpp`, `src/common/base_primes.cpp`, `src/segmented/segmented_sieve.cpp` |
+| Cache interface/implementation | `include/sieve/cache_opt.hpp`, `src/segmented/cache_opt.cpp` |
+| Benchmark | `benchmarks/benchmark.cpp` |
+| Analyzer/plotting | `benchmarks/analyze_benchmark.py` |
+| Reproducible runner | `benchmarks/run_benchmarks.py` |
 
-## 2. Cấu trúc liên quan
+Không còn scheduling helper riêng: policy hiện được áp dụng trực tiếp trong V2/V3-P/Cache-P.
 
-``` text
-include/sieve/
-    common.hpp
-    sequential.hpp
-    openmp.hpp
-    segmented.hpp
-    scheduling.hpp
-src/
-    common/base_primes.cpp
-    sequential/sequential_sieve.cpp
-    openmp/openmp_sieve.cpp
-    openmp/scheduling.cpp
-    segmented/segmented_sieve.cpp
-    segmented/cache_opt.cpp
+## 2. Shared contract
+
+`SieveConfig` mang N, marker bytes mỗi segment, requested thread count, schedule, hai chunk sizes và output mode. `SieveResult` mang count, prime list, Init/Compute milliseconds và actual_threads.
+
+- CountOnly: chỉ count; prime list rỗng.
+- CollectPrimes: danh sách prime tăng dần và count khớp size.
+- Serial variants luôn actual_threads=1.
+- Parallel variants ghi actual OpenMP team size trong parallel region; nếu không tạo region, mặc định 1.
+- I/O và Total do benchmark harness đo độc lập.
+
+## 3. Dependency map
+
+```text
+common.hpp
+  ├── sequential.hpp -> sequential_sieve.cpp
+  ├── openmp.hpp     -> openmp_sieve.cpp
+  ├── segmented.hpp -> base_primes.cpp + segmented_sieve.cpp
+  └── cache_opt.hpp -> cache_opt.cpp
+                         └── uses generate_base_primes from segmented.hpp
+
+benchmark.cpp -> all six public entry points
+test_v1_v2.cpp -> V1 + V2
+test_base_primes.cpp -> generate_base_primes
+test_segmented.cpp -> V3-S + V3-P + base primes
+test_cache_opt.cpp -> Cache-S + Cache-P + base primes
+analyze_benchmark.py -> benchmark CSV schema
+run_benchmarks.py -> executable + metadata sidecar JSON
 ```
 
-## 3. Shared data contract
+## 4. Data lifecycle
 
-Các kiểu chung trong `common.hpp`: `Limit`, `Prime`, `PrimeList`,
-`SchedulePolicy`, `OutputMode`, `SieveConfig`, `SieveResult`.
+### V3-S/V3-P
+1. Init: sinh Base Primes đến floor(sqrt(N)); cấp phát segment result arrays.
+2. Compute: mỗi segment tạo marker cục bộ; đánh dấu và đếm/thu thập.
+3. Merge: sau khi xử lý xong, cộng count và nối danh sách theo thứ tự segment. Merge hiện nằm trong compute_ms.
 
-Quy ước: - `CountOnly`: chỉ trả count, `primes` rỗng. - `CollectPrimes`:
-trả danh sách tăng dần và count. - `init_ms`, `compute_ms` được lưu
-trong kết quả; I/O do benchmark driver đo. - Với `Prime=uint32_t`, xác
-thực giới hạn N tương thích.
+### Cache-S
+1. Init: sinh Base Primes; cấp phát một marker buffer có capacity tối đa segment.
+2. Compute: fill vùng buffer được dùng, đánh dấu, đếm/thu thập; buffer được tái sử dụng tuần tự.
+3. Merge: segment prime vectors được nối theo thứ tự; merge nằm trong compute_ms.
 
-Không tự đổi tên trường hoặc prototype nếu chưa review với các thành
-viên phụ thuộc.
+### Cache-P
+1. Init: sinh Base Primes read-only; cấp phát một marker buffer cho mỗi requested worker; cấp phát per-thread counters và per-segment outputs khi CollectPrimes.
+2. Compute: OpenMP worker lấy buffer riêng theo thread id; schedule segment; không chia sẻ marker buffer.
+3. Merge: cộng per-thread counts, nối per-segment prime list theo thứ tự segment.
 
-## 4. Public interfaces
+## 5. PCAM – V2
 
-``` cpp
-SieveResult sequential_sieve(const SieveConfig& config);
-SieveResult openmp_sieve(const SieveConfig& config);
-SieveResult segmented_sieve_serial(const SieveConfig& config);
-SieveResult segmented_sieve_omp(const SieveConfig& config);
+- **Partitioning:** với mỗi base prime p, phân hoạch các odd-index multiples bắt đầu tại p² thành iterations.
+- **Communication:** marker là shared array; base primes read-only. Implicit barrier của mỗi omp for đảm bảo hoàn tất marking cho p trước p tiếp theo. CountOnly dùng reduction; CollectPrimes ghi vào vector riêng thread.
+- **Agglomeration:** chunk size cấu hình qua v2_mark_chunk_size; quá nhỏ tăng scheduling overhead, quá lớn có thể giảm cân bằng.
+- **Mapping:** OpenMP static/dynamic worksharing ánh xạ các multiples lên team.
 
-void configure_openmp_schedule(
-    SchedulePolicy policy,
-    int chunk_size
-);
-```
+## 6. PCAM – V3-P
 
-`v2_mark_chunk_size` và `v3_segment_chunk_size` có ý nghĩa khác nhau;
-caller phải truyền đúng chunk tương ứng.
+- **Partitioning:** miền odd-index chia thành segment không chồng lấn.
+- **Communication:** Base Primes chia sẻ read-only; mỗi segment ghi vào slot count/list riêng; không có shared marker.
+- **Agglomeration:** segment_bytes quyết định working set; v3_segment_chunk_size quyết định số segment mỗi scheduling chunk.
+- **Mapping:** OpenMP static/dynamic schedule phân phối segment cho worker.
 
-## 5. Trách nhiệm Minh Hằng
+## 7. PCAM – Cache-P
 
-  -------------------------------------------------------------------------
-  File                                  Trách nhiệm
-  ------------------------------------- -----------------------------------
-  `src/common/base_primes.cpp`          Sinh base primes đến floor(sqrt(N))
-
-  `src/segmented/segmented_sieve.cpp`   Core mark-segment, V3-S và V3-P
-
-  `src/segmented/cache_opt.cpp`         Biến thể/tiện ích khảo sát cache
-
-  `include/sieve/segmented.hpp`         Public API segmented
-
-  `docs/algorithm.md`                   Đặc tả thuật toán
-
-  `docs/architecture.md`                Kiến trúc và luồng dữ liệu
-  -------------------------------------------------------------------------
-
-V3-S và V3-P nên dùng chung `mark_segment`; khác nhau chủ yếu ở cách
-phân phối segment và tổng hợp kết quả.
-
-## 6. Luồng dữ liệu
-
-1.  Nhận `SieveConfig`.
-2.  Validate N, segment size, thread count, chunk size và output mode.
-3.  Sinh base primes một lần.
-4.  Tạo các segment không chồng lấn.
-5.  Đánh dấu từng segment.
-6.  Đếm hoặc thu thập prime.
-7.  Kết hợp và trả `SieveResult`.
-
-## 7. PCAM cho V3-P
-
--   **Partitioning:** chia miền thành segment độc lập.
--   **Communication:** base primes chia sẻ chỉ đọc; kết quả cục bộ được
-    tổng hợp.
--   **Agglomeration:** chọn segment/chunk để tránh task quá nhỏ.
--   **Mapping:** OpenMP phân phối segment theo schedule.
-
-Mỗi worker có marker riêng. Không để nhiều thread `push_back` vào cùng
-`std::vector`; dùng kết quả cục bộ rồi combine theo thứ tự segment.
+- **Partitioning:** giống V3-P theo segment.
+- **Communication:** Base Primes read-only; marker buffer private per worker; output private per segment; counter private per thread.
+- **Agglomeration:** worker tái sử dụng marker buffer qua nhiều segment, giảm số lần cấp phát marker theo segment.
+- **Mapping:** OpenMP schedule map segment lên worker; mỗi worker truy cập buffer bằng thread id.
 
 ## 8. Timing contract
 
--   Init: chuẩn bị base primes và cấu trúc dữ liệu theo quy ước.
--   Compute: đánh dấu và đếm/thu thập.
--   I/O: đọc/ghi cấu hình, kết quả do benchmark driver đo.
--   Total: tổng phạm vi được định nghĩa trong benchmark.
+Dùng steady_clock. Init bao gồm buffer/data setup và Base Primes; Compute bao gồm marking + count/collect + merge theo code hiện tại; Validation ngoài benchmark. I/O là 0 trong các thuật toán hiện tại vì không đọc/ghi file. Total đo độc lập quanh invocation, không bằng tổng các phase. Build không thuộc runtime.
 
-Phải thống nhất allocation thuộc Init hay Compute giữa các phiên bản.
+## 9. Rủi ro và giới hạn
 
-## 9. Rủi ro
-
-Integer overflow; off-by-one; sai ánh xạ odd-only; race marker/output;
-false sharing; scheduling overhead; memory overhead của CollectPrimes.
+- V2 worksharing có implicit barrier sau mỗi prime; bỏ barrier hoặc đổi cấu trúc vòng lặp phải review race lại.
+- False sharing có thể xảy ra ở metadata/counters lân cận; alignas(64) là giả định phần cứng, cần profiling.
+- Cache-P cấp phát marker memory xấp xỉ requested_threads × segment_bytes.
+- CollectPrimes có allocation và merge overhead; không so sánh với CountOnly.
+- Chưa có TSan/Archer hoặc hardware counters được xác nhận trong audit này.
