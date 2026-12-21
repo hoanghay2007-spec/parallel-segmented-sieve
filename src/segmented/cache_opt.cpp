@@ -226,15 +226,15 @@ SieveResult run_cache_sieve(
         thread_counts.resize(static_cast<std::size_t>(thread_count));
     }
 
-    const auto init_end = Clock::now();
-    result.init_ms = elapsed_ms(init_start, init_end);
-
     if (parallel && segment_count > 0) {
         configure_openmp_schedule(
             config.schedule,
             config.v3_segment_chunk_size
         );
     }
+
+    const auto init_end = Clock::now();
+    result.init_ms = elapsed_ms(init_start, init_end);
 
     const auto compute_start = Clock::now();
 
