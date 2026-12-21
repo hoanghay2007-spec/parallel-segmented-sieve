@@ -144,6 +144,9 @@ int main() {
         check_case(100000, 32);
         check_case(100000, 1024);
         check_case(1000000, 32768);
+        check_case(49, 1);
+        check_case(50, 3);
+        check_case(100, 7);
 
         std::cout << "All Cache Sieve tests passed.\n";
         return 0;

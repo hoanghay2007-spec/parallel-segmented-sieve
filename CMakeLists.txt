@@ -13,6 +13,44 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 find_package(OpenMP REQUIRED)
 find_package(Python3 COMPONENTS Interpreter REQUIRED)
 
+set(SANITIZER "" CACHE STRING
+    "Optional GCC/Clang sanitizer: address, undefined, or address,undefined")
+
+if(SANITIZER)
+    if(NOT CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+        message(FATAL_ERROR "SANITIZER=${SANITIZER} is only supported by GCC/Clang")
+    endif()
+    if(SANITIZER MATCHES "address")
+        execute_process(
+            COMMAND ${CMAKE_CXX_COMPILER} -print-file-name=libasan.a
+            OUTPUT_VARIABLE ASAN_RUNTIME
+            OUTPUT_STRIP_TRAILING_WHITESPACE
+        )
+        if(ASAN_RUNTIME STREQUAL "libasan.a" OR NOT EXISTS "${ASAN_RUNTIME}")
+            message(FATAL_ERROR
+                "AddressSanitizer runtime is unavailable for ${CMAKE_CXX_COMPILER}. "
+                "Install MinGW/Clang sanitizer packages or use a supported Linux toolchain.")
+        endif()
+    endif()
+    if(SANITIZER MATCHES "undefined")
+        execute_process(
+            COMMAND ${CMAKE_CXX_COMPILER} -print-file-name=libubsan.a
+            OUTPUT_VARIABLE UBSAN_RUNTIME
+            OUTPUT_STRIP_TRAILING_WHITESPACE
+        )
+        if(UBSAN_RUNTIME STREQUAL "libubsan.a" OR NOT EXISTS "${UBSAN_RUNTIME}")
+            message(FATAL_ERROR
+                "UndefinedBehaviorSanitizer runtime is unavailable for ${CMAKE_CXX_COMPILER}. "
+                "Install MinGW/Clang sanitizer packages or use a supported Linux toolchain.")
+        endif()
+    endif()
+    add_compile_options(
+        -fno-omit-frame-pointer
+        -fsanitize=${SANITIZER}
+    )
+    add_link_options(-fsanitize=${SANITIZER})
+endif()
+
 add_library(sieve_headers INTERFACE)
 target_include_directories(sieve_headers
     INTERFACE
@@ -138,7 +176,8 @@ add_test(
 add_test(
     NAME AnalyzerRejectsLegacyCSV
     COMMAND ${Python3_EXECUTABLE}
-        ${PROJECT_SOURCE_DIR}/benchmarks/analyze_benchmark.py
-        ${PROJECT_SOURCE_DIR}/benchmark_results_15runs.csv
+        ${PROJECT_SOURCE_DIR}/tests/run_benchmark_smoke.py
+        --mode reject-legacy
+        --executable $<TARGET_FILE:sieve_benchmark>
+        --analyzer ${PROJECT_SOURCE_DIR}/benchmarks/analyze_benchmark.py
 )
-set_tests_properties(AnalyzerRejectsLegacyCSV PROPERTIES WILL_FAIL TRUE)

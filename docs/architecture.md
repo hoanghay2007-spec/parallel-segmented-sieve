@@ -115,3 +115,13 @@ Phải thống nhất allocation thuộc Init hay Compute giữa các phiên b�
 
 Integer overflow; off-by-one; sai ánh xạ odd-only; race marker/output;
 false sharing; scheduling overhead; memory overhead của CollectPrimes.
+
+## 10. Rà soát tối ưu hiện tại
+
+- V2 giữ cùng odd-only Base-Prime marking; tối ưu đường chạy 1-thread và
+  bỏ OpenMP worksharing cho phần marking nhỏ hơn ngưỡng team/chunk.
+- V3 segment counter được căn chỉnh 64-byte để giảm khả năng false sharing.
+- Cache-P giữ marker riêng theo thread và Counter theo thread align
+  cache-line; không dùng layout này làm bằng chứng hardware cache miss.
+- CollectPrimes của V2 reserve capacity theo thread trong Init để tránh
+  reallocations trong Compute.

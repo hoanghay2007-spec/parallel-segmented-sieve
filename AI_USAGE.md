@@ -198,6 +198,16 @@ Nhóm cam kết khai báo trung thực các nội dung được AI hỗ trợ. M
 - **Lưu ý kiểm chứng:** Phát hiện analyzer trước đó phân loại `V1 vs V3-P` thành Parallel Speedup/Efficiency chỉ vì baseline tuần tự và candidate song song, trong khi hai phía đồng thời thay đổi thuật toán. Đã sửa phân loại: chỉ `V1 vs V2`, `V3-S vs V3-P`, `Cache-S vs Cache-P` được tính Parallel Speedup/Efficiency; `V1 vs V3-P` chỉ là Baseline/Candidate Ratio. Cần chạy lại analyzer để tái sinh CSV thống kê/metric và biểu đồ. Chưa có Hardware Performance Counters; không kết luận Cache Miss giảm. Dữ liệu được xác nhận cấu trúc và metadata qua GitHub; không tự chạy lại benchmark.
 - **Commit/issue liên quan:** Branch `benchmark/final-results`, commit `bd63a3a...`; review-fix branch `fix/final-results-metric-review`.
 
+### 15. Tối ưu nền tảng, sweep và phân tích mở rộng
+
+- **Thời gian:** 2026-12-22
+- **Người sử dụng:** Nguyễn Thị Minh Hằng
+- **Công cụ/mô hình:** Copilot SDK trong VS Code
+- **Mục đích sử dụng:** Hoàn thiện CTest, tối ưu V2, rà false sharing/buffer reuse, bổ sung boundary test, chạy sweep và final benchmark.
+- **Tóm tắt Prompt:** Sửa false-positive CTest, tối ưu implementation V2 không đổi semantic thuật toán, thay false-positive legacy-test bằng harness tạo CSV âm tạm thời, tăng test biên, thêm IQR/outlier, paired ratio và Amdahl estimate, chạy sweep segment/thread/schedule/chunk và cấu hình cuối.
+- **Phần kết quả tiếp nhận:** CTest Release 9/9 pass. CTest legacy CSV hiện là test âm thật thay cho `WILL_FAIL`. V2 có đường chạy serial khi một thread, pre-reserve CollectPrimes buffer trong Init và bỏ worksharing cho marking ít việc. V3 dùng cache-line-aligned segment counters. Analyzer bổ sung paired ratio IQR, outlier count và Amdahl estimate chỉ cho `V3-S vs V3-P`. Các sweep và benchmark cuối đã chạy 15 repeats/cấu hình.
+- **Hạn chế đã xác nhận:** MinGW/MSYS2 hiện tại không cung cấp `libasan.a`/`libubsan.a`, nên ASan/UBSan không thể link; CMake từ chối cấu hình sanitizer sớm bằng thông báo rõ ràng thay vì để CTest không chạy. ThreadSanitizer chưa được chạy. Hardware counters chưa được chạy; không kết luận cache miss/hit.
+
 ## Tuyên bố về tính trung thực và trách nhiệm
 
 1. Nhóm chịu trách nhiệm về tính đúng đắn, bản quyền, số liệu thực nghiệm và mọi nội dung trong sản phẩm cuối cùng.
