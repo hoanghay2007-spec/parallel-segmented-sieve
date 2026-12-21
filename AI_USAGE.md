@@ -91,6 +91,7 @@ Nhóm cam kết khai báo trung thực các nội dung được AI hỗ trợ. M
 
 ### 7. Xây dựng và hoàn thiện Benchmark Driver
 
+- **Trạng thái lịch sử:** Mô tả này phản ánh matrix ba cặp và schema cũ, không phải cấu hình benchmark hiện hành.
 - **Thời gian:** Không xác minh được ngày gốc từ Git history; không tự suy đoán.
 - **Người sử dụng:** Nguyễn Thị Minh Hằng
 - **Công cụ/mô hình:** ChatGPT – GPT-6
@@ -108,6 +109,7 @@ Nhóm cam kết khai báo trung thực các nội dung được AI hỗ trợ. M
 
 ### 8. Phân tích Benchmark Release
 
+- **Trạng thái lịch sử:** Bộ dữ liệu 270 bản ghi thuộc schema cũ; analyzer hiện tại từ chối schema này. Các con số dưới đây chỉ là kết quả lịch sử, không thay thế benchmark mới.
 - **Thời gian:** Không xác minh được ngày gốc từ Git history; không tự suy đoán.
 - **Người sử dụng:** Nguyễn Thị Minh Hằng
 - **Công cụ/mô hình:** ChatGPT – GPT-6
@@ -175,7 +177,46 @@ Nhóm cam kết khai báo trung thực các nội dung được AI hỗ trợ. M
 
 Nhóm chịu trách nhiệm về tính đúng đắn, bản quyền, số liệu thực nghiệm và mọi nội dung đã nộp. Các nội dung AI hỗ trợ đã được hoặc sẽ được nhóm rà soát, kiểm thử và xác nhận trước khi đưa vào sản phẩm cuối cùng.
 
-### 13. Bổ sung benchmark comparison matrix và sửa CTest reproducibility
+
+### 12. Mở rộng benchmark comparison matrix và sửa CTest reproducibility
+
+- **Thời gian:** 2026-12-21
+- **Người sử dụng:** Nguyễn Thị Minh Hằng
+- **Công cụ/mô hình:** ChatGPT – GPT-6
+- **Mục đích sử dụng:** Bổ sung các phép so sánh V1/V3-S, V1/V3-P và các cặp Cache; sửa lỗi BenchmarkSmoke tái sử dụng tên CSV cố định.
+- **Tóm tắt Prompt:** Rà soát benchmark driver, analyzer, CMake/CTest và tài liệu; giữ nguyên thuật toán nếu chưa có lỗi cụ thể; bảo đảm smoke test chạy lặp lại không cần xóa file thủ công.
+- **Phần kết quả tiếp nhận:** Matrix benchmark được mở rộng thành bảy cặp: V1/V2, V1/V3-S, V3-S/V3-P, V1/V3-P, Cache-S/Cache-P, V3-S/Cache-S và V3-P/Cache-P. CTest smoke dùng Python harness tạo TemporaryDirectory mới ở mỗi lần chạy. Analyzer kiểm tra baseline/candidate theo từng cặp; chỉ tính parallel efficiency khi baseline tuần tự và candidate song song.
+- **Kiểm tra ghép cặp và metric:** Analyzer yêu cầu V3-P/Cache-P có cùng `actual_threads` theo từng repeat. Nó xuất `compute_ratio/total_ratio` cho mọi cặp; chỉ gắn nhãn `compute_speedup/total_speedup` và tính Efficiency cho cặp tuần tự/sang song song. Cặp serial/serial và parallel/parallel chỉ là Baseline/Candidate Ratio.
+- **Giới hạn phần cứng:** Chưa có Hardware Performance Counters. Chỉ được báo cáo thời gian thực thi trên cấu hình đã đo; không suy ra cache miss/hit rate hoặc khẳng định Cache-P nhanh hơn V3-P nếu dữ liệu không chứng minh.
+- **Kiểm chứng tại thời điểm đó:** CI sau đó xác nhận Debug/Release build và CTest; chi tiết được ghi tại PR #5 và PR #6. CSV legacy vẫn được giữ nguyên và analyzer tiếp tục từ chối schema cũ.
+
+### 13. Sửa warm-up và đồng bộ tài liệu theo audit mới
+
+- **Thời gian:** 2026-12-22
+- **Người sử dụng:** Nguyễn Thị Minh Hằng
+- **Công cụ/mô hình:** ChatGPT – GPT-6
+- **Mục đích sử dụng:** Xử lý phát hiện warm-up lặp không đồng đều; làm sạch AI_USAGE.md, docs/requirements.md và CONTRIBUTIONS.md.
+- **Tóm tắt Prompt:** Review warm-up trong benchmark driver, kiểm tra số lượng record theo schema bảy cặp, rà soát lịch sử khai báo AI, sửa Markdown/LaTeX và ký tự newline literal.
+- **Phần kết quả tiếp nhận & Lưu ý kiểm chứng:** Chuyển warm-up sang danh sách sáu thuật toán duy nhất (V1, V2, V3-S, V3-P, Cache-S, Cache-P), mỗi thuật toán chạy warm-up một lần cho mỗi N trước vòng benchmark comparisons. Mỗi cặp ghi hai dòng cho mỗi repeat; ma trận 7 cặp × 3 N × 15 repeats dự kiến tạo 630 record. Hợp nhất ghi nhận Cache thành tiểu mục có cấu trúc; đánh dấu benchmark 3 cặp/270 record là lịch sử theo schema cũ; sửa công thức Speedup/Efficiency và bảng phiên bản; sửa chuỗi newline literal trong bảng CONTRIBUTIONS.
+- **Kiểm chứng:** Chưa có build Release hoặc benchmark đủ 630 record tại thời điểm ghi mục này. Không có CSV/JSON mới được tạo và không có biểu đồ mới được xác nhận. Chưa có Hardware Performance Counters; không kết luận Cache Miss giảm. Cần kiểm tra CI và chạy benchmark thực tế với metadata đầy đủ trước khi đưa số liệu vào báo cáo.
+- **Commit/issue liên quan:** Branch `fix/warmup-and-docs-audit`; bổ sung SHA/PR sau khi CI hoàn tất.
+
+
+## Tuyên bố về tính trung thực và trách nhiệm
+
+1. Nhóm chịu trách nhiệm về tính đúng đắn, bản quyền, số liệu thực nghiệm và mọi nội dung trong sản phẩm cuối cùng.
+2. Mã nguồn do AI đề xuất phải được thành viên đọc hiểu, rà soát và kiểm thử trước khi tích hợp.
+3. Các vấn đề cần đặc biệt kiểm tra gồm race condition, sai lệch kết quả, xử lý trường hợp biên, quản lý bộ nhớ và lỗi đồng bộ trong chương trình song song.
+4. Nhóm không sử dụng AI để tạo số liệu thực nghiệm, log chạy thử, biểu đồ hoặc kết quả benchmark giả.
+5. Mọi số liệu hiệu năng trong báo cáo phải được thu thập từ quá trình chạy thực tế và lưu trữ bằng CSV/JSON kèm thông tin cấu hình môi trường.
+6. Không kết luận giảm Cache Miss nếu chưa có Hardware Performance Counters hoặc bằng chứng đo đạc phù hợp.
+7. Việc sử dụng AI chỉ mang tính hỗ trợ. Thành viên thực hiện phải hiểu và có khả năng giải thích, bảo vệ các phần mã nguồn đã tiếp nhận và chỉnh sửa.
+
+## Tuyên bố
+
+Nhóm chịu trách nhiệm về tính đúng đắn, bản quyền, số liệu thực nghiệm và mọi nội dung đã nộp. Các nội dung AI hỗ trợ đã được hoặc sẽ được nhóm rà soát, kiểm thử và xác nhận trước khi đưa vào sản phẩm cuối cùng.
+
+### 12. Mở rộng benchmark comparison matrix và sửa CTest reproducibility
 
 - **Thời gian:** 2026-12-21
 - **Người sử dụng:** Nguyễn Thị Minh Hằng
