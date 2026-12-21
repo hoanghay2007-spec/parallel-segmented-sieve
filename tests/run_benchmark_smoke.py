@@ -11,7 +11,11 @@ import tempfile
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--mode", choices=("benchmark", "analyze"), required=True)
+    parser.add_argument(
+        "--mode",
+        choices=("benchmark", "analyze", "reject-legacy"),
+        required=True,
+    )
     parser.add_argument("--executable", type=Path, required=True)
     parser.add_argument("--analyzer", type=Path)
     args = parser.parse_args()
@@ -19,6 +23,27 @@ def main() -> int:
     with tempfile.TemporaryDirectory(prefix="segmented_sieve_ctest_") as temp:
         root = Path(temp)
         csv_path = root / "benchmark_smoke.csv"
+        if args.mode == "reject-legacy":
+            csv_path.write_text(
+                "num_threads,n,repeat,total_ms\n"
+                "4,10000,1,1.0\n",
+                encoding="utf-8",
+            )
+            if args.analyzer is None:
+                raise ValueError("--analyzer is required in reject-legacy mode")
+            result = subprocess.run([
+                sys.executable, str(args.analyzer), str(csv_path),
+            ], capture_output=True, text=True)
+            if result.returncode == 0:
+                raise RuntimeError(
+                    "Legacy/ambiguous CSV was accepted by the analyzer."
+                )
+            if "CSV schema mismatch" not in result.stderr:
+                raise RuntimeError(
+                    "Analyzer rejected legacy CSV for the wrong reason."
+                )
+            return 0
+
         subprocess.run([
             str(args.executable), str(csv_path),
             "2", "1024", "static", "1", "1", "--smoke",

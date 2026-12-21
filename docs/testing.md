@@ -44,6 +44,14 @@ sớm khỏi parallel region và rò rỉ bộ nhớ.
 Dùng sanitizer/công cụ phù hợp nếu môi trường hỗ trợ; không ghi đã chạy
 công cụ nếu chưa chạy thật.
 
+GCC/Clang có thể kiểm tra ASan/UBSan bằng build riêng:
+
+```text
+-DSANITIZER=address,undefined
+```
+
+Build sanitizer không dùng timing smoke làm kết quả hiệu năng.
+
 ## 6. Điều kiện trước benchmark
 
 Cấu hình chỉ được benchmark khi build thành công, correctness pass,

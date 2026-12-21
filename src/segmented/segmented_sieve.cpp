@@ -24,6 +24,10 @@ struct SegmentResult {
     PrimeList primes;
 };
 
+struct alignas(64) SegmentCount {
+    std::uint64_t value = 0;
+};
+
 // Chuyển thời lượng sang milliseconds.
 double elapsed_ms(Clock::time_point start, Clock::time_point end) {
     return std::chrono::duration<double, std::milli>(end - start).count();
@@ -187,7 +191,7 @@ SieveResult run_segmented_sieve(
             : 1 + (odd_count - 1) / segment_bytes;
 
     // Mỗi segment ghi vào một vị trí riêng.
-    std::vector<std::uint64_t> segment_counts(segment_count, 0);
+    std::vector<SegmentCount> segment_counts(segment_count);
 
     const bool collect_primes =
         config.output_mode == OutputMode::CollectPrimes;
@@ -221,7 +225,7 @@ SieveResult run_segmented_sieve(
             collect_primes
         );
 
-        segment_counts[segment_index] = segment_result.count;
+        segment_counts[segment_index].value = segment_result.count;
 
         if (collect_primes) {
             segment_primes[segment_index] =
@@ -264,7 +268,7 @@ SieveResult run_segmented_sieve(
 
     // Gộp kết quả theo thứ tự segment để giữ danh sách tăng dần.
     for (std::size_t i = 0; i < segment_count; ++i) {
-        result.count += segment_counts[i];
+        result.count += segment_counts[i].value;
 
         if (collect_primes) {
             result.primes.insert(

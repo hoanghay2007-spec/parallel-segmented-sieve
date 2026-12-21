@@ -142,6 +142,11 @@ SieveResult openmp_sieve(const SieveConfig& config) {
         thread_primes.resize(
             static_cast<std::size_t>(config.num_threads)
         );
+        const std::size_t estimated_per_thread =
+            odd_count / static_cast<std::size_t>(config.num_threads) + 1;
+        for (PrimeList& local : thread_primes) {
+            local.reserve(estimated_per_thread);
+        }
     }
 
     // Sinh Base Primes trong Init Phase.
@@ -169,18 +174,58 @@ SieveResult openmp_sieve(const SieveConfig& config) {
 
     std::uint64_t odd_prime_count = 0;
 
-
-
-    #pragma omp parallel num_threads(num_threads)
-    {
-        #pragma omp single
-        {
-            result.actual_threads = omp_get_num_threads();
+    if (num_threads == 1) {
+        result.actual_threads = 1;
+        if (!collect_primes) {
+            for (Prime base_p : odd_base_primes) {
+                const Limit p = base_p;
+                const std::size_t start =
+                    static_cast<std::size_t>((p * p - 3) / 2);
+                if (start >= odd_count) {
+                    continue;
+                }
+                const std::size_t step = static_cast<std::size_t>(p);
+                for (std::size_t i = start; i < odd_count; i += step) {
+                    is_composite[i] = 1;
+                }
+            }
+            for (std::int64_t i = 0; i < total_odds; ++i) {
+                if (!is_composite[static_cast<std::size_t>(i)]) {
+                    ++odd_prime_count;
+                }
+            }
+        } else {
+            for (Prime base_p : odd_base_primes) {
+                const Limit p = base_p;
+                const std::size_t start =
+                    static_cast<std::size_t>((p * p - 3) / 2);
+                if (start >= odd_count) {
+                    continue;
+                }
+                const std::size_t step = static_cast<std::size_t>(p);
+                for (std::size_t i = start; i < odd_count; i += step) {
+                    is_composite[i] = 1;
+                }
+            }
+            for (std::int64_t i = 0; i < total_odds; ++i) {
+                if (!is_composite[static_cast<std::size_t>(i)]) {
+                    thread_primes[0].push_back(
+                        static_cast<Prime>(2 * i + 3)
+                    );
+                }
+            }
         }
+    } else {
+        #pragma omp parallel num_threads(num_threads)
+        {
+            #pragma omp single
+            {
+                result.actual_threads = omp_get_num_threads();
+            }
 
+            const int team_size = omp_get_num_threads();
 
-
-        for (Prime base_p : odd_base_primes) {
+            for (Prime base_p : odd_base_primes) {
             const Limit p = base_p;
 
             const std::size_t start =
@@ -198,33 +243,44 @@ SieveResult openmp_sieve(const SieveConfig& config) {
             const std::size_t step =
                 static_cast<std::size_t>(p);
 
-            #pragma omp for schedule(runtime)
-            for (std::int64_t k = 0; k < steps; ++k) {
-                is_composite[
-                    start + static_cast<std::size_t>(k) * step
-                ] = 1;
-            }
-        }
-
-        if (!collect_primes) {
-            #pragma omp for reduction(+ : odd_prime_count) schedule(static)
-            for (std::int64_t i = 0; i < total_odds; ++i) {
-                if (!is_composite[static_cast<std::size_t>(i)]) {
-                    ++odd_prime_count;
+            if (steps < static_cast<std::int64_t>(
+                    team_size * config.v2_mark_chunk_size)) {
+                #pragma omp single
+                for (std::int64_t k = 0; k < steps; ++k) {
+                    is_composite[
+                        start + static_cast<std::size_t>(k) * step
+                    ] = 1;
+                }
+            } else {
+                #pragma omp for schedule(runtime)
+                for (std::int64_t k = 0; k < steps; ++k) {
+                    is_composite[
+                        start + static_cast<std::size_t>(k) * step
+                    ] = 1;
                 }
             }
-        } else {
-            const int tid = omp_get_thread_num();
+            }
 
-            PrimeList& local =
-                thread_primes[static_cast<std::size_t>(tid)];
+            if (!collect_primes) {
+                #pragma omp for reduction(+ : odd_prime_count) schedule(static)
+                for (std::int64_t i = 0; i < total_odds; ++i) {
+                    if (!is_composite[static_cast<std::size_t>(i)]) {
+                        ++odd_prime_count;
+                    }
+                }
+            } else {
+                const int tid = omp_get_thread_num();
 
-            #pragma omp for schedule(static)
-            for (std::int64_t i = 0; i < total_odds; ++i) {
-                if (!is_composite[static_cast<std::size_t>(i)]) {
-                    local.push_back(
-                        static_cast<Prime>(2 * i + 3)
-                    );
+                PrimeList& local =
+                    thread_primes[static_cast<std::size_t>(tid)];
+
+                #pragma omp for schedule(static)
+                for (std::int64_t i = 0; i < total_odds; ++i) {
+                    if (!is_composite[static_cast<std::size_t>(i)]) {
+                        local.push_back(
+                            static_cast<Prime>(2 * i + 3)
+                        );
+                    }
                 }
             }
         }
