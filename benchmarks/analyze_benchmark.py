@@ -7,6 +7,7 @@ than silently interpreted. One invocation analyzes one CSV/configuration file.
 from __future__ import annotations
 
 import argparse
+import json
 from pathlib import Path
 import sys
 
@@ -43,6 +44,8 @@ def parse_args():
     p.add_argument("csv", type=Path)
     p.add_argument("--output-dir", type=Path, default=Path("benchmark_analysis"))
     p.add_argument("--min-repeats", type=int, default=5)
+    p.add_argument("--metadata", type=Path, help="JSON sidecar; defaults to <csv>.metadata.json")
+    p.add_argument("--allow-missing-metadata", action="store_true", help="CI-only smoke mode")
     return p.parse_args()
 
 
@@ -222,6 +225,28 @@ def plot_outputs(stats: pd.DataFrame, speed: pd.DataFrame, out: Path):
 def main():
     args = parse_args()
     df = load_and_validate(args.csv, args.min_repeats)
+    metadata_path = args.metadata or args.csv.with_suffix(".metadata.json")
+    if not metadata_path.is_file():
+        if not args.allow_missing_metadata:
+            raise FileNotFoundError(f"Required benchmark metadata sidecar not found: {metadata_path}")
+        print("WARNING: metadata sidecar omitted for smoke validation only.")
+    else:
+        metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
+        required_metadata = {
+            "timestamp_utc", "commit_hash", "git_branch", "os", "cpu_model",
+            "physical_cores", "logical_processors", "ram_bytes", "compiler",
+            "compiler_flags", "cxx_standard", "build_type", "openmp_runtime",
+            "omp_num_threads_env", "omp_dynamic_env", "requested_threads",
+            "actual_threads_observed", "warmup_count", "repeat_count",
+        }
+        missing_metadata = required_metadata - set(metadata)
+        if missing_metadata:
+            raise ValueError(f"Metadata JSON missing fields: {sorted(missing_metadata)}")
+        if metadata["requested_threads"] != int(df["requested_threads"].iloc[0]):
+            raise ValueError("Metadata requested_threads does not match CSV.")
+        observed = sorted({int(x) for x in df["actual_threads"].unique()})
+        if sorted(metadata["actual_threads_observed"]) != observed:
+            raise ValueError("Metadata actual_threads_observed does not match CSV.")
     args.output_dir.mkdir(parents=True, exist_ok=True)
     stats = statistics(df)
     speed = speedups(df)
