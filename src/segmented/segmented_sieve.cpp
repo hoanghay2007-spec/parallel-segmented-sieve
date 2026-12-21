@@ -1,4 +1,5 @@
-﻿#include "sieve/segmented.hpp"
+﻿
+#include "sieve/segmented.hpp"
 
 #include <algorithm>
 #include <chrono>
@@ -7,6 +8,9 @@
 #include <stdexcept>
 #include <vector>
 #include <utility>
+
+#include <omp.h>
+
 
 namespace sieve {
 namespace {
@@ -199,6 +203,8 @@ SieveResult run_segmented_sieve(
 
     const auto compute_start = Clock::now();
 
+
+
     // Mỗi iteration xử lý độc lập một segment.
     auto process_one = [&](std::size_t segment_index) {
         SegmentResult segment_result = process_segment(
@@ -223,19 +229,26 @@ SieveResult run_segmented_sieve(
 
         const int chunk_size = config.v3_segment_chunk_size;
 
-        if (config.schedule == SchedulePolicy::Static) {
-            #pragma omp parallel for \
-                num_threads(config.num_threads) \
-                schedule(static, chunk_size)
-            for (std::int64_t i = 0; i < total_segments; ++i) {
-                process_one(static_cast<std::size_t>(i));
+        // Tạo parallel region để có thể ghi nhận số thread thực tế.
+        #pragma omp parallel num_threads(config.num_threads)
+        {
+            #pragma omp single
+            {
+                result.actual_threads = omp_get_num_threads();
             }
-        } else {
-            #pragma omp parallel for \
-                num_threads(config.num_threads) \
-                schedule(dynamic, chunk_size)
-            for (std::int64_t i = 0; i < total_segments; ++i) {
-                process_one(static_cast<std::size_t>(i));
+
+
+
+            if (config.schedule == SchedulePolicy::Static) {
+                #pragma omp for schedule(static, chunk_size)
+                for (std::int64_t i = 0; i < total_segments; ++i) {
+                    process_one(static_cast<std::size_t>(i));
+                }
+            } else {
+                #pragma omp for schedule(dynamic, chunk_size)
+                for (std::int64_t i = 0; i < total_segments; ++i) {
+                    process_one(static_cast<std::size_t>(i));
+                }
             }
         }
     } else {
@@ -267,6 +280,8 @@ SieveResult run_segmented_sieve(
 
     const auto compute_end = Clock::now();
     result.compute_ms = elapsed_ms(compute_start, compute_end);
+
+
 
     return result;
 }

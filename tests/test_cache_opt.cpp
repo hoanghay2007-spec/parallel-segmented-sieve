@@ -68,6 +68,8 @@ void check_case(Limit n, std::size_t segment_bytes) {
             cache_serial.count == expected.size(),
             "Cache-S count mismatch: N=" + std::to_string(n)
         );
+        require(cache_serial.actual_threads == 1,
+                "Cache-S must report one actual thread");
 
         // Kiểm tra Cache-P với Static và Dynamic.
         for (SchedulePolicy policy : {
@@ -84,6 +86,9 @@ void check_case(Limit n, std::size_t segment_bytes) {
                 cache_parallel.count == expected.size(),
                 "Cache-P count mismatch: N=" + std::to_string(n)
             );
+            require(cache_parallel.actual_threads >= 1 &&
+                    cache_parallel.actual_threads <= config.num_threads,
+                    "Cache-P actual thread count is outside [1, requested]");
 
             require(
                 cache_parallel.count == cache_serial.count,
