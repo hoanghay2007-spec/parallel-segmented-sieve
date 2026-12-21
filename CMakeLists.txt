@@ -33,17 +33,15 @@ message(STATUS "C++ standard: ${CMAKE_CXX_STANDARD}")
 message(STATUS "Compiler: ${CMAKE_CXX_COMPILER_ID}")
 message(STATUS "OpenMP found: ${OpenMP_CXX_FOUND}")
 
-# V1: sequential baseline.
-add_executable(test_sequential
+# V1/V2: sequential and OpenMP baseline implementations.
+add_executable(test_v1_v2
     tests/test_v1_v2.cpp
     src/sequential/sequential_sieve.cpp
     src/openmp/openmp_sieve.cpp
 )
-target_link_libraries(test_sequential PRIVATE sieve_headers sieve_openmp)
+target_link_libraries(test_v1_v2 PRIVATE sieve_headers sieve_openmp)
 
-# V2: OpenMP baseline. The same test executable validates both V1 and V2
-# against an independent reference implementation.
-# Keep one executable to avoid compiling the same test source twice.
+# The same test executable validates both versions against an independent reference.
 
 add_executable(test_base_primes
     tests/test_base_primes.cpp
@@ -74,7 +72,7 @@ target_link_libraries(test_cache_opt
 )
 
 enable_testing()
-add_test(NAME SequentialAndOpenMPSieve COMMAND test_sequential)
+add_test(NAME SequentialAndOpenMPSieve COMMAND test_v1_v2)
 add_test(NAME BasePrimes COMMAND test_base_primes)
 add_test(NAME SegmentedSieve COMMAND test_segmented)
 add_test(NAME CacheSieve COMMAND test_cache_opt)
