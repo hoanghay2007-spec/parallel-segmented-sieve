@@ -73,7 +73,7 @@ Nhóm cam kết khai báo trung thực các nội dung được AI hỗ trợ. M
 - **Chỉnh sửa của nhóm:** Điều chỉnh `CMakeLists.txt` theo cấu trúc repository thực tế.
 - **Kiểm chứng:** Các lần kiểm thử tích hợp gần nhất đạt **4/4 CTest passed**. GitHub Actions run `50747535085` cũng xác nhận Debug và Release build cùng CTest PASS cho thay đổi V1/V2.
 - **Lưu ý:** CTest xác nhận build và bộ test hiện có, không thay thế ThreadSanitizer, AddressSanitizer hoặc kiểm tra race chuyên dụng.
-- **Commit/issue liên quan:** Nhánh `feat/v1-v2-sieve`; mã commit cần bổ sung từ Git history.
+- **Commit/issue liên quan:** Nhánh `feat/v1-v2-sieve`; Không xác minh được commit cụ thể từ nhật ký hiện tại; cần đối chiếu PR/commit liên quan.
 
 ### 6. Rà soát phạm vi đo thời gian Init/Compute
 
@@ -87,7 +87,7 @@ Nhóm cam kết khai báo trung thực các nội dung được AI hỗ trợ. M
 - **Chỉnh sửa của nhóm:** Cập nhật code đo thời gian; giữ I/O và Total do benchmark harness quản lý độc lập.
 - **Kiểm chứng:** Build Release thành công và CTest đạt 4/4 tests passed.
 - **Lưu ý:** Speedup phải so sánh cùng phạm vi đo, ví dụ Compute với Compute hoặc Total với Total. Không lấy thời gian CTest làm benchmark.
-- **Commit/issue liên quan:** Bổ sung mã commit tương ứng nếu cần.
+- **Commit/issue liên quan:** Không xác minh được commit cụ thể từ nhật ký hiện tại; không tự suy đoán.
 
 ### 7. Xây dựng và hoàn thiện Benchmark Driver
 
@@ -125,7 +125,7 @@ Nhóm cam kết khai báo trung thực các nội dung được AI hỗ trợ. M
 
 ### 9. Kiểm tra số OpenMP threads thực tế
 
-- **Thời gian:** 2026-20-12
+- **Thời gian:** Không xác minh được ngày gốc từ Git history; không tự suy đoán.
 - **Người sử dụng:** Nguyễn Thị Minh Hằng
 - **Công cụ/mô hình:** ChatGPT – GPT-6
 - **Mục đích:** Xác nhận các phiên bản song song thực sự tạo đủ số OpenMP threads được cấu hình.
@@ -157,7 +157,7 @@ Nhóm cam kết khai báo trung thực các nội dung được AI hỗ trợ. M
 - **Công cụ/mô hình:** ChatGPT – GPT-6
 - **Mục đích sử dụng:** Audit dependency, interface, benchmark schema, analyzer, scripts, tests, CMake và tài liệu trên branch `audit/full-repository-integration`.
 - **Tóm tắt Prompt:** Kiểm tra toàn repository; sửa lỗi có bằng chứng; đồng bộ CSV/metadata/analyzer; hoàn thiện runner; cập nhật PCAM/docs; chạy Debug/Release/CTest/smoke trước khi xem xét merge.
-- **Phần kết quả tiếp nhận:** Đã sửa benchmark schema tách `actual_threads`/`requested_threads`, thêm output_mode, từ chối ghi đè CSV; viết analyzer strict config-aware; viết runner single-configuration với JSON metadata; thêm smoke mode và CTest hooks; cập nhật docs; loại bỏ file TODO không được tham chiếu.
+- **Phần kết quả tiếp nhận:** Đã sửa benchmark schema tách `actual_threads`/`requested_threads`, thêm output_mode, từ chối ghi đè CSV; viết analyzer strict config-aware; viết runner one-factor sweep với CSV/JSON metadata/log riêng; thêm smoke mode và CTest hooks; cập nhật docs; loại bỏ file TODO không được tham chiếu.
 - **Lưu ý kiểm chứng:** Đây là nhật ký thay đổi source trên branch audit. Tại thời điểm ghi mục này chưa có kết quả build/CTest của branch audit; không khẳng định compile/test pass. Chưa chạy sanitizer/TSan/Archer, hardware counters hoặc benchmark performance. Các CSV cũ được giữ nguyên và không được tự động diễn giải bằng schema mới.
 - **Commit/issue liên quan:** Branch `audit/full-repository-integration`; các commit sửa có thể tra trong Git history của branch. Chỉ coi các thay đổi đã được sử dụng sau khi CI và review hoàn tất.
 
