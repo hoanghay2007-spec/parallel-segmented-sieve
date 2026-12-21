@@ -87,3 +87,23 @@ scheduling overhead và cache behavior.
 Ghi tải nền, CPU turbo/tần số, giới hạn RAM, compiler/runtime, các lần
 chạy bất thường và tiêu chí xử lý outlier. Không loại outlier tùy ý; giữ
 dữ liệu gốc và ghi lý do nếu loại.
+
+## 12. Chạy benchmark theo cấu hình
+
+Executable `sieve_benchmark` nhận các tham số tùy chọn:
+
+```text
+sieve_benchmark [output.csv] [threads] [segment_bytes] [static|dynamic] [v2_chunk] [v3_chunk]
+```
+
+Ví dụ chạy các cấu hình khác nhau (mỗi cấu hình ghi ra một CSV riêng):
+
+```text
+sieve_benchmark results_s32k_static.csv 12 32768 static 1 1
+sieve_benchmark results_s16k_dynamic.csv 12 16384 dynamic 4 2
+```
+
+Mỗi lần chạy giữ 3 kích thước N và 15 lần lặp/phiên bản. Không gộp CSV của các cấu hình khác nhau vào một nhóm thống kê nếu script phân tích chưa group theo đầy đủ tham số cấu hình. Benchmark hiện vẫn cần bổ sung metadata môi trường thực tế (CPU, RAM, OS, compiler/version, flags, OpenMP runtime, commit) vào hồ sơ thí nghiệm đi kèm.
+
+**Lưu ý dữ liệu cũ:** các CSV được tạo trước khi bỏ instrumentation `SIEVE_REPORT_THREADS` có thể chứa thời gian console output trong `total_ms` của phiên bản song song; cột `num_threads` khi đó ghi số thread yêu cầu, không phải số thread thực tế. Chỉ dùng các file này để tham khảo `compute_ms` sau khi kiểm tra nguồn gốc; phải chạy lại benchmark sau bản sửa để có Total và actual thread count đáng tin cậy.
+
