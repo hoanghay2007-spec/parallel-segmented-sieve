@@ -168,17 +168,45 @@ def main():
 
         with csv_path.open(newline="", encoding="utf-8") as handle:
             rows = list(csv.DictReader(handle))
+        expected_pairs = {
+            "V1 vs V2", "V1 vs V3-S", "V3-S vs V3-P", "V1 vs V3-P",
+            "Cache-S vs Cache-P", "V3-S vs Cache-S", "V3-P vs Cache-P",
+        }
+        expected_n = {1_000_000, 10_000_000, 100_000_000}
+        required_columns = {
+            "pair", "algorithm", "n", "repeat", "actual_threads",
+            "requested_threads", "output_mode", "prime_count", "valid",
+        }
         if not rows:
             failures += 1
             print(f"  FAILED empty CSV; see {log_path}", file=sys.stderr)
             continue
+        missing_columns = required_columns - set(rows[0])
+        if missing_columns:
+            failures += 1
+            print(f"  FAILED CSV schema missing {sorted(missing_columns)}; see {log_path}", file=sys.stderr)
+            continue
         try:
+            observed_pairs = {row["pair"] for row in rows}
+            observed_n = {int(row["n"]) for row in rows}
+            observed_repeats = {int(row["repeat"]) for row in rows}
+            if len(rows) != 630:
+                raise ValueError(f"expected 630 records, found {len(rows)}")
+            if observed_pairs != expected_pairs:
+                raise ValueError(f"comparison matrix mismatch: {sorted(observed_pairs)}")
+            if observed_n != expected_n:
+                raise ValueError(f"N matrix mismatch: {sorted(observed_n)}")
+            if observed_repeats != set(range(1, 16)):
+                raise ValueError(f"repeat IDs mismatch: {sorted(observed_repeats)}")
+            for pair in expected_pairs:
+                pair_rows = [row for row in rows if row["pair"] == pair]
+                if len(pair_rows) != 90:
+                    raise ValueError(f"{pair}: expected 90 records, found {len(pair_rows)}")
             actual_threads = sorted({int(row["actual_threads"]) for row in rows})
         except (KeyError, ValueError) as exc:
             failures += 1
-            print(f"  FAILED CSV schema: {exc}; see {log_path}", file=sys.stderr)
+            print(f"  FAILED benchmark matrix: {exc}; see {log_path}", file=sys.stderr)
             continue
-
         metadata = {
             "timestamp_utc": datetime.now(timezone.utc).isoformat(),
             "commit_hash": commit,

@@ -14,7 +14,7 @@ V1/V3-S và V3-S/Cache-S là algorithmic ratio giữa hai phiên bản tuần t�
 
 ## 2. Ma trận mặc định
 
-Executable mặc định dùng N = 10^6, 10^7, 10^8; 15 repeats/algorithm/configuration; một warm-up cho mỗi thuật toán/N. Mỗi repeat chạy hai phía của cặp và đảo thứ tự First/Second luân phiên. Smoke mode chỉ dành cho CI, N=10^4 và 1 repeat; không dùng số liệu smoke để báo cáo hiệu năng.
+Executable mặc định dùng N = 10^6, 10^7, 10^8; 15 repeats/algorithm/configuration; một warm-up cho mỗi thuật toán/N. Mỗi repeat chạy hai phía của cặp và đảo thứ tự First/Second luân phiên. Với 7 cặp, 3 N, 15 repeats và 2 thuật toán được ghi riêng cho mỗi cặp/repeat, CSV đầy đủ có 630 dòng. Runner kiểm tra số dòng, đủ 7 cặp, đúng 3 giá trị N và repeat IDs 1–15 trước khi ghi metadata sidecar. Smoke mode chỉ dành cho CI, N=10^4 và 1 repeat; không dùng số liệu smoke để báo cáo hiệu năng.
 
 Mỗi lần chạy giữ nguyên threads, segment_bytes, schedule, v2_chunk_size và v3_chunk_size. Khi khảo sát một tham số, chỉ thay đổi tham số đó và lưu mỗi cấu hình vào CSV riêng.
 
