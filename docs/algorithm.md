@@ -1,116 +1,93 @@
-# Đặc tả thuật toán Segmented Sieve
+# Đặc tả thuật toán và ánh xạ implementation
 
-## 1. Phạm vi
+## 1. Interface và giới hạn
 
-Đặc tả nền tảng cho V3-S và V3-P; chưa thay thế mã nguồn hoặc kiểm thử.
+Các entry points:
+- V1: `sequential_sieve` — `src/sequential/sequential_sieve.cpp`
+- V2: `openmp_sieve` — `src/openmp/openmp_sieve.cpp`
+- V3-S/V3-P: `segmented_sieve_serial`, `segmented_sieve_omp` — `src/segmented/segmented_sieve.cpp`
+- Cache-S/Cache-P: `segmented_sieve_cache_serial`, `segmented_sieve_cache_omp` — `src/segmented/cache_opt.cpp`
 
-## 2. Sieve of Eratosthenes
+`Limit` là uint64_t nhưng `Prime` là uint32_t; hiện implementation từ chối N lớn hơn `UINT32_MAX`. Không hiểu Limit rộng hơn là toàn bộ miền đầu vào được hỗ trợ.
 
-Khởi tạo các số từ 2 đến N là ứng viên prime. Với mỗi p chưa bị đánh dấu
-và `p*p <= N`, đánh dấu các bội của p bắt đầu từ `p*p`. Các giá trị còn
-lại là prime.
+## 2. Odd-only representation
 
-Chỉ cần xét p đến `floor(sqrt(N))`: mọi hợp số x có ít nhất một ước
-nguyên tố không vượt quá `sqrt(x)`. Độ phức tạp thời gian thường là
-`O(N log log N)`, bộ nhớ `O(N)`.
+Trong V1, V2, V3 và Cache, số 2 được xử lý riêng. Marker index (i) đại diện:
 
-## 3. Segmented Sieve
+\[
+value(i)=2i+3
+\]
 
-Chia `[2, N+1)` thành các segment nhỏ. Với từng segment: 1. Tạo marker
-cục bộ. 2. Dùng base primes đến `floor(sqrt(N))` để đánh dấu hợp số. 3.
-Đếm hoặc thu thập các giá trị còn lại. 4. Chuyển sang segment tiếp theo.
+Với segment chỉ số ([begin,end)), miền số học tương ứng là:
 
-Cách này giảm marker working set đang hoạt động và có thể cải thiện
-cache locality; không đảm bảo nhanh hơn trong mọi cấu hình.
+\[
+[2begin+3,\;2end+3)
+\]
 
-## 4. Base primes
+Mỗi phần tử marker tương ứng một số lẻ, nên `segment_bytes` là số byte marker (với uint8_t là số odd candidates), không phải số nguyên liên tiếp trong miền số học.
 
-Sinh prime đến `L=floor(sqrt(N))`, không phải đến N. Tránh overflow khi
-kiểm tra bình phương: thay `p*p <= N` bằng `p <= N/p` khi phù hợp.
+## 3. Base Primes
 
-## 5. Quy ước segment
+V3/Cache gọi `generate_base_primes(N)`; hàm tự tính (L=\lfloor\sqrt N\rfloor) và trả các prime đến L. V2 tự sinh odd base primes đến `integer_sqrt(N)`. Sinh base primes thuộc Init, không thuộc Compute.
 
-Dùng khoảng nửa mở `[low, high)`: low được tính, high không được tính.
-Segment liên tiếp không chồng lấn và phủ hết miền cần xử lý. Segment
-cuối có thể ngắn hơn.
+## 4. Công thức đánh dấu trong segment
 
-Nếu dùng odd-only representation, xử lý số 2 riêng và ghi rõ ánh xạ chỉ
-số marker sang giá trị số học.
+Với base prime lẻ (p), segment số học ([low,high)), bội đầu tiên cần đánh dấu:
 
-## 6. First multiple
+\[
+first=\max\left(p^2,\;\left\lceil\frac{low}{p}\right\rceil p\right)
+\]
 
-Với base prime p, bội đầu tiên cần đánh dấu trong segment không nhỏ hơn
-`p*p` và `low`: \[
-start=`\max`{=tex}(p\^2,`\lceil `{=tex}low/p`\rceil `{=tex}p) \] Cần
-tính ceiling division an toàn, tránh overflow. Odd-only cần điều chỉnh
-bội đầu tiên về số lẻ phù hợp; không dùng nguyên xi phép ánh xạ của
-marker đầy đủ.
+Nếu `first` chẵn thì cộng thêm p để chuyển sang bội lẻ kế tiếp. Nếu `first >= high` thì không có bội cần đánh dấu trong segment.
 
-## 7. Pseudocode
+Odd-index tương ứng:
 
-### Sinh base primes
+\[
+index=(first-low)/2
+\]
 
-``` text
-generate_base_primes(N):
-    limit = floor_sqrt(N)
-    sieve các số trong [2, limit]
-    return primes
-```
+Các index tiếp theo cách nhau p vị trí, vì các bội lẻ liên tiếp cách nhau (2p) theo giá trị số học nhưng marker chỉ lưu số lẻ.
 
-### Đánh dấu một segment
+Không đánh dấu p vì `first >= p*p`. p=2 bị bỏ qua trong vòng đánh dấu odd-only.
 
-``` text
-mark_segment(low, high, base_primes):
-    tạo marker cho [low, high)
-    for p in base_primes:
-        tìm first multiple hợp lệ
-        đánh dấu các bội trong segment
-    loại 0 và 1 nếu hiện diện
-    return marker
-```
+Implementation V3 tính ceiling bằng `(low + p - 1) / p * p`; Cache tính remainder để làm tròn lên. Với giới hạn N hiện tại <= UINT32_MAX, các trung gian này không gần giới hạn uint64_t. Nếu mở rộng kiểu N, phải thay bằng phép chia ceiling tránh overflow.
 
-### V3-S
+## 5. V1 – Sequential Sieve
 
-``` text
-segmented_sieve_serial(N):
-    base_primes = generate_base_primes(N)
-    for mỗi segment liên tiếp:
-        marker = mark_segment(segment, base_primes)
-        đếm hoặc thu thập prime
-    return result
-```
+- Init: cấp phát và zero marker odd-only.
+- Compute: đánh dấu từ p² với stride p trong index space; đếm hoặc thu thập.
+- 2 được thêm riêng khi N>=2.
+- Prime output theo thứ tự tăng dần.
 
-### V3-P
+## 6. V2 – OpenMP Base Sieve
 
-``` text
-segmented_sieve_parallel(N):
-    base_primes = generate_base_primes(N)
-    tạo các segment độc lập
-    parallel for mỗi segment:
-        worker dùng marker riêng
-        mark_segment(segment, base_primes)
-        tạo kết quả cục bộ
-    combine kết quả theo thứ tự segment
-    return result
-```
+V2 duyệt lần lượt từng odd base prime. Với mỗi p, OpenMP worksharing phân phối các vị trí bội lẻ bắt đầu tại p²; mỗi iteration ghi một index duy nhất. Implicit barrier cuối mỗi `omp for` hoàn tất việc đánh dấu p trước khi sang p tiếp theo. Vì vậy không có hai prime loop chạy đồng thời ghi marker; không suy ra race chỉ từ việc các p khác nhau có thể đánh dấu cùng một composite.
 
-## 8. Edge cases
+CountOnly dùng reduction. CollectPrimes dùng vector riêng từng thread, sau đó merge theo thread order; loop thu thập dùng static scheduling nên các dải index tăng dần được ghép theo thứ tự. Actual team size lấy trong parallel region; nếu N<2 không tạo region và kết quả mặc định 1.
 
--   N = 0, 1, 2, 3.
--   Segment chứa 0 hoặc 1.
--   N là số chính phương của prime.
--   N nằm ngay biên segment.
--   Segment cuối ngắn.
--   Segment size rất nhỏ.
--   Threads nhiều hơn số segment.
--   N vượt miền kiểu `Prime`.
+## 7. V3-S/V3-P
 
-Nếu `Prime=uint32_t`, phải kiểm tra giới hạn N tương thích; `Limit` rộng
-hơn không có nghĩa toàn bộ `uint64_t` được hỗ trợ.
+V3 tạo Base Primes một lần, tạo segment index không chồng lấn và xử lý từng segment bằng marker cục bộ mới. V3-P dùng OpenMP static/dynamic schedule trên segment; base primes chỉ đọc; mỗi iteration ghi vào slot kết quả riêng của segment. Merge count/prime list sau parallel region, theo thứ tự segment.
 
-## 9. Hiệu năng
+## 8. Cache-S/Cache-P
 
-Segmented sieve có thêm chi phí quản lý segment và thu thập kết quả.
-Marker giảm theo segment size, nhưng base primes và output vẫn cần bộ
-nhớ. Hiệu năng còn phụ thuộc allocation, scheduling overhead, marker
-representation và cache. Không kết luận segment lớn hơn luôn nhanh hơn.
+Cache-S cấp phát một marker buffer và tái sử dụng cho tất cả segment; mỗi segment chỉ fill phần length đang dùng trước khi đánh dấu.
+
+Cache-P cấp phát buffer riêng cho mỗi thread trong Init; thread lấy buffer bằng `omp_get_thread_num()` và tái sử dụng qua các segment được schedule cho thread đó. Base Primes dùng chung read-only. Bộ đếm riêng theo thread được cộng sau parallel region. Với CollectPrimes, mỗi segment có vector riêng và merge theo thứ tự segment.
+
+`alignas(64)` trên thread counter là giả định tối ưu theo cache line 64 byte, không phải bảo đảm portable rằng cache line của mọi CPU đúng 64 byte. Chưa có hardware counters thì không kết luận cache miss giảm.
+
+## 9. Edge cases và giới hạn
+
+- N<2: count=0, không tạo parallel region.
+- N=2: chỉ có prime 2; segmented odd_count=0.
+- N=3: odd-only có một candidate là 3.
+- Perfect square p²: p được đánh dấu từ p².
+- Segment cuối: xử lý end ngắn hơn segment_bytes.
+- Segment size nhỏ: vẫn phải dương; mỗi segment có ít nhất một candidate khi còn dữ liệu.
+- Threads > segments: một số thread không nhận iteration; actual_threads phản ánh team tạo ra, không phải số worker có việc.
+- N>UINT32_MAX: bị từ chối theo kiểu Prime hiện tại.
+
+## 10. Độ phức tạp và giới hạn diễn giải
+
+Sieve of Eratosthenes có độ phức tạp thời gian (O(N\log\log N)) và bộ nhớ (O(N)); odd-only giảm gần một nửa candidate. Segmentation giảm marker working set xuống cỡ segment, nhưng vẫn giữ Base Primes và output. Cache-P có chi phí marker buffer theo số thread. Không kết luận Cache-P nhanh hơn V3-P nếu chưa có benchmark cùng điều kiện.

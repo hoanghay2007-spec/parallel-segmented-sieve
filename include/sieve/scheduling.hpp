@@ -5,10 +5,8 @@
 
 namespace sieve {
 
-void configure_openmp_schedule(
-    SchedulePolicy policy,
-    int chunk_size
-);
+// Configure the calling task's OpenMP run-sched-var before a parallel region.
+void configure_openmp_schedule(SchedulePolicy policy, int chunk_size);
 
 } // namespace sieve
 

@@ -34,9 +34,9 @@ Tệp này mô tả phạm vi công việc, trách nhiệm và đóng góp của
 | `src/openmp/openmp_sieve.cpp` | Cài đặt V2 |
 | `include/sieve/sequential.hpp` | Interface V1 |
 | `include/sieve/openmp.hpp` | Interface V2 |
-| `tests/test_correctness.cpp` | Kiểm thử tính đúng đắn |
-| `tests/test_edge_cases.cpp` | Kiểm thử trường hợp biên |
-| `tests/test_parallel.cpp` | Kiểm thử phiên bản song song |
+| `tests/test_v1_v2.cpp` | Kiểm thử V1/V2 với reference sieve |
+| `tests/test_base_primes.cpp` | Kiểm thử Base Primes và giới hạn |
+| `tests/test_segmented.cpp`, `tests/test_cache_opt.cpp` | Kiểm thử V3/Cache và schedule |
 | `docs/testing.md` | Tài liệu kiểm thử |
 
 **Trách nhiệm chính:**
@@ -52,12 +52,12 @@ Tệp này mô tả phạm vi công việc, trách nhiệm và đóng góp của
 
 | File/Module | Phạm vi phụ trách |
 |---|---|
-| `src/openmp/scheduling.cpp` | Cấu hình OpenMP scheduling |
-| `include/sieve/scheduling.hpp` | Interface scheduling |
-| `benchmarks/run_benchmark.py` | Tự động chạy benchmark |
-| `benchmarks/analyze_results.py` | Phân tích dữ liệu thực nghiệm |
-| `benchmarks/generate_charts.py` | Tạo biểu đồ |
-| `benchmarks/results/` | Lưu dữ liệu CSV/JSON |
+| `include/sieve/scheduling.hpp`, `src/common/scheduling.cpp` | Interface và cấu hình OpenMP runtime scheduling |
+| `src/openmp/openmp_sieve.cpp` | Cross-review cấu hình V2 scheduling và OpenMP worksharing |\n| `benchmarks/benchmark.cpp` | Benchmark driver và schema CSV |
+| `benchmarks/run_benchmarks.py` | Chạy một cấu hình benchmark và ghi metadata JSON |
+| `benchmarks/analyze_benchmark.py` | Kiểm tra schema, thống kê và Speedup/Efficiency |
+| `benchmarks/plot_results.py` | Entry point tương thích, delegate sang analyzer |
+| `benchmarks/results/` | Lưu CSV/JSON kết quả thực tế |
 | `docs/experiments.md` | Phương pháp và kết quả thực nghiệm |
 
 **Trách nhiệm chính:**
@@ -127,3 +127,9 @@ Các thành viên cam kết:
 - Review và kiểm chứng mã nguồn trước khi tích hợp.
 - Ghi nhận trung thực đóng góp và lịch sử phát triển trên Git.
 - Chịu trách nhiệm về phần công việc do mình thực hiện.
+
+## 6. Đối chiếu repository hiện tại
+
+Các đường dẫn trong bảng phân công phải được hiểu theo module đang tồn tại trên `main`. Các skeleton TODO không được xem là sản phẩm đã hoàn thành. Hiện các test thực tế được đăng ký trong CMake là `test_v1_v2`, `test_base_primes`, `test_segmented`, `test_cache_opt`; benchmark là `benchmark.cpp`, `run_benchmarks.py`, `analyze_benchmark.py`. `plot_results.py` chỉ chuyển tiếp sang analyzer, không có implementation vẽ riêng.
+
+Bảng phân công mô tả ownership dự kiến. Đóng góp đã thực hiện phải xác nhận bằng author/committer của Git commits, PR và nội dung diff; tài liệu này không tự suy ra tỷ lệ phần trăm đóng góp.

@@ -82,13 +82,14 @@ void check_one_case(Limit n, std::size_t segment_bytes) {
             );
         }
 
-        // Kiểm tra V3-P với cả Static và Dynamic.
+        // Kiểm tra V3-P với Static/Dynamic và nhiều chunk size.
         for (SchedulePolicy policy : {
             SchedulePolicy::Static,
             SchedulePolicy::Dynamic
         }) {
+          for (int chunk : {1, 2, 4, 8}) {
             config.schedule = policy;
-            config.v3_segment_chunk_size = 1;
+            config.v3_segment_chunk_size = chunk;
 
             const SieveResult parallel =
                 segmented_sieve_omp(config);
@@ -123,6 +124,7 @@ void check_one_case(Limit n, std::size_t segment_bytes) {
                     "V3-P CountOnly must return an empty prime list"
                 );
             }
+          }
         }
     }
 }

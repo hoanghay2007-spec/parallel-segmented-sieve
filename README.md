@@ -1,177 +1,118 @@
 # Parallel Segmented Sieve
 
-Dự án Bài tập lớn môn **Lập trình tính toán song song**.
+BTL môn **Lập trình tính toán song song**: C++17, OpenMP, CMake và Python. Repository triển khai sáu biến thể: V1, V2, V3-S, V3-P, Cache-S và Cache-P.
 
-## 1. Giới thiệu
+## Thuật toán
 
-Dự án triển khai và đánh giá các phương pháp tìm số nguyên tố không vượt quá \(N\), tập trung vào **Segmented Sieve (Sàng nguyên tố phân đoạn)** và khả năng tăng tốc bằng OpenMP.
-
-Theo yêu cầu Chủ đề 3, nhóm thực hiện:
-
-- Cài đặt thuật toán sàng nguyên tố cơ sở.
-- Cài đặt thuật toán sàng nguyên tố phân đoạn.
-- So sánh phiên bản cơ sở và phiên bản phân đoạn.
-- Khảo sát ảnh hưởng của kích thước segment.
-- Khảo sát chiến lược phân hoạch và phân phối công việc.
-- Phân tích ảnh hưởng của cache đến hiệu năng.
-
-## 2. Mục tiêu
-
-1. Xây dựng phiên bản tuần tự làm baseline.
-2. Xây dựng các phiên bản song song sử dụng OpenMP.
-3. Đảm bảo kết quả giữa các phiên bản nhất quán.
-4. Đánh giá hiệu năng theo kích thước dữ liệu và số lượng thread.
-5. Phân tích Speedup, Efficiency, khả năng mở rộng và các yếu tố ảnh hưởng đến hiệu năng bộ nhớ.
-
-## 3. Công nghệ sử dụng
-
-| Thành phần | Công nghệ |
-|---|---|
-| Ngôn ngữ | C++17 |
-| Parallel programming | OpenMP |
-| Build system | CMake |
-| Build generator | Ninja |
-| Compiler | GCC (MSYS2 UCRT64) |
-| Benchmark và phân tích | Python |
-| Quản lý mã nguồn | Git và GitHub |
-
-Thông tin phiên bản compiler, thư viện, hệ điều hành, CPU, số lõi và RAM sẽ được ghi nhận trong báo cáo thực nghiệm.
-
-## 4. Các phiên bản thuật toán
-
-| Mã | Phiên bản | Mục đích |
+| Phiên bản | Entry point | File |
 |---|---|---|
-| V1 | Sequential Sieve | Baseline tuần tự |
-| V2 | OpenMP Sieve | Đánh giá song song hóa thuật toán cơ sở |
-| V3-S | Serial Segmented Sieve | Đánh giá tác động của phân đoạn |
-| V3-P | OpenMP Segmented Sieve | Đánh giá song song hóa thuật toán phân đoạn |
+| V1 | `sequential_sieve` | `src/sequential/sequential_sieve.cpp` |
+| V2 | `openmp_sieve` | `src/openmp/openmp_sieve.cpp` |
+| V3-S | `segmented_sieve_serial` | `src/segmented/segmented_sieve.cpp` |
+| V3-P | `segmented_sieve_omp` | `src/segmented/segmented_sieve.cpp` |
+| Cache-S | `segmented_sieve_cache_serial` | `src/segmented/cache_opt.cpp` |
+| Cache-P | `segmented_sieve_cache_omp` | `src/segmented/cache_opt.cpp` |
 
-Các phép so sánh chính:
+## Yêu cầu
 
-- V1 và V2: ảnh hưởng của OpenMP trên thuật toán cơ sở.
-- V1 và V3-S: ảnh hưởng của kỹ thuật phân đoạn.
-- V3-S và V3-P: ảnh hưởng của OpenMP trên thuật toán phân đoạn.
-- V1 và V3-P: so sánh tổng thể.
+- CMake 3.20+
+- C++17 compiler có OpenMP
+- Ninja (nếu dùng lệnh bên dưới)
+- Python 3.10+; packages: pandas, matplotlib
 
-## 5. Cấu trúc dự án
+## Configure / Build / Test
+
+Debug:
+
+```bash
+cmake -S . -B build/debug -G Ninja -DCMAKE_BUILD_TYPE=Debug
+cmake --build build/debug --parallel
+ctest --test-dir build/debug --output-on-failure
+```
+
+Release:
+
+```bash
+cmake -S . -B build/release -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build build/release --parallel
+ctest --test-dir build/release --output-on-failure
+```
+
+CTest gồm correctness tests cho V1/V2, base primes, V3, Cache; benchmark smoke; analyzer smoke; Python syntax validation. Smoke chỉ kiểm tra correctness/schema, không phải performance result.
+
+## Benchmark
+
+Executable benchmark chạy ba N: 10^6, 10^7, 10^8; warm-up 1 lần/algorithm/N; 15 repeats; CountOnly; thứ tự Sequential/Parallel đảo luân phiên. Cú pháp:
 
 ```text
-parallel-segmented-sieve/
-├── include/
-│   └── sieve/              # Header và interface dùng chung
-├── src/
-│   ├── common/             # Thành phần dùng chung
-│   ├── sequential/         # Thuật toán tuần tự
-│   ├── openmp/             # Thuật toán OpenMP
-│   └── segmented/          # Thuật toán phân đoạn
-├── apps/                   # Chương trình thực thi
-├── tests/                  # Bộ kiểm thử
-├── benchmarks/
-│   ├── results/            # Kết quả thực nghiệm CSV/JSON
-│   ├── run_benchmark.py
-│   ├── analyze_results.py
-│   └── generate_charts.py
-├── docs/                   # Tài liệu thiết kế và thực nghiệm
-├── CMakeLists.txt
-├── README.md
-├── AI_USAGE.md
-├── CONTRIBUTIONS.md
-└── .gitignore
+sieve_benchmark [output.csv] [threads] [segment_bytes] [static|dynamic] [v2_chunk] [v3_chunk] [--smoke]
 ```
 
-## 6. Thiết kế song song theo PCAM
+Không ghi đè CSV đã tồn tại. Khuyến nghị dùng runner để tạo metadata JSON:
 
-Nhóm áp dụng quy trình PCAM:
-
-- **Partitioning:** Phân hoạch miền dữ liệu hoặc các segment thành những phần công việc có thể xử lý độc lập.
-- **Communication:** Xác định dữ liệu cần chia sẻ, dữ liệu dùng chung và các điểm đồng bộ giữa các thread.
-- **Agglomeration:** Gom các đơn vị công việc để giảm overhead lập lịch và đồng bộ.
-- **Mapping:** Ánh xạ công việc lên các thread xử lý bằng OpenMP.
-
-Phân tích chi tiết được trình bày trong `docs/architecture.md` và `docs/algorithm.md`.
-
-## 7. Build và chạy chương trình
-
-### 7.1. Yêu cầu môi trường
-
-- CMake.
-- Ninja.
-- GCC có hỗ trợ OpenMP.
-- Python 3 đối với các script benchmark và phân tích kết quả.
-
-### 7.2. Build
-
-Tại thư mục gốc dự án, chạy:
-
-```powershell
-cmake -S . -B build -G Ninja
-cmake --build build
+```bash
+python benchmarks/run_benchmarks.py \
+  --executable build/release/sieve_benchmark \
+  --output benchmarks/results/release_s32k_static.csv \
+  --threads 8 --segment-bytes 32768 --schedule static \
+  --v2-chunk 1 --v3-chunk 1 --build-type Release \
+  --compiler "GCC <version>" --compiler-flags "-O3 -DNDEBUG"
 ```
 
-### 7.3. Chạy chương trình
+Single-factor sweep (mỗi cấu hình tạo CSV/metadata/log riêng, không chạy mặc định):
 
-Cú pháp chạy cụ thể sẽ được cập nhật sau khi nhóm thống nhất giao diện chương trình trong `apps/main.cpp`.
+```bash
+python benchmarks/run_benchmarks.py --executable build/release/sieve_benchmark --output benchmarks/results/segment.csv --sweep segment-bytes --values 16384 32768 65536 --threads 8 --schedule static
+```
 
-Không sử dụng lệnh chạy giả định khi executable và các tham số thực tế chưa được triển khai.
+Các sweep hợp lệ: `threads`, `segment-bytes`, `schedule`, `v2-chunk`, `v3-chunk`. Mỗi sweep chỉ thay đổi một tham số; không tự động chạy toàn bộ tích Descartes.
 
-## 8. Kiểm thử tính đúng đắn
+Phân tích và vẽ biểu đồ:
 
-Nhóm thực hiện kiểm thử theo các hướng:
+```bash
+python benchmarks/analyze_benchmark.py \
+  benchmarks/results/release_s32k_static.csv \
+  --min-repeats 5 \
+  --output-dir benchmark_analysis/release_s32k_static
+```
 
-- So sánh kết quả giữa phiên bản tuần tự và song song.
-- Kiểm tra các trường hợp biên như \(N=0,1,2,3\).
-- Kiểm tra số nguyên tố, hợp số và bình phương số nguyên tố.
-- Kiểm tra khi số lượng thread lớn hơn số đơn vị công việc.
-- Kiểm tra các cấu hình segment khác nhau.
+Analyzer từ chối schema cũ/thiếu cột, dữ liệu không hợp lệ, cấu hình ghép cặp không khớp hoặc repeats không đủ. Không dùng dữ liệu smoke làm kết quả báo cáo.
 
-Kết quả kiểm thử và phương pháp kiểm chứng được ghi trong `docs/testing.md`.
+## Timing contract
 
-## 9. Thiết kế thực nghiệm và đánh giá hiệu năng
+- Init: buffer/data initialization và Base Primes.
+- Compute: marking, count/collect và merge theo implementation.
+- I/O: đọc/ghi file nếu có; hiện tại bằng 0.
+- Validation: ngoài benchmark.
+- Total: đo độc lập quanh function call bằng `steady_clock`; không mặc định bằng tổng ba phase.
+- Không tính build; không in console trong vùng Compute/Total.
 
-Các phép đo được tổ chức theo những nguyên tắc:
+Speedup chỉ so sánh cùng timing scope: Compute/Compute hoặc Total/Total. CSV ghi riêng requested_threads và actual_threads.
 
-- Tối thiểu 3 kích thước dữ liệu, trong đó có một kích thước đủ lớn.
-- Mỗi cấu hình chạy ít nhất 5 lần.
-- Báo cáo Median và độ phân tán bằng Min-Max, IQR hoặc Standard Deviation.
-- Tách thời gian Init, Compute và I/O; đồng thời ghi nhận Total.
-- Khảo sát ảnh hưởng của số thread, kích thước segment và chính sách scheduling.
-- Tính Speedup và Efficiency với baseline phù hợp.
-- Lưu kết quả thực nghiệm thực tế dưới dạng CSV/JSON.
+## Cấu trúc
 
-Không sử dụng số liệu giả lập để thay thế kết quả chạy thực tế.
+```text
+include/sieve/       Public headers và shared contract
+src/common/          Base-prime generation
+src/sequential/      V1
+src/openmp/          V2
+src/segmented/       V3 và Cache variants
+tests/               Correctness tests
+benchmarks/          Benchmark, runner, analyzer
+docs/                Algorithm, architecture, experiments, testing
+.github/workflows/   CI Debug/Release + CTest
+AI_USAGE.md          Nhật ký hỗ trợ AI
+CONTRIBUTIONS.md     Phân công và đóng góp
+```
 
-Chi tiết được cập nhật trong `docs/experiments.md`.
+## PCAM
 
-## 10. Tài liệu dự án
+- V2: Partition marking iterations theo từng base prime; shared marker/base primes read-only giữa các worksharing phase; chunk control; OpenMP mapping.
+- V3-P: Partition theo segment; Base Primes read-only, kết quả per-segment; chunk aggregation; OpenMP schedule mapping.
+- Cache-P: phân đoạn tương tự V3-P nhưng mỗi worker tái sử dụng marker buffer riêng; per-thread counters; merge sau parallel region.
 
-| Tệp | Nội dung |
-|---|---|
-| `docs/architecture.md` | Thiết kế kiến trúc và PCAM |
-| `docs/algorithm.md` | Mô tả thuật toán |
-| `docs/testing.md` | Thiết kế và kết quả kiểm thử |
-| `docs/experiments.md` | Phương pháp thực nghiệm |
-| `AI_USAGE.md` | Nhật ký sử dụng AI |
-| `CONTRIBUTIONS.md` | Đóng góp của từng thành viên |
+Chi tiết và giới hạn xem `docs/architecture.md`, `docs/algorithm.md`, `docs/experiments.md`, `docs/testing.md`.
 
-## 11. Thành viên nhóm
+## Nhóm
 
-Thông tin thành viên và phạm vi công việc được cập nhật trong `CONTRIBUTIONS.md`.
-
-Mỗi thành viên sử dụng tài khoản Git riêng để commit các thay đổi do mình thực hiện.
-
-## 12. Tái lập kết quả
-
-Để tái lập kết quả thực nghiệm, cần:
-
-1. Clone repository.
-2. Cài đặt các công cụ và thư viện cần thiết.
-3. Build chương trình theo hướng dẫn.
-4. Chạy bộ kiểm thử.
-5. Chạy script benchmark với cấu hình được ghi nhận.
-6. Phân tích dữ liệu CSV/JSON và tạo biểu đồ.
-
-Các lệnh thực tế, cấu hình chạy và môi trường thực nghiệm sẽ được bổ sung sau khi framework benchmark hoàn thiện.
-
----
-
-**Lưu ý:** Dự án đang trong giai đoạn xây dựng cấu trúc và thống nhất interface. Những hướng dẫn chạy chương trình chưa được triển khai sẽ được cập nhật khi các module hoàn thành.
+Thành viên, module ownership và cross-review được ghi trong `CONTRIBUTIONS.md`. Git history là bằng chứng cuối cùng cho đóng góp thực tế.

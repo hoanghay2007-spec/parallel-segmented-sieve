@@ -1,5 +1,6 @@
 ﻿
 #include "sieve/cache_opt.hpp"
+#include "sieve/scheduling.hpp"
 #include "sieve/segmented.hpp"
 
 #include <algorithm>
@@ -225,12 +226,17 @@ SieveResult run_cache_sieve(
         thread_counts.resize(static_cast<std::size_t>(thread_count));
     }
 
+    if (parallel && segment_count > 0) {
+        configure_openmp_schedule(
+            config.schedule,
+            config.v3_segment_chunk_size
+        );
+    }
+
     const auto init_end = Clock::now();
     result.init_ms = elapsed_ms(init_start, init_end);
 
     const auto compute_start = Clock::now();
-
-
 
     // Xử lý một segment bằng buffer của thread tương ứng.
     auto process_one = [&](std::size_t segment_index,
@@ -264,9 +270,6 @@ SieveResult run_cache_sieve(
         const std::int64_t total_segments =
             static_cast<std::int64_t>(segment_count);
 
-        const int chunk_size =
-            config.v3_segment_chunk_size;
-
         // Mỗi thread có marker buffer và bộ đếm riêng.
         #pragma omp parallel num_threads(thread_count)
         {
@@ -284,24 +287,13 @@ SieveResult run_cache_sieve(
 
             std::uint64_t local_count = 0;
 
-            if (config.schedule == SchedulePolicy::Static) {
-                #pragma omp for schedule(static, chunk_size)
-                for (std::int64_t i = 0; i < total_segments; ++i) {
-                    process_one(
-                        static_cast<std::size_t>(i),
-                        marker,
-                        local_count
-                    );
-                }
-            } else {
-                #pragma omp for schedule(dynamic, chunk_size)
-                for (std::int64_t i = 0; i < total_segments; ++i) {
-                    process_one(
-                        static_cast<std::size_t>(i),
-                        marker,
-                        local_count
-                    );
-                }
+            #pragma omp for schedule(runtime)
+            for (std::int64_t i = 0; i < total_segments; ++i) {
+                process_one(
+                    static_cast<std::size_t>(i),
+                    marker,
+                    local_count
+                );
             }
 
             // Mỗi thread chỉ ghi vào bộ đếm của chính nó.
