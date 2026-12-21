@@ -15,6 +15,7 @@
 #include <fstream>
 #include <iomanip>
 #include <iostream>
+#include <limits>
 #include <stdexcept>
 #include <string>
 #include <vector>
@@ -147,12 +148,14 @@ BenchmarkRecord run_once(
 
     // Phiên bản tuần tự chỉ sử dụng một thread.
     const int used_threads = result.actual_threads;
-    const int requested_threads =
-        algorithm.parallel ? config.num_threads : 1;
+    const int requested_threads = config.num_threads;
 
     // Schedule chỉ có ý nghĩa đối với phiên bản song song.
     const std::string schedule_name =
-        algorithm.parallel ? "Static" : "N/A";
+        algorithm.parallel
+            ? (config.schedule == sieve::SchedulePolicy::Static
+                ? "Static" : "Dynamic")
+            : "N/A";
 
     return {
         comparison.pair_name,
@@ -244,13 +247,35 @@ int main(int argc, char* argv[]) {
 
         // Mặc định sử dụng số thread OpenMP tối đa.
         int num_threads = omp_get_max_threads();
+        std::size_t segment_bytes = 32 * 1024;
+        sieve::SchedulePolicy schedule = sieve::SchedulePolicy::Static;
+        int v2_chunk_size = 1;
+        int v3_chunk_size = 1;
 
-        // Cho phép truyền số thread từ dòng lệnh.
-        if (argc >= 3) {
-            num_threads = std::stoi(argv[2]);
+        // Tham số tùy chọn: output.csv [threads] [segment_bytes]
+        // [static|dynamic] [v2_chunk] [v3_chunk].
+        if (argc >= 3) num_threads = std::stoi(argv[2]);
+        if (argc >= 4) {
+            const std::string raw = argv[3];
+            if (raw.empty() || raw.front() == '-') {
+                throw std::invalid_argument("segment_bytes must be positive");
+            }
+            const unsigned long long parsed = std::stoull(raw);
+            if (parsed == 0 || parsed > std::numeric_limits<std::size_t>::max()) {
+                throw std::invalid_argument("segment_bytes is out of range");
+            }
+            segment_bytes = static_cast<std::size_t>(parsed);
         }
+        if (argc >= 5) {
+            const std::string value = argv[4];
+            if (value == "static") schedule = sieve::SchedulePolicy::Static;
+            else if (value == "dynamic") schedule = sieve::SchedulePolicy::Dynamic;
+            else throw std::invalid_argument("schedule must be static or dynamic");
+        }
+        if (argc >= 6) v2_chunk_size = std::stoi(argv[5]);
+        if (argc >= 7) v3_chunk_size = std::stoi(argv[6]);
 
-        if (num_threads <= 0) {
+        if (num_threads <= 0 || v2_chunk_size <= 0 || v3_chunk_size <= 0) {
             throw std::invalid_argument(
                 "So luong thread phai lon hon 0."
             );
@@ -274,11 +299,11 @@ int main(int argc, char* argv[]) {
             // Cấu hình chung cho cả sáu phiên bản.
             sieve::SieveConfig config;
             config.n = n;
-            config.segment_bytes = 32 * 1024;
+            config.segment_bytes = segment_bytes;
             config.num_threads = num_threads;
-            config.schedule = sieve::SchedulePolicy::Static;
-            config.v2_mark_chunk_size = 1;
-            config.v3_segment_chunk_size = 1;
+            config.schedule = schedule;
+            config.v2_mark_chunk_size = v2_chunk_size;
+            config.v3_segment_chunk_size = v3_chunk_size;
             config.output_mode = sieve::OutputMode::CountOnly;
 
             // Tạo kết quả tham chiếu ngoài vùng đo benchmark.
