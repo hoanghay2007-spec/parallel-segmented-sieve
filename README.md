@@ -59,6 +59,14 @@ python benchmarks/run_benchmarks.py \
   --compiler "GCC <version>" --compiler-flags "-O3 -DNDEBUG"
 ```
 
+Single-factor sweep (mỗi cấu hình tạo CSV/metadata/log riêng, không chạy mặc định):
+
+```bash
+python benchmarks/run_benchmarks.py --executable build/release/sieve_benchmark --output benchmarks/results/segment.csv --sweep segment-bytes --values 16384 32768 65536 --threads 8 --schedule static
+```
+
+Các sweep hợp lệ: `threads`, `segment-bytes`, `schedule`, `v2-chunk`, `v3-chunk`. Mỗi sweep chỉ thay đổi một tham số; không tự động chạy toàn bộ tích Descartes.
+
 Phân tích và vẽ biểu đồ:
 
 ```bash
