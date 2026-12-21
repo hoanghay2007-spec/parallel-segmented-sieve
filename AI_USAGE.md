@@ -137,6 +137,19 @@ Nhóm cam kết khai báo trung thực các nội dung được AI hỗ trợ. M
 - **Lưu ý:** Lần chạy có instrumentation chỉ dùng để xác minh cấu hình threads, không dùng làm dữ liệu benchmark hiệu năng chính thức.
 - **Commit/issue liên quan:** Bổ sung mã commit chứa instrumentation nếu có.
 
+### 10. Rà soát timing và benchmark instrumentation
+
+- **Thời gian:** 2026-12-21
+- **Người sử dụng:** Nguyễn Thị Minh Hằng
+- **Công cụ/mô hình:** ChatGPT – GPT-6
+- **Mục đích:** Rà soát branch `feature/v3-cache-benchmark` theo quy ước timing đã chốt; sửa cách ghi nhận thread thực tế và tách Compute Speedup/Total Speedup.
+- **Prompt hoặc tóm tắt prompt:** Review toàn bộ thay đổi benchmark, kiểm tra Init/Compute/I/O/Validation/Total, OpenMP team size, CTest và tài liệu thí nghiệm.
+- **Kết quả:** Loại bỏ console instrumentation khỏi các hàm sieve; thêm `actual_threads` vào `SieveResult`; ghi riêng thread yêu cầu và thread thực tế; bổ sung test thread count; cập nhật phân tích Compute/Total Speedup và tham số benchmark segment/schedule.
+- **Phần đã sử dụng:** Các thay đổi ở `common.hpp`, V2/V3/Cache implementations, benchmark driver, tests và `docs/experiments.md`.
+- **Chỉnh sửa của nhóm:** Thành viên cần review lại API field `actual_threads`, xác nhận các ngày/commit lịch sử trong log AI và kiểm chứng metadata môi trường.
+- **Kiểm chứng:** Chờ GitHub Actions chạy Debug/Release và CTest trên commit sửa. Chưa tuyên bố local build, sanitizer hoặc benchmark mới.
+- **Commit/issue liên quan:** Các commit sửa trên branch `feature/v3-cache-benchmark`; bổ sung SHA sau khi CI hoàn tất.
+
 ## Tuyên bố về tính trung thực và trách nhiệm
 
 1. Nhóm chịu trách nhiệm về tính đúng đắn, bản quyền, số liệu thực nghiệm và mọi nội dung trong sản phẩm cuối cùng.
