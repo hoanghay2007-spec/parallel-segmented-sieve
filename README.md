@@ -42,7 +42,7 @@ CTest gồm correctness tests cho V1/V2, base primes, V3, Cache; benchmark smoke
 
 ## Benchmark
 
-Executable benchmark chạy ba N: 10^6, 10^7, 10^8; warm-up 1 lần/algorithm/N; 15 repeats; CountOnly; thứ tự baseline/candidate đảo luân phiên. Năm cặp được đo độc lập: V1/V2, V1/V3-S, V3-S/V3-P, V1/V3-P và Cache-S/Cache-P. Cú pháp:
+Executable benchmark chạy ba N: 10^6, 10^7, 10^8; warm-up 1 lần/algorithm/N; 15 repeats; CountOnly; thứ tự baseline/candidate đảo luân phiên. Bảy cặp được đo độc lập: V1/V2, V1/V3-S, V3-S/V3-P, V1/V3-P, Cache-S/Cache-P, V3-S/Cache-S và V3-P/Cache-P. Cú pháp:
 
 ```text
 sieve_benchmark [output.csv] [threads] [segment_bytes] [static|dynamic] [v2_chunk] [v3_chunk] [--smoke]
@@ -87,7 +87,7 @@ Analyzer từ chối schema cũ/thiếu cột, dữ liệu không hợp lệ, c�
 - Total: đo độc lập quanh function call bằng `steady_clock`; không mặc định bằng tổng ba phase.
 - Không tính build; không in console trong vùng Compute/Total.
 
-Speedup chỉ so sánh cùng timing scope: Compute/Compute hoặc Total/Total. CSV ghi riêng requested_threads và actual_threads. Với V1/V3-S, cả hai phía đều tuần tự; tỷ số thời gian không dùng để tính parallel efficiency.
+Speedup chỉ so sánh cùng timing scope: Compute/Compute hoặc Total/Total. CSV ghi riêng requested_threads và actual_threads. Efficiency chỉ tính khi baseline tuần tự và candidate song song. V1/V3-S, V3-S/Cache-S (cả hai tuần tự) và V3-P/Cache-P (cả hai song song) chỉ được đọc như tỷ số thời gian giữa hai thuật toán, không phải parallel efficiency.
 
 ## Cấu trúc
 
