@@ -125,3 +125,19 @@ add_test(
         ${PROJECT_SOURCE_DIR}/benchmarks/analyze_benchmark.py
         ${PROJECT_SOURCE_DIR}/benchmarks/plot_results.py
 )
+add_test(
+    NAME BenchmarkRunnerDryRun
+    COMMAND ${Python3_EXECUTABLE}
+        ${PROJECT_SOURCE_DIR}/benchmarks/run_benchmarks.py
+        --executable ${CMAKE_BINARY_DIR}/sieve_benchmark
+        --output ${CMAKE_BINARY_DIR}/runner_dry_run.csv
+        --sweep segment-bytes --values 16384 32768 65536
+        --threads 2 --dry-run
+)
+add_test(
+    NAME AnalyzerRejectsLegacyCSV
+    COMMAND ${Python3_EXECUTABLE}
+        ${PROJECT_SOURCE_DIR}/benchmarks/analyze_benchmark.py
+        ${PROJECT_SOURCE_DIR}/benchmark_results_15runs.csv
+)
+set_tests_properties(AnalyzerRejectsLegacyCSV PROPERTIES WILL_FAIL TRUE)
