@@ -2,11 +2,15 @@
 
 ## 1. Cặp thuật toán
 
-- Base Sieve: V1 Sequential ↔ V2 OpenMP.
-- Segmented Sieve: V3-S ↔ V3-P.
-- Cache Optimized: Cache-S ↔ Cache-P.
+- V1 ↔ V2: tác động của OpenMP trên sàng cơ sở.
+- V1 ↔ V3-S: tác động của phân đoạn khi cả hai thuật toán chạy tuần tự.
+- V3-S ↔ V3-P: tác động riêng của song song hóa Segmented Sieve.
+- V1 ↔ V3-P: hiệu quả tổng thể so với baseline tuần tự.
+- Cache-S ↔ Cache-P: so sánh hai biến thể cache-oriented.
+- V3-S ↔ Cache-S: so sánh hiệu ứng tái sử dụng buffer ở bản tuần tự.
+- V3-P ↔ Cache-P: so sánh hiệu ứng cache-oriented ở bản song song.
 
-Benchmark chính dùng CountOnly. Muốn đo CollectPrimes phải thay đổi đồng bộ mọi phiên bản trong cặp và ghi output_mode rõ ràng.
+V1/V3-S và V3-S/Cache-S là algorithmic ratio giữa hai phiên bản tuần tự. V3-P/Cache-P so sánh hai implementation song song. Các cặp này không được diễn giải thành parallel efficiency; efficiency chỉ có ý nghĩa với baseline tuần tự và candidate song song. Benchmark chính dùng CountOnly. Muốn đo CollectPrimes phải thay đổi đồng bộ mọi phiên bản trong cặp và ghi output_mode rõ ràng.
 
 ## 2. Ma trận mặc định
 
