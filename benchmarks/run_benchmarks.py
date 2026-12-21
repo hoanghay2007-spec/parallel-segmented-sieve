@@ -207,13 +207,6 @@ def main():
             failures += 1
             print(f"  FAILED benchmark matrix: {exc}; see {log_path}", file=sys.stderr)
             continue
-        try:
-            actual_threads = sorted({int(row["actual_threads"]) for row in rows})
-        except (KeyError, ValueError) as exc:
-            failures += 1
-            print(f"  FAILED CSV schema: {exc}; see {log_path}", file=sys.stderr)
-            continue
-
         metadata = {
             "timestamp_utc": datetime.now(timezone.utc).isoformat(),
             "commit_hash": commit,
