@@ -249,10 +249,10 @@ void write_csv(
 
 int main(int argc, char* argv[]) {
     try {
-        if (argc > 7) {
+        if (argc > 8) {
             throw std::invalid_argument(
                 "Usage: sieve_benchmark [output.csv] [threads] "
-                "[segment_bytes] [static|dynamic] [v2_chunk] [v3_chunk]"
+                "[segment_bytes] [static|dynamic] [v2_chunk] [v3_chunk] [--smoke]"
             );
         }
 
@@ -292,6 +292,11 @@ int main(int argc, char* argv[]) {
         if (argc >= 6) v2_chunk_size = std::stoi(argv[5]);
         if (argc >= 7) v3_chunk_size = std::stoi(argv[6]);
 
+        const bool smoke_mode = (argc == 8 && std::string(argv[7]) == "--smoke");
+        if (argc == 8 && !smoke_mode) {
+            throw std::invalid_argument("the only supported final flag is --smoke");
+        }
+
         if (num_threads <= 0 || v2_chunk_size <= 0 || v3_chunk_size <= 0) {
             throw std::invalid_argument(
                 "threads, v2_chunk and v3_chunk must be greater than zero."
@@ -306,8 +311,14 @@ int main(int argc, char* argv[]) {
 
         std::vector<BenchmarkRecord> records;
 
+        // Smoke mode is for CI correctness/schema validation, not performance reporting.
+        const std::vector<sieve::Limit> data_sizes = smoke_mode
+            ? std::vector<sieve::Limit>{10'000ULL}
+            : std::vector<sieve::Limit>(DATA_SIZES.begin(), DATA_SIZES.end());
+        const int repeat_count = smoke_mode ? 1 : REPEAT_COUNT;
+
         // Duyệt qua từng kích thước dữ liệu.
-        for (const sieve::Limit n : DATA_SIZES) {
+        for (const sieve::Limit n : data_sizes) {
             std::cout
                 << "\n====================================\n"
                 << "Benchmark voi N = " << n << '\n'
@@ -363,7 +374,7 @@ int main(int argc, char* argv[]) {
                     << comparison.parallel.name << '\n';
 
                 for (int repeat = 1;
-                     repeat <= REPEAT_COUNT;
+                     repeat <= repeat_count;
                      ++repeat) {
 
                     // Đảo thứ tự giữa các lượt để giảm sai lệch
