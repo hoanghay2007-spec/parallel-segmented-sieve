@@ -1,136 +1,71 @@
 # CONTRIBUTIONS.md
 
-Tệp này mô tả phạm vi công việc, trách nhiệm và đóng góp của từng thành viên trong dự án Parallel Segmented Sieve.
+## 1. Nguyễn Thị Minh Hằng – Core Developer, Integration và Technical Lead
 
-## 1. Thành viên và phân công công việc
+| Phạm vi                | File/module                                             | Công việc                                                                |
+| ---------------------- | ------------------------------------------------------- | ------------------------------------------------------------------------ |
+| Core algorithm         | `base_primes.cpp`, `segmented_sieve.cpp`                | Thiết kế và triển khai Base Primes, V3-S, V3-P                           |
+| Cache optimization     | `cache_opt.cpp`                                         | Triển khai Cache-S, Cache-P, buffer reuse và khảo sát cache locality     |
+| Interface và kiến trúc | `common.hpp`, `segmented.hpp`, `scheduling.hpp`         | Thiết kế, chuẩn hóa và đồng bộ interface giữa các module                 |
+| Build và CI            | `CMakeLists.txt`, `.github/workflows/ci.yml`            | Tích hợp build, CTest và CI; rà soát lỗi cấu hình                        |
+| Benchmark core         | `benchmark.cpp`                                         | Hoàn thiện benchmark driver, comparison matrix và timing boundaries      |
+| Benchmark analysis     | `analyze_benchmark.py`                                  | Hoàn thiện metric, Speedup, Efficiency, paired ratio và thống kê         |
+| Benchmark validation   | `run_benchmarks.py`, `tests/`                           | Hoàn thiện sweep, smoke test, kiểm tra schema và tính hợp lệ của dữ liệu |
+| Data integration       | `benchmarks/results/`, `benchmark_analysis/`            | Rà soát dữ liệu, metadata, kết quả phân tích và biểu đồ                  |
+| Documentation          | `README.md`, `docs/`, `AI_USAGE.md`, `CONTRIBUTIONS.md` | Tổng hợp, hoàn thiện và đồng bộ tài liệu kỹ thuật                        |
 
-### Thành viên 1 – Minh Hằng
+**Trách nhiệm kỹ thuật và điều phối:**
 
-**Phụ trách: Segmented Sieve và Cache Optimization**
+1. Thiết kế, triển khai và tối ưu các phiên bản Segmented Sieve và Cache-oriented.
+2. Chủ trì tích hợp các module của nhóm vào repository thống nhất.
+3. Rà soát và xử lý các vấn đề về interface, build, memory management, timing và benchmark.
+4. Kiểm tra comparison matrix, cách tính Speedup, Efficiency, paired ratio và tính hợp lệ của kết quả thống kê.
+5. Chủ trì hoàn thiện hệ thống kiểm thử tích hợp, CI và khả năng tái lập CTest.
+6. Review các thay đổi trước khi merge, xử lý xung đột và duy trì chất lượng nhánh chính.
+7. Tổng hợp dữ liệu thực nghiệm, biểu đồ và tài liệu kỹ thuật.
+8. Điều phối tiến độ, phân chia công việc phát sinh và hỗ trợ xử lý các vấn đề kỹ thuật ngoài phạm vi phân công ban đầu.
 
-| File/Module | Phạm vi phụ trách |
-|---|---|
-| `src/common/base_primes.cpp` | Xây dựng danh sách số nguyên tố cơ sở |
-| `src/segmented/segmented_sieve.cpp` | Cài đặt V3-S và V3-P |
-| `src/segmented/cache_opt.cpp` | Các phương án khảo sát cache và locality |
-| `include/sieve/segmented.hpp` | Interface cho thuật toán phân đoạn |
-| `docs/architecture.md` | Kiến trúc và phân tích PCAM |
-| `docs/algorithm.md` | Mô tả thuật toán |
+## 2. Thành viên Đanh – Sequential/OpenMP và Correctness
 
-**Trách nhiệm chính:**
-- Cài đặt Segmented Sieve tuần tự và song song.
-- Đảm bảo hai phiên bản sử dụng chung lõi đánh dấu segment.
-- Phân tích kích thước segment, working set và cache locality.
-- Giải thích ảnh hưởng của phân đoạn đến hiệu năng.
-- Phối hợp cung cấp cấu hình kỹ thuật cho thành viên phụ trách benchmark.
+| File/module                    | Công việc                               |
+| ------------------------------ | --------------------------------------- |
+| `sequential_sieve.cpp`         | Triển khai V1 – Sequential baseline     |
+| `openmp_sieve.cpp`             | Triển khai V2 – OpenMP                  |
+| `sequential.hpp`, `openmp.hpp` | Xây dựng và duy trì interface V1/V2     |
+| `test_v1_v2.cpp`               | Kiểm thử đối chiếu kết quả V1/V2        |
+| `docs/testing.md`              | Soạn thảo và cập nhật tài liệu kiểm thử |
 
-### Thành viên 2 – Đanh
+**Trách nhiệm:**
 
-**Phụ trách: Sequential Baseline, OpenMP và Correctness Testing**
+1. Triển khai thuật toán tuần tự V1 làm baseline.
+2. Triển khai phiên bản V2 sử dụng OpenMP.
+3. Kiểm tra tính đúng đắn và đối chiếu kết quả giữa các phiên bản được giao.
+4. Phối hợp kiểm chứng kết quả với các phiên bản Segmented Sieve.
+5. Sửa lỗi trong phạm vi module được phân công và phối hợp cross-review khi tích hợp.
 
-| File/Module | Phạm vi phụ trách |
-|---|---|
-| `src/sequential/sequential_sieve.cpp` | Cài đặt V1 |
-| `src/openmp/openmp_sieve.cpp` | Cài đặt V2 |
-| `include/sieve/sequential.hpp` | Interface V1 |
-| `include/sieve/openmp.hpp` | Interface V2 |
-| `tests/test_v1_v2.cpp` | Kiểm thử V1/V2 với reference sieve |
-| `tests/test_base_primes.cpp` | Kiểm thử Base Primes và giới hạn |
-| `tests/test_segmented.cpp`, `tests/test_cache_opt.cpp` | Kiểm thử V3/Cache và schedule |
-| `docs/testing.md` | Tài liệu kiểm thử |
+## 3. Thành viên Hiền – Scheduling và Benchmark Execution
 
-**Trách nhiệm chính:**
-- Xây dựng V1 làm baseline tuần tự.
-- Cài đặt V2 bằng OpenMP.
-- Kiểm tra tính đúng đắn của cả bốn phiên bản V1, V2, V3-S và V3-P.
-- Kiểm tra race condition, lỗi truy cập bộ nhớ và các trường hợp biên.
-- So sánh kết quả tuần tự và song song.
+| File/module                        | Công việc                                                |
+| ---------------------------------- | -------------------------------------------------------- |
+| `scheduling.hpp`, `scheduling.cpp` | Triển khai và khảo sát scheduling policy, OpenMP runtime |
+| `run_benchmarks.py`                | Phối hợp tổ chức và thực thi các cấu hình benchmark      |
+| `benchmarks/results/`              | Thu thập, lưu trữ và bàn giao dữ liệu thực nghiệm        |
+| `docs/experiments.md`              | Phối hợp tổng hợp phương pháp và kết quả thực nghiệm     |
 
-### Thành viên 3 – Hiền
+**Trách nhiệm:**
 
-**Phụ trách: Scheduling, Benchmark và Performance Analysis**
+1. Triển khai và khảo sát các chính sách Static/Dynamic scheduling.
+2. Thực hiện các cấu hình benchmark được phân công theo thread count và chunk size.
+3. Thu thập, kiểm tra sơ bộ và bàn giao dữ liệu thực nghiệm.
+4. Phối hợp đánh giá ảnh hưởng của scheduling, chunk size và phân hoạch công việc đến hiệu năng.
+5. Phối hợp hoàn thiện nội dung phương pháp thực nghiệm và kết quả trong tài liệu.
 
-| File/Module | Phạm vi phụ trách |
-|---|---|
-| `include/sieve/scheduling.hpp`, `src/common/scheduling.cpp` | Interface và cấu hình OpenMP runtime scheduling |
-| `src/openmp/openmp_sieve.cpp` | Cross-review cấu hình V2 scheduling và OpenMP worksharing |
-| `benchmarks/benchmark.cpp` | Benchmark driver và schema CSV |
-| `benchmarks/run_benchmarks.py` | Chạy một cấu hình benchmark và ghi metadata JSON |
-| `benchmarks/analyze_benchmark.py` | Kiểm tra schema, thống kê và Speedup/Efficiency |
-| `benchmarks/plot_results.py` | Entry point tương thích, delegate sang analyzer |
-| `benchmarks/results/` | Lưu CSV/JSON kết quả thực tế |
-| `docs/experiments.md` | Phương pháp và kết quả thực nghiệm |
+## 4. Nguyên tắc ghi nhận đóng góp
 
-**Trách nhiệm chính:**
-- Xây dựng framework benchmark dùng chung cho cả nhóm.
-- Khảo sát Static và Dynamic scheduling.
-- Tổ chức chạy thử theo kích thước dữ liệu, số thread và kích thước segment.
-- Tổng hợp Median, Min-Max, IQR hoặc Standard Deviation.
-- Tính Speedup và Efficiency theo baseline phù hợp.
-- Phân tích và trực quan hóa kết quả thực nghiệm.
+- Phân công ban đầu và khối lượng công việc thực tế được ghi nhận riêng biệt.
+- Các công việc phát sinh ngoài phạm vi ban đầu được ghi nhận theo module và sản phẩm thực tế.
+- Công việc tích hợp, sửa lỗi, kiểm thử và review được tính đến khi đánh giá đóng góp.
+- Không mặc định tỷ lệ đóng góp bằng nhau giữa các thành viên.
+- Việc xác nhận đóng góp cuối cùng căn cứ vào mã nguồn, nội dung thay đổi, lịch sử Git và kết quả công việc thực tế.
 
-## 2. Phạm vi phối hợp và kiểm soát chéo
-
-Các thành viên có trách nhiệm review lẫn nhau nhưng không thay đổi quyền sở hữu module đã phân công.
-
-| Nội dung phối hợp | Thành viên liên quan |
-|---|---|
-| Thống nhất `SieveConfig` và `SieveResult` | Cả ba |
-| Thống nhất interface V1, V2, V3-S, V3-P | Đanh và MH |
-| Thống nhất cách cấu hình scheduling | Đanh, MH và Hiền |
-| Thống nhất cấu hình benchmark | MH, Đanh và Hiền |
-| Kiểm tra kết quả giữa các phiên bản | Đanh và MH |
-| Tổng hợp và diễn giải hiệu năng | Hiền, có review của MH và Đanh |
-
-**Nguyên tắc phối hợp:**
-- Không tự ý đổi tên hàm, kiểu dữ liệu hoặc cấu trúc `SieveConfig`, `SieveResult` mà không thông báo cho cả nhóm.
-- Thành viên phụ trách module chịu trách nhiệm chính về việc sửa lỗi trong module đó.
-- Người review kiểm tra interface, tính đúng đắn và khả năng tích hợp; review không đồng nghĩa với đồng sở hữu mã nguồn.
-- Mọi thay đổi interface phải được thống nhất trước khi merge.
-
-## 3. Quy tắc Git và ghi nhận đóng góp
-
-- Mỗi thành viên sử dụng tài khoản GitHub cá nhân.
-- Mỗi thành viên làm việc trên branch riêng khi bắt đầu triển khai module.
-- Commit phải phản ánh thay đổi có ý nghĩa, sử dụng thông điệp rõ ràng.
-- Không dồn toàn bộ mã nguồn vào một hoặc hai commit cuối kỳ.
-- Các thay đổi cần được kiểm tra trước khi merge vào `main`.
-- Không commit file build, executable hoặc file tạm không thuộc sản phẩm.
-
-Gợi ý quy ước commit:
-
-```text
-feat: implement sequential sieve
-feat: implement segmented sieve
-feat: add OpenMP scheduling
-test: add edge case tests
-perf: add benchmark configurations
-docs: update algorithm documentation
-fix: correct segment boundary handling
-```
-
-## 4. Cách xác định đóng góp thực tế
-
-Đóng góp thực tế của từng thành viên được xác định dựa trên:
-
-- Lịch sử commit GitHub gắn với tài khoản cá nhân.
-- Nội dung và phạm vi thay đổi trong từng commit.
-- Pull Request và kết quả review.
-- Các tài liệu, kiểm thử và kết quả thực nghiệm do thành viên thực hiện.
-
-Khi tổng kết dự án, nhóm đối chiếu lịch sử Git với phạm vi công việc đã phân công để đánh giá mức độ hoàn thành.
-
-## 5. Cam kết
-
-Các thành viên cam kết:
-- Thực hiện đúng phạm vi công việc đã phân công.
-- Chủ động trao đổi khi có thay đổi ảnh hưởng đến interface chung.
-- Review và kiểm chứng mã nguồn trước khi tích hợp.
-- Ghi nhận trung thực đóng góp và lịch sử phát triển trên Git.
-- Chịu trách nhiệm về phần công việc do mình thực hiện.
-
-## 6. Đối chiếu repository hiện tại
-
-Các đường dẫn trong bảng phân công phải được hiểu theo module đang tồn tại trên `main`. Các skeleton TODO không được xem là sản phẩm đã hoàn thành. Hiện các test thực tế được đăng ký trong CMake là `test_v1_v2`, `test_base_primes`, `test_segmented`, `test_cache_opt`; benchmark là `benchmark.cpp`, `run_benchmarks.py`, `analyze_benchmark.py`. `plot_results.py` chỉ chuyển tiếp sang analyzer, không có implementation vẽ riêng.
-
-Bảng phân công mô tả ownership dự kiến. Đóng góp đã thực hiện phải xác nhận bằng author/committer của Git commits, PR và nội dung diff; tài liệu này không tự suy ra tỷ lệ phần trăm đóng góp.
+**Ghi chú:** Bảng trên phản ánh phạm vi công việc và trách nhiệm trong quá trình thực hiện dự án; không sử dụng riêng số lượng file hoặc commit để kết luận tỷ lệ đóng góp.
