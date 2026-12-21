@@ -439,48 +439,44 @@ def plot_speedup(speedup):
     if speedup.empty:
         return
 
+    metrics = [
+        ("compute_speedup", "Compute Speedup"),
+        ("total_speedup", "End-to-end Speedup"),
+    ]
+
     for pair, group in speedup.groupby(PAIR_COLUMN):
-
         group = group.sort_values("n")
-
-        plt.figure(figsize=(8, 5))
-
-        plt.plot(
-            group["n"],
-            group["speedup"],
-            marker="o",
-            label="Speedup",
-        )
-
-        plt.axhline(
-            y=1.0,
-            linestyle="--",
-            label="Speedup = 1",
-        )
-
-        plt.xscale("log")
-
-        plt.xlabel("N")
-        plt.ylabel("Speedup")
-        plt.title(f"Speedup - {pair}")
-
-        plt.legend()
-        plt.grid(True)
-
-        plt.tight_layout()
-
         filename = (
             str(pair)
             .replace("/", "_")
             .replace(" ", "_")
         )
 
-        plt.savefig(
-            OUTPUT_DIR / f"speedup_{filename}.png",
-            dpi=200,
-        )
-
-        plt.close()
+        for column, label in metrics:
+            plt.figure(figsize=(8, 5))
+            plt.plot(
+                group["n"],
+                group[column],
+                marker="o",
+                label=label,
+            )
+            plt.axhline(
+                y=1.0,
+                linestyle="--",
+                label="Speedup = 1",
+            )
+            plt.xscale("log")
+            plt.xlabel("N")
+            plt.ylabel("Speedup")
+            plt.title(f"{label} - {pair}")
+            plt.legend()
+            plt.grid(True)
+            plt.tight_layout()
+            plt.savefig(
+                OUTPUT_DIR / f"{column}_{filename}.png",
+                dpi=200,
+            )
+            plt.close()
 
 
 # ============================================================
@@ -515,7 +511,7 @@ def print_results(stats, speedup):
         .to_string(index=False)
     )
 
-    print("\n========== SPEEDUP ==========")
+    print("\n========== COMPUTE / END-TO-END SPEEDUP ==========")
 
     if speedup.empty:
         print("Khong co du lieu Speedup.")
