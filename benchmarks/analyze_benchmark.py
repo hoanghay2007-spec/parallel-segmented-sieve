@@ -27,10 +27,13 @@ CONFIG = [
     "requested_threads", "segment_bytes", "schedule",
     "v2_chunk_size", "v3_chunk_size", "output_mode",
 ]
+# Ordered as (baseline, candidate). A candidate may be serial or parallel.
 PAIR_ALGORITHMS = {
-    "Base Sieve": ("V1", "V2"),
-    "Segmented Sieve": ("V3-S", "V3-P"),
-    "Cache Optimized": ("Cache-S", "Cache-P"),
+    "V1 vs V2": ("V1", "V2"),
+    "V1 vs V3-S": ("V1", "V3-S"),
+    "V3-S vs V3-P": ("V3-S", "V3-P"),
+    "V1 vs V3-P": ("V1", "V3-P"),
+    "Cache-S vs Cache-P": ("Cache-S", "Cache-P"),
 }
 MODES = {
     "V1": "Sequential", "V2": "Parallel",
@@ -117,14 +120,17 @@ def load_and_validate(path: Path, min_repeats: int) -> pd.DataFrame:
                 raise ValueError(f"{key}/{alg}: only {len(repeats)} repeats; need {min_repeats}.")
             if len(repeats) != len(set(repeats)):
                 raise ValueError(f"{key}/{alg}: duplicate repeat IDs.")
-        seqg = group[group.execution_mode == "Sequential"]
-        parg = group[group.execution_mode == "Parallel"]
-        if set(seqg.repeat) != set(parg.repeat):
-            raise ValueError(f"{key}: Sequential/Parallel repeat IDs differ.")
-        if seqg.prime_count.nunique() != 1 or parg.prime_count.nunique() != 1:
+        baseline_alg, candidate_alg = PAIR_ALGORITHMS[key[0]]
+        baseline = group[group.algorithm == baseline_alg]
+        candidate = group[group.algorithm == candidate_alg]
+        if baseline.empty or candidate.empty:
+            raise ValueError(f"{key}: baseline/candidate record missing.")
+        if set(baseline.repeat) != set(candidate.repeat):
+            raise ValueError(f"{key}: baseline/candidate repeat IDs differ.")
+        if baseline.prime_count.nunique() != 1 or candidate.prime_count.nunique() != 1:
             raise ValueError(f"{key}: prime_count varies within an algorithm.")
-        if seqg.prime_count.iloc[0] != parg.prime_count.iloc[0]:
-            raise ValueError(f"{key}: Sequential/Parallel prime_count mismatch.")
+        if baseline.prime_count.iloc[0] != candidate.prime_count.iloc[0]:
+            raise ValueError(f"{key}: baseline/candidate prime_count mismatch.")
 
     # Duplicate records across the complete identity.
     identity = ["pair", "algorithm", "n", *CONFIG, "repeat"]
@@ -153,40 +159,45 @@ def statistics(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def speedups(df: pd.DataFrame) -> pd.DataFrame:
+    """Compare ordered baseline/candidate pairs with matching timing scopes.
+
+    V1 vs V3-S is a serial algorithm comparison, not parallel speedup;
+    its efficiency fields are intentionally NaN.
+    """
     keys = ["pair", "n", *CONFIG]
     rows = []
     for key, group in df.groupby(keys, dropna=False):
-        pair = key[0]
-        seq_alg, par_alg = PAIR_ALGORITHMS[pair]
-        seq = group[group.algorithm == seq_alg]
-        par = group[group.algorithm == par_alg]
-        if seq.empty or par.empty:
+        baseline_alg, candidate_alg = PAIR_ALGORITHMS[key[0]]
+        baseline = group[group.algorithm == baseline_alg]
+        candidate = group[group.algorithm == candidate_alg]
+        if baseline.empty or candidate.empty:
             raise ValueError(f"Missing side of comparison {key}")
-        sc = seq.compute_ms.median()
-        pc = par.compute_ms.median()
-        st = seq.total_ms.median()
-        pt = par.total_ms.median()
-        if pc <= 0 or pt <= 0 or sc <= 0 or st <= 0:
-            raise ValueError(f"Non-positive timing prevents speedup: {key}")
-        actual = sorted(par.actual_threads.unique().tolist())
-        actual_threads = actual[0] if len(actual) == 1 else None
-        if actual_threads is not None and actual_threads > 0:
-            efficiency_compute = (sc / pc) / actual_threads
-            efficiency_total = (st / pt) / actual_threads
+        bc, cc = baseline.compute_ms.median(), candidate.compute_ms.median()
+        bt, ct = baseline.total_ms.median(), candidate.total_ms.median()
+        if min(bc, cc, bt, ct) <= 0:
+            raise ValueError(f"Non-positive timing prevents ratio calculation: {key}")
+        threads = sorted(candidate.actual_threads.unique().tolist())
+        actual_threads = threads[0] if len(threads) == 1 else None
+        is_parallel = candidate.execution_mode.iloc[0] == "Parallel"
+        if is_parallel and actual_threads and actual_threads > 0:
+            eff_c, eff_t = (bc / cc) / actual_threads, (bt / ct) / actual_threads
         else:
-            efficiency_compute = efficiency_total = float("nan")
+            eff_c = eff_t = float("nan")
         rows.append({
             **dict(zip(keys, key)),
-            "sequential_algorithm": seq_alg, "parallel_algorithm": par_alg,
-            "actual_threads": actual_threads,
-            "sequential_compute_median_ms": sc,
-            "parallel_compute_median_ms": pc,
-            "compute_speedup": sc / pc,
-            "compute_efficiency": efficiency_compute,
-            "sequential_total_median_ms": st,
-            "parallel_total_median_ms": pt,
-            "total_speedup": st / pt,
-            "total_efficiency": efficiency_total,
+            "baseline_algorithm": baseline_alg,
+            "candidate_algorithm": candidate_alg,
+            "baseline_execution_mode": baseline.execution_mode.iloc[0],
+            "candidate_execution_mode": candidate.execution_mode.iloc[0],
+            "candidate_actual_threads": actual_threads,
+            "baseline_compute_median_ms": bc,
+            "candidate_compute_median_ms": cc,
+            "compute_speedup": bc / cc,
+            "compute_efficiency": eff_c,
+            "baseline_total_median_ms": bt,
+            "candidate_total_median_ms": ct,
+            "total_speedup": bt / ct,
+            "total_efficiency": eff_t,
         })
     return pd.DataFrame(rows)
 
