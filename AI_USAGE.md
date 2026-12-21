@@ -174,3 +174,12 @@ Nhóm cam kết khai báo trung thực các nội dung được AI hỗ trợ. M
 ## Tuyên bố
 
 Nhóm chịu trách nhiệm về tính đúng đắn, bản quyền, số liệu thực nghiệm và mọi nội dung đã nộp. Các nội dung AI hỗ trợ đã được hoặc sẽ được nhóm rà soát, kiểm thử và xác nhận trước khi đưa vào sản phẩm cuối cùng.
+
+### 13. Bổ sung benchmark comparison matrix và sửa CTest reproducibility
+
+- **Thời gian:** 2026-12-21
+- **Người sử dụng:** Nguyễn Thị Minh Hằng
+- **Công cụ/mô hình:** ChatGPT – GPT-6
+- **Mục đích sử dụng:** Bổ sung phép so sánh V1/V3-S và V1/V3-P theo yêu cầu đề tài; sửa lỗi BenchmarkSmoke tái sử dụng tên CSV cố định.
+- **Tóm tắt Prompt:** Rà soát benchmark driver, analyzer, CMake/CTest và tài liệu; giữ nguyên thuật toán nếu chưa có lỗi cụ thể; bảo đảm smoke test chạy lặp lại không cần xóa file thủ công.
+- **Phần kết quả tiếp nhận & Lưu ý kiểm chứng:** Đã sửa benchmark matrix thành V1/V2, V1/V3-S, V3-S/V3-P, V1/V3-P và Cache-S/Cache-P. Analyzer kiểm tra baseline/candidate theo từng cặp và không tính parallel efficiency cho V1/V3-S vì cả hai đều tuần tự. CTest smoke sử dụng Python harness tạo TemporaryDirectory mới ở mỗi lần chạy, tự dọn CSV. **Chưa xác nhận build/CTest sau thay đổi tại thời điểm ghi log**; chờ CI Debug/Release. Không tạo dữ liệu benchmark giả; CSV legacy vẫn được giữ nguyên và analyzer tiếp tục từ chối schema cũ.
