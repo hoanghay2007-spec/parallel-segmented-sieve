@@ -39,6 +39,8 @@ add_executable(test_v1_v2
     src/sequential/sequential_sieve.cpp
     src/openmp/openmp_sieve.cpp
 )
+
+
 target_link_libraries(test_v1_v2 PRIVATE sieve_headers sieve_openmp)
 
 # The same test executable validates both versions against an independent reference.
@@ -69,6 +71,29 @@ target_link_libraries(test_cache_opt
     PRIVATE
         sieve_headers
         sieve_openmp
+)
+
+# Benchmark driver: compare V1, V2, V3-S, V3-P, Cache-S and Cache-P.
+add_executable(sieve_benchmark
+    benchmarks/benchmark.cpp
+    src/sequential/sequential_sieve.cpp
+    src/openmp/openmp_sieve.cpp
+    src/common/base_primes.cpp
+    src/segmented/segmented_sieve.cpp
+    src/segmented/cache_opt.cpp
+)
+
+target_link_libraries(sieve_benchmark
+    PRIVATE
+        sieve_headers
+        sieve_openmp
+)
+
+# Bat che do kiem tra so OpenMP threads thuc te.
+target_compile_definitions(
+    sieve_benchmark
+    PRIVATE
+        SIEVE_REPORT_THREADS
 )
 
 enable_testing()

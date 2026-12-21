@@ -12,6 +12,10 @@
 
 #include <omp.h>
 
+#ifdef SIEVE_REPORT_THREADS
+#include <iostream>
+#endif
+
 namespace sieve {
 namespace {
 
@@ -188,9 +192,10 @@ SieveResult run_cache_sieve(
     const bool collect_primes =
         config.output_mode == OutputMode::CollectPrimes;
 
-    // Mỗi segment có một vector kết quả riêng. Metadata của các vector
-    // nằm liên tiếp trong mảng; false sharing là khả năng cần profiling,
-    // không thể kết luận chỉ từ layout này. Không padding trước khi đo.
+    // Mỗi segment có một vector kết quả riêng.
+    // Metadata của các vector nằm liên tiếp trong mảng; false sharing
+    // là khả năng cần profiling, không thể kết luận chỉ từ layout này.
+    // Không padding trước khi đo.
     std::vector<PrimeList> segment_primes;
 
     if (collect_primes) {
@@ -205,9 +210,6 @@ SieveResult run_cache_sieve(
 
     // num_threads là số thread yêu cầu; OpenMP có thể tạo ít hơn,
     // nhưng không tạo nhiều hơn giá trị trong num_threads clause.
-    // Chỉ tạo đúng một marker allocation cho mỗi thread được yêu cầu.
-    // Tránh khởi tạo bằng vector lvalue/rvalue dùng chung rồi copy sâu
-    // sang từng phần tử của thread_buffers.
     std::vector<std::vector<std::uint8_t>> thread_buffers;
     thread_buffers.reserve(static_cast<std::size_t>(thread_count));
 
@@ -218,10 +220,23 @@ SieveResult run_cache_sieve(
         thread_buffers.emplace_back(marker_capacity, std::uint8_t{0});
     }
 
+    // Cấp phát bộ đếm riêng cho từng thread trong Init.
+    // Tránh đưa chi phí cấp phát này vào Compute.
+    std::vector<ThreadCount> thread_counts;
+
+    if (parallel && segment_count > 0) {
+        thread_counts.resize(static_cast<std::size_t>(thread_count));
+    }
+
     const auto init_end = Clock::now();
     result.init_ms = elapsed_ms(init_start, init_end);
 
     const auto compute_start = Clock::now();
+
+#ifdef SIEVE_REPORT_THREADS
+    // Lưu số thread thực tế được OpenMP tạo.
+    int actual_threads = 1;
+#endif
 
     // Xử lý một segment bằng buffer của thread tương ứng.
     auto process_one = [&](std::size_t segment_index,
@@ -252,19 +267,24 @@ SieveResult run_cache_sieve(
     };
 
     if (parallel && segment_count > 0) {
-        // Mỗi thread có marker buffer và bộ đếm riêng.
-        std::vector<ThreadCount> thread_counts(
-            static_cast<std::size_t>(thread_count)
-        );
-
         const std::int64_t total_segments =
             static_cast<std::int64_t>(segment_count);
 
         const int chunk_size =
             config.v3_segment_chunk_size;
 
+        // Mỗi thread có marker buffer và bộ đếm riêng.
         #pragma omp parallel num_threads(thread_count)
         {
+#ifdef SIEVE_REPORT_THREADS
+            // Chỉ một thread ghi nhận kích thước team OpenMP.
+            // single có implicit barrier ở cuối vùng lệnh.
+            #pragma omp single
+            {
+                actual_threads = omp_get_num_threads();
+            }
+#endif
+
             const int tid = omp_get_thread_num();
 
             std::vector<std::uint8_t>& marker =
@@ -336,6 +356,16 @@ SieveResult run_cache_sieve(
 
     const auto compute_end = Clock::now();
     result.compute_ms = elapsed_ms(compute_start, compute_end);
+
+#ifdef SIEVE_REPORT_THREADS
+    // In sau khi dừng Compute để không làm tăng compute_ms.
+    if (parallel && segment_count > 0) {
+        std::cout << "[Cache-P] Requested threads: "
+                  << config.num_threads
+                  << ", actual threads: "
+                  << actual_threads << '\n';
+    }
+#endif
 
     return result;
 }
