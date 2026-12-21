@@ -153,11 +153,9 @@ BenchmarkRecord run_once(
     const int requested_threads = config.num_threads;
 
     // Schedule chỉ có ý nghĩa đối với phiên bản song song.
+    // Store the configured policy consistently for both sides of a pair.
     const std::string schedule_name =
-        algorithm.parallel
-            ? (config.schedule == sieve::SchedulePolicy::Static
-                ? "Static" : "Dynamic")
-            : "N/A";
+        config.schedule == sieve::SchedulePolicy::Static ? "Static" : "Dynamic";
 
     return {
         comparison.pair_name,
