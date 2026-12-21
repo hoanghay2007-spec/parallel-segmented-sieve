@@ -163,21 +163,6 @@ Nhóm cam kết khai báo trung thực các nội dung được AI hỗ trợ. M
 - **Lưu ý kiểm chứng:** GitHub Actions run `50847897029` trên commit `9e3b9512c6647b4d7809dc5e8a74d9da7692ae25` xác nhận Debug build + toàn bộ CTest PASS và Release build + toàn bộ CTest PASS; bao gồm correctness tests, benchmark smoke, analyzer smoke, runner dry-run và legacy CSV rejection. Chưa chạy local build, AddressSanitizer/UBSan, ThreadSanitizer/Archer, hardware counters hoặc benchmark performance mới. Các CSV cũ được giữ nguyên và analyzer mới từ chối schema cũ.
 - **Commit/issue liên quan:** Branch `audit/full-repository-integration`; CI run `50847897029`; PR #4. Các thay đổi chỉ được đưa vào `main` sau khi xử lý branch `feature/benchmark` còn tồn tại và hoàn tất review.
 
-## Tuyên bố về tính trung thực và trách nhiệm
-
-1. Nhóm chịu trách nhiệm về tính đúng đắn, bản quyền, số liệu thực nghiệm và mọi nội dung trong sản phẩm cuối cùng.
-2. Mã nguồn do AI đề xuất phải được thành viên đọc hiểu, rà soát và kiểm thử trước khi tích hợp.
-3. Các vấn đề cần đặc biệt kiểm tra gồm race condition, sai lệch kết quả, xử lý trường hợp biên, quản lý bộ nhớ và lỗi đồng bộ trong chương trình song song.
-4. Nhóm không sử dụng AI để tạo số liệu thực nghiệm, log chạy thử, biểu đồ hoặc kết quả benchmark giả.
-5. Mọi số liệu hiệu năng trong báo cáo phải được thu thập từ quá trình chạy thực tế và lưu trữ bằng CSV/JSON kèm thông tin cấu hình môi trường.
-6. Không kết luận giảm Cache Miss nếu chưa có Hardware Performance Counters hoặc bằng chứng đo đạc phù hợp.
-7. Việc sử dụng AI chỉ mang tính hỗ trợ. Thành viên thực hiện phải hiểu và có khả năng giải thích, bảo vệ các phần mã nguồn đã tiếp nhận và chỉnh sửa.
-
-## Tuyên bố
-
-Nhóm chịu trách nhiệm về tính đúng đắn, bản quyền, số liệu thực nghiệm và mọi nội dung đã nộp. Các nội dung AI hỗ trợ đã được hoặc sẽ được nhóm rà soát, kiểm thử và xác nhận trước khi đưa vào sản phẩm cuối cùng.
-
-
 ### 12. Mở rộng benchmark comparison matrix và sửa CTest reproducibility
 
 - **Thời gian:** 2026-12-21
@@ -202,6 +187,7 @@ Nhóm chịu trách nhiệm về tính đúng đắn, bản quyền, số liệu
 - **Commit/issue liên quan:** Branch `fix/warmup-and-docs-audit`; bổ sung SHA/PR sau khi CI hoàn tất.
 
 
+
 ## Tuyên bố về tính trung thực và trách nhiệm
 
 1. Nhóm chịu trách nhiệm về tính đúng đắn, bản quyền, số liệu thực nghiệm và mọi nội dung trong sản phẩm cuối cùng.
@@ -215,19 +201,3 @@ Nhóm chịu trách nhiệm về tính đúng đắn, bản quyền, số liệu
 ## Tuyên bố
 
 Nhóm chịu trách nhiệm về tính đúng đắn, bản quyền, số liệu thực nghiệm và mọi nội dung đã nộp. Các nội dung AI hỗ trợ đã được hoặc sẽ được nhóm rà soát, kiểm thử và xác nhận trước khi đưa vào sản phẩm cuối cùng.
-
-### 12. Mở rộng benchmark comparison matrix và sửa CTest reproducibility
-
-- **Thời gian:** 2026-12-21
-- **Người sử dụng:** Nguyễn Thị Minh Hằng
-- **Công cụ/mô hình:** ChatGPT – GPT-6
-- **Mục đích sử dụng:** Bổ sung phép so sánh V1/V3-S và V1/V3-P theo yêu cầu đề tài; sửa lỗi BenchmarkSmoke tái sử dụng tên CSV cố định.
-- **Tóm tắt Prompt:** Rà soát benchmark driver, analyzer, CMake/CTest và tài liệu; giữ nguyên thuật toán nếu chưa có lỗi cụ thể; bảo đảm smoke test chạy lặp lại không cần xóa file thủ công.
-- **Phần kết quả tiếp nhận & Lưu ý kiểm chứng:** Đã sửa benchmark matrix thành V1/V2, V1/V3-S, V3-S/V3-P, V1/V3-P và Cache-S/Cache-P. Analyzer kiểm tra baseline/candidate theo từng cặp và không tính parallel efficiency cho V1/V3-S vì cả hai đều tuần tự. CTest smoke sử dụng Python harness tạo TemporaryDirectory mới ở mỗi lần chạy, tự dọn CSV. **Chưa xác nhận build/CTest sau thay đổi tại thời điểm ghi log**; chờ CI Debug/Release. Không tạo dữ liệu benchmark giả; CSV legacy vẫn được giữ nguyên và analyzer tiếp tục từ chối schema cũ.
-
-
-- **Bổ sung kiểm tra trực tiếp Cache:** thêm cặp V3-S/Cache-S và V3-P/Cache-P để cô lập khác biệt giữa segmented thường và cache-oriented ở cùng chế độ thực thi. Analyzer chỉ tính parallel efficiency khi baseline tuần tự và candidate song song; các cặp serial/serial hoặc parallel/parallel chỉ là tỷ số thời gian.
-- **Giới hạn phần cứng:** chưa có kết quả Hardware Performance Counters. Chỉ được kết luận về thời gian thực thi trên cấu hình đã đo; không suy ra cache miss/hit rate hoặc khẳng định Cache-P nhanh hơn V3-P nếu chưa có dữ liệu.
-
-- **Kiểm tra ghép cặp song song:** analyzer bổ sung điều kiện V3-P/Cache-P phải có cùng actual_threads theo từng repeat; nếu OpenMP tạo team size khác nhau giữa hai phía thì dừng phân tích thay vì so sánh cấu hình không tương đương.
-- **Phân biệt metric:** analyzer xuất `compute_ratio/total_ratio` cho mọi cặp; chỉ điền `compute_speedup/total_speedup` và Efficiency khi baseline tuần tự, candidate song song. Biểu đồ các cặp còn lại ghi rõ Baseline/Candidate Ratio, tránh gọi nhầm là parallel speedup.
