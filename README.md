@@ -18,7 +18,8 @@ BTL môn **Lập trình tính toán song song**: C++17, OpenMP, CMake và Python
 - CMake 3.20+
 - C++17 compiler có OpenMP
 - Ninja (nếu dùng lệnh bên dưới)
-- Python 3.10+; packages: pandas, matplotlib
+- Python 3.10+; packages: `pandas`, `matplotlib`, `psutil`
+- Có thể cài nhanh bằng `python -m pip install -r requirements.txt`
 
 ## Configure / Build / Test
 
