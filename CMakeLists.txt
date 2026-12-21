@@ -39,6 +39,7 @@ add_executable(test_v1_v2
     tests/test_v1_v2.cpp
     src/sequential/sequential_sieve.cpp
     src/openmp/openmp_sieve.cpp
+    src/common/scheduling.cpp
 )
 
 
@@ -56,6 +57,7 @@ add_executable(test_segmented
     tests/test_segmented.cpp
     src/common/base_primes.cpp
     src/segmented/segmented_sieve.cpp
+    src/common/scheduling.cpp
 )
 target_link_libraries(test_segmented
     PRIVATE
@@ -67,6 +69,7 @@ add_executable(test_cache_opt
     tests/test_cache_opt.cpp
     src/common/base_primes.cpp
     src/segmented/cache_opt.cpp
+    src/common/scheduling.cpp
 )
 target_link_libraries(test_cache_opt
     PRIVATE
@@ -82,6 +85,7 @@ add_executable(sieve_benchmark
     src/common/base_primes.cpp
     src/segmented/segmented_sieve.cpp
     src/segmented/cache_opt.cpp
+    src/common/scheduling.cpp
 )
 
 target_link_libraries(sieve_benchmark
