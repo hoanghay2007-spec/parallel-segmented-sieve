@@ -241,6 +241,13 @@ void write_csv(
 
 int main(int argc, char* argv[]) {
     try {
+        if (argc > 7) {
+            throw std::invalid_argument(
+                "Usage: sieve_benchmark [output.csv] [threads] "
+                "[segment_bytes] [static|dynamic] [v2_chunk] [v3_chunk]"
+            );
+        }
+
         // Đọc đường dẫn CSV từ tham số dòng lệnh.
         const std::string output_path =
             (argc >= 2) ? argv[1] : "benchmark_results.csv";
@@ -260,8 +267,10 @@ int main(int argc, char* argv[]) {
             if (raw.empty() || raw.front() == '-') {
                 throw std::invalid_argument("segment_bytes must be positive");
             }
-            const unsigned long long parsed = std::stoull(raw);
-            if (parsed == 0 || parsed > std::numeric_limits<std::size_t>::max()) {
+            std::size_t parsed_chars = 0;
+            const unsigned long long parsed = std::stoull(raw, &parsed_chars);
+            if (parsed_chars != raw.size() || parsed == 0 ||
+                parsed > std::numeric_limits<std::size_t>::max()) {
                 throw std::invalid_argument("segment_bytes is out of range");
             }
             segment_bytes = static_cast<std::size_t>(parsed);
@@ -277,7 +286,7 @@ int main(int argc, char* argv[]) {
 
         if (num_threads <= 0 || v2_chunk_size <= 0 || v3_chunk_size <= 0) {
             throw std::invalid_argument(
-                "So luong thread phai lon hon 0."
+                "threads, v2_chunk and v3_chunk must be greater than zero."
             );
         }
 
