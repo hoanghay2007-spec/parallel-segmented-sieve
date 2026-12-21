@@ -108,7 +108,7 @@ std::string csv_escape(const std::string& value) {
     return escaped;
 }
 
-// Khai báo năm cặp thuật toán cần so sánh.
+// Khai báo bảy cặp thuật toán cần so sánh.
 std::vector<ComparisonPair> create_comparison_pairs() {
     return {
         {
@@ -344,7 +344,7 @@ int main(int argc, char* argv[]) {
                 << "Benchmark voi N = " << n << '\n'
                 << "====================================\n";
 
-            // Cấu hình chung cho cả sáu phiên bản.
+            // Cấu hình chung cho cả sáu thuật toán.
             sieve::SieveConfig config;
             config.n = n;
             config.segment_bytes = segment_bytes;
@@ -364,19 +364,24 @@ int main(int argc, char* argv[]) {
                 << "So luong prime tham chieu: "
                 << expected_count << '\n';
 
-            // Warm-up từng phiên bản trước khi đo chính thức.
-            for (const auto& comparison : comparisons) {
-                const auto baseline_warmup =
-                    comparison.baseline.function(config);
+            // Warm-up mỗi thuật toán đúng một lần cho mỗi N.
+            // Không warm-up theo từng comparison vì một thuật toán có thể
+            // xuất hiện trong nhiều cặp và sẽ bị warm-up không đồng đều.
+            const std::array<Algorithm, 6> algorithms = {{
+                {"V1", sieve::sequential_sieve, false},
+                {"V2", sieve::openmp_sieve, true},
+                {"V3-S", sieve::segmented_sieve_serial, false},
+                {"V3-P", sieve::segmented_sieve_omp, true},
+                {"Cache-S", sieve::segmented_sieve_cache_serial, false},
+                {"Cache-P", sieve::segmented_sieve_cache_omp, true}
+            }};
 
-                const auto candidate_warmup =
-                    comparison.candidate.function(config);
-
-                if (baseline_warmup.count != expected_count ||
-                    candidate_warmup.count != expected_count) {
+            for (const auto& algorithm : algorithms) {
+                const auto warmup_result = algorithm.function(config);
+                if (warmup_result.count != expected_count) {
                     throw std::runtime_error(
-                        "Warm-up sai ket qua tai cap: " +
-                        comparison.pair_name +
+                        "Warm-up sai ket qua tai thuat toan: " +
+                        algorithm.name +
                         ", N = " + std::to_string(n)
                     );
                 }
