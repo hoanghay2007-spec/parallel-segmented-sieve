@@ -135,6 +135,16 @@ std::vector<ComparisonPair> create_comparison_pairs() {
             "Cache-S vs Cache-P",
             {"Cache-S", sieve::segmented_sieve_cache_serial, false},
             {"Cache-P", sieve::segmented_sieve_cache_omp, true}
+        },
+        {
+            "V3-S vs Cache-S",
+            {"V3-S", sieve::segmented_sieve_serial, false},
+            {"Cache-S", sieve::segmented_sieve_cache_serial, false}
+        },
+        {
+            "V3-P vs Cache-P",
+            {"V3-P", sieve::segmented_sieve_omp, true},
+            {"Cache-P", sieve::segmented_sieve_cache_omp, true}
         }
     };
 }
