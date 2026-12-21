@@ -13,7 +13,7 @@
 | Analyzer/plotting | `benchmarks/analyze_benchmark.py` |
 | Reproducible runner | `benchmarks/run_benchmarks.py` |
 
-Không còn scheduling helper riêng: policy hiện được áp dụng trực tiếp trong V2/V3-P/Cache-P.
+Scheduling helper dùng chung nằm tại `include/sieve/scheduling.hpp` và `src/common/scheduling.cpp`; V2/V3-P/Cache-P gọi `configure_openmp_schedule()` trong Init, sau đó worksharing sử dụng `schedule(runtime)`.
 
 ## 2. Shared contract
 
@@ -35,7 +35,7 @@ common.hpp
   └── cache_opt.hpp -> cache_opt.cpp
                          └── uses generate_base_primes from segmented.hpp
 
-benchmark.cpp -> all six public entry points
+scheduling.cpp -> openmp_sieve.cpp / segmented_sieve.cpp / cache_opt.cpp\nbenchmark.cpp -> all six public entry points
 test_v1_v2.cpp -> V1 + V2
 test_base_primes.cpp -> generate_base_primes
 test_segmented.cpp -> V3-S + V3-P + base primes
