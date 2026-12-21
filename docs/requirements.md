@@ -68,11 +68,11 @@ Quy ước nhóm:
 
 Với cùng N, output mode và timing scope:
 
-$
+\[
 S(P) = \frac{T_{baseline}}{T_P},
 \qquad
 E(P) = \frac{S(P)}{P}.
-$
+\]
 
 Dùng V3-S làm baseline khi đánh giá tác động song song hóa V3-P; dùng V1 khi đánh giá tác động tổng thể. Chỉ so sánh cùng timing scope, ví dụ Compute/Compute hoặc Total/Total. Với cặp serial/serial hoặc parallel/parallel, báo cáo baseline/candidate ratio; không gọi đó là parallel speedup và không tính parallel efficiency.
 
