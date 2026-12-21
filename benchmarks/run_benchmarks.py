@@ -14,6 +14,7 @@ from pathlib import Path
 import platform
 import subprocess
 import sys
+import uuid
 from datetime import datetime, timezone
 
 
@@ -43,6 +44,28 @@ def total_ram_bytes() -> int | str:
         except OSError:
             pass
     if sys.platform == "win32":
+        try:
+            import ctypes
+
+            class MEMORYSTATUSEX(ctypes.Structure):
+                _fields_ = [
+                    ("dwLength", ctypes.c_ulong),
+                    ("dwMemoryLoad", ctypes.c_ulong),
+                    ("ullTotalPhys", ctypes.c_ulonglong),
+                    ("ullAvailPhys", ctypes.c_ulonglong),
+                    ("ullTotalPageFile", ctypes.c_ulonglong),
+                    ("ullAvailPageFile", ctypes.c_ulonglong),
+                    ("ullTotalVirtual", ctypes.c_ulonglong),
+                    ("ullAvailVirtual", ctypes.c_ulonglong),
+                    ("ullAvailExtendedVirtual", ctypes.c_ulonglong),
+                ]
+
+            status = MEMORYSTATUSEX()
+            status.dwLength = ctypes.sizeof(MEMORYSTATUSEX)
+            if ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(status)):
+                return int(status.ullTotalPhys)
+        except (AttributeError, OSError):
+            pass
         return "unknown"
     try:
         return int(os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES"))
@@ -144,8 +167,12 @@ def main():
             failures += 1
             continue
 
+        # MinGW may not decode Unicode argv paths consistently. Pass C++ an
+        # ASCII-only relative filename, then let Python move it to the final path.
+        temp_csv_name = f"benchmark_tmp_{uuid.uuid4().hex}.csv"
+        temp_csv_path = root / temp_csv_name
         cmd = [
-            str(exe), str(csv_path), str(config["threads"]),
+            str(exe), temp_csv_name, str(config["threads"]),
             str(config["segment_bytes"]), config["schedule"],
             str(config["v2_chunk"]), str(config["v3_chunk"]),
         ]
@@ -161,12 +188,13 @@ def main():
             "\nSTDERR:\n" + run.stderr,
             encoding="utf-8",
         )
-        if run.returncode != 0 or not csv_path.is_file():
+        if run.returncode != 0 or not temp_csv_path.is_file():
             failures += 1
+            temp_csv_path.unlink(missing_ok=True)
             print(f"  FAILED exit={run.returncode}; see {log_path}", file=sys.stderr)
             continue
 
-        with csv_path.open(newline="", encoding="utf-8") as handle:
+        with temp_csv_path.open(newline="", encoding="utf-8") as handle:
             rows = list(csv.DictReader(handle))
         expected_pairs = {
             "V1 vs V2", "V1 vs V3-S", "V3-S vs V3-P", "V1 vs V3-P",
@@ -179,11 +207,13 @@ def main():
         }
         if not rows:
             failures += 1
+            temp_csv_path.unlink(missing_ok=True)
             print(f"  FAILED empty CSV; see {log_path}", file=sys.stderr)
             continue
         missing_columns = required_columns - set(rows[0])
         if missing_columns:
             failures += 1
+            temp_csv_path.unlink(missing_ok=True)
             print(f"  FAILED CSV schema missing {sorted(missing_columns)}; see {log_path}", file=sys.stderr)
             continue
         try:
@@ -205,8 +235,17 @@ def main():
             actual_threads = sorted({int(row["actual_threads"]) for row in rows})
         except (KeyError, ValueError) as exc:
             failures += 1
+            temp_csv_path.unlink(missing_ok=True)
             print(f"  FAILED benchmark matrix: {exc}; see {log_path}", file=sys.stderr)
             continue
+
+        # Never overwrite an existing destination. Rename is handled by Python,
+        # whose Windows filesystem APIs support Unicode paths.
+        if csv_path.exists():
+            temp_csv_path.unlink(missing_ok=True)
+            raise FileExistsError(f"Output already exists: {csv_path}")
+        temp_csv_path.rename(csv_path)
+
         metadata = {
             "timestamp_utc": datetime.now(timezone.utc).isoformat(),
             "commit_hash": commit,
