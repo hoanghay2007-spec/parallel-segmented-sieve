@@ -67,6 +67,8 @@ void check_one_case(Limit n, std::size_t segment_bytes) {
             serial.count == expected.size(),
             "V3-S count mismatch: N=" + std::to_string(n)
         );
+        require(serial.actual_threads == 1,
+                "V3-S must report one actual thread");
 
         if (mode == OutputMode::CollectPrimes) {
             require(
@@ -95,6 +97,9 @@ void check_one_case(Limit n, std::size_t segment_bytes) {
                 parallel.count == expected.size(),
                 "V3-P count mismatch: N=" + std::to_string(n)
             );
+            require(parallel.actual_threads >= 1 &&
+                    parallel.actual_threads <= config.num_threads,
+                    "V3-P actual thread count is outside [1, requested]");
 
             require(
                 parallel.count == serial.count,
