@@ -56,6 +56,9 @@ struct SieveResult {
 
     double init_ms = 0.0;
     double compute_ms = 0.0;
+
+    // Actual OpenMP team size used by this invocation; serial variants use 1.
+    int actual_threads = 1;
 };
 
 } // namespace sieve
