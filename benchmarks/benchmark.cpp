@@ -67,6 +67,7 @@ struct BenchmarkRecord {
     int actual_threads;
     int requested_threads;
     std::string schedule;
+    std::string output_mode;
 
     std::size_t segment_bytes;
     int v2_chunk_size;
@@ -169,6 +170,7 @@ BenchmarkRecord run_once(
         used_threads,
         requested_threads,
         schedule_name,
+        config.output_mode == sieve::OutputMode::CountOnly ? "CountOnly" : "CollectPrimes",
 
         config.segment_bytes,
         config.v2_mark_chunk_size,
@@ -207,7 +209,7 @@ void write_csv(
 
     output
         << "pair,algorithm,execution_mode,order,"
-        << "n,repeat,actual_threads,requested_threads,schedule,"
+        << "n,repeat,actual_threads,requested_threads,schedule,output_mode,"
         << "segment_bytes,v2_chunk_size,v3_chunk_size,"
         << "init_ms,compute_ms,io_ms,total_ms,"
         << "prime_count,valid\n";
@@ -225,6 +227,7 @@ void write_csv(
             << record.actual_threads << ','
             << record.requested_threads << ','
             << csv_escape(record.schedule) << ','
+            << csv_escape(record.output_mode) << ','
             << record.segment_bytes << ','
             << record.v2_chunk_size << ','
             << record.v3_chunk_size << ','
