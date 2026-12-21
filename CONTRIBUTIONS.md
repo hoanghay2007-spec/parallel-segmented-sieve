@@ -52,8 +52,8 @@ Tệp này mô tả phạm vi công việc, trách nhiệm và đóng góp của
 
 | File/Module | Phạm vi phụ trách |
 |---|---|
-| `src/openmp/openmp_sieve.cpp` | Cross-review cấu hình V2 scheduling và OpenMP worksharing |
-| `benchmarks/benchmark.cpp` | Benchmark driver và schema CSV |
+| `include/sieve/scheduling.hpp`, `src/common/scheduling.cpp` | Interface và cấu hình OpenMP runtime scheduling |
+| `src/openmp/openmp_sieve.cpp` | Cross-review cấu hình V2 scheduling và OpenMP worksharing |\n| `benchmarks/benchmark.cpp` | Benchmark driver và schema CSV |
 | `benchmarks/run_benchmarks.py` | Chạy một cấu hình benchmark và ghi metadata JSON |
 | `benchmarks/analyze_benchmark.py` | Kiểm tra schema, thống kê và Speedup/Efficiency |
 | `benchmarks/plot_results.py` | Entry point tương thích, delegate sang analyzer |
