@@ -4,7 +4,7 @@
 
 ## 1. Mục tiêu
 
-Tìm các số nguyên tố không vượt quá (N) bằng Segmented Sieve. So sánh phiên bản cơ sở với phiên bản phân đoạn; khảo sát segment size, phân hoạch công việc và ảnh hưởng của cache.
+Tìm các số nguyên tố không vượt quá N bằng Segmented Sieve. So sánh phiên bản cơ sở với phiên bản phân đoạn; khảo sát segment size, phân hoạch công việc và ảnh hưởng của cache.
 
 ## 2. Các phiên bản
 
@@ -32,7 +32,7 @@ Các phép so sánh bổ sung:
 
 ## 3. Yêu cầu chức năng
 
-- Đầu vào là (N) và cấu hình chạy.
+- Đầu vào là N và cấu hình chạy.
 - Đầu ra là số lượng prime; tùy `OutputMode` có thể thu thập danh sách.
 - Danh sách prime phải tăng dần, không trùng.
 - V3-S và V3-P phải khớp phiên bản tham chiếu.
@@ -61,18 +61,18 @@ Quy ước nhóm:
 - Tách `Init`, `Compute`, `I/O`, `Total` và định nghĩa rõ ranh giới.
 - Không đưa I/O vào Compute khi tính speedup nếu phạm vi đo không tương đương.
 - Lưu dữ liệu thô CSV/JSON; chỉ vẽ từ dữ liệu chạy thật.
-- Ghi (N), threads, segment size, schedule, chunk size và output mode.
+- Ghi N, threads, segment size, schedule, chunk size và output mode.
 - Không kết luận Cache Miss giảm nếu chưa có Hardware Performance Counters phù hợp.
 
 ## 6. Chỉ số
 
-Với cùng (N), output mode và timing scope:
+Với cùng N, output mode và timing scope:
 
-[
+$
 S(P) = \frac{T_{baseline}}{T_P},
 \qquad
 E(P) = \frac{S(P)}{P}.
-]
+$
 
 Dùng V3-S làm baseline khi đánh giá tác động song song hóa V3-P; dùng V1 khi đánh giá tác động tổng thể. Chỉ so sánh cùng timing scope, ví dụ Compute/Compute hoặc Total/Total. Với cặp serial/serial hoặc parallel/parallel, báo cáo baseline/candidate ratio; không gọi đó là parallel speedup và không tính parallel efficiency.
 
