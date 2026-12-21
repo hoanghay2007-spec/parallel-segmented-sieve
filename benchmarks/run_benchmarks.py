@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
-"""Run one reproducible benchmark configuration and write a JSON sidecar.
+"""Run one configuration or a controlled single-factor sweep.
 
-The script intentionally runs one configuration per invocation. This avoids
-silently mixing parameter sweeps; callers can invoke it repeatedly with
-distinct output stems. Existing result files are never overwritten.
+Each configuration gets a unique CSV, JSON metadata sidecar and text log.
+No existing result is overwritten. A sweep changes exactly one parameter.
 """
 from __future__ import annotations
 
@@ -20,9 +19,7 @@ from datetime import datetime, timezone
 
 def command_output(command: list[str], cwd: Path) -> str:
     try:
-        result = subprocess.run(
-            command, cwd=cwd, check=True, capture_output=True, text=True
-        )
+        result = subprocess.run(command, cwd=cwd, check=True, capture_output=True, text=True)
         return result.stdout.strip()
     except (OSError, subprocess.CalledProcessError):
         return "unknown"
@@ -30,7 +27,7 @@ def command_output(command: list[str], cwd: Path) -> str:
 
 def physical_cores() -> int | str:
     try:
-        import psutil  # optional
+        import psutil
         value = psutil.cpu_count(logical=False)
         return value if value is not None else "unknown"
     except ImportError:
@@ -56,92 +53,178 @@ def total_ram_bytes() -> int | str:
 def parse_args():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--executable", type=Path, default=Path("build/sieve_benchmark"))
-    p.add_argument("--output", type=Path, required=True, help="New CSV path; must not exist.")
+    p.add_argument("--output", type=Path, required=True,
+                   help="CSV base path; sweep outputs receive unique suffixes.")
     p.add_argument("--threads", type=int, default=os.cpu_count() or 1)
     p.add_argument("--segment-bytes", type=int, default=32768)
     p.add_argument("--schedule", choices=("static", "dynamic"), default="static")
     p.add_argument("--v2-chunk", type=int, default=1)
     p.add_argument("--v3-chunk", type=int, default=1)
+    p.add_argument("--sweep", choices=("threads", "segment-bytes", "schedule", "v2-chunk", "v3-chunk"))
+    p.add_argument("--values", nargs="+", help="Values for the selected one-factor sweep.")
     p.add_argument("--build-type", default="unknown")
     p.add_argument("--compiler", default="unknown")
     p.add_argument("--compiler-flags", default="unknown")
     p.add_argument("--warmup-count", type=int, default=1)
     p.add_argument("--repeat-count", type=int, default=15)
+    p.add_argument("--dry-run", action="store_true")
     return p.parse_args()
+
+
+def make_configs(args):
+    base = {
+        "threads": args.threads,
+        "segment_bytes": args.segment_bytes,
+        "schedule": args.schedule,
+        "v2_chunk": args.v2_chunk,
+        "v3_chunk": args.v3_chunk,
+    }
+    defaults = {
+        "threads": [1, 2, 4, 8, 12],
+        "segment-bytes": [16 * 1024, 32 * 1024, 64 * 1024],
+        "schedule": ["static", "dynamic"],
+        "v2-chunk": [1, 2, 4, 8],
+        "v3-chunk": [1, 2, 4, 8],
+    }
+    if not args.sweep:
+        return [base]
+    raw = args.values or defaults[args.sweep]
+    key = args.sweep.replace("-", "_")
+    configs = []
+    for value in raw:
+        config = dict(base)
+        if key in ("threads", "segment_bytes", "v2_chunk", "v3_chunk"):
+            value = int(value)
+            if value <= 0:
+                raise ValueError(f"{args.sweep} values must be positive")
+        config[key] = value
+        configs.append(config)
+    if args.sweep == "threads":
+        logical = os.cpu_count() or 1
+        skipped = [c["threads"] for c in configs if c["threads"] > logical]
+        if skipped:
+            print(f"Skipping requested thread counts above logical processors ({logical}): {skipped}")
+        configs = [c for c in configs if c["threads"] <= logical]
+    if not configs:
+        raise ValueError("No sweep configurations remain after hardware filtering")
+    return configs
+
+
+def safe_stem(path: Path, config: dict, sweep: str | None) -> Path:
+    if not sweep:
+        return path
+    key = sweep.replace("-", "_")
+    value = config[key]
+    return path.with_name(f"{path.stem}_{key}-{value}{path.suffix}")
 
 
 def main():
     args = parse_args()
     root = Path(__file__).resolve().parents[1]
     exe = args.executable if args.executable.is_absolute() else root / args.executable
-    output = args.output if args.output.is_absolute() else root / args.output
-    metadata_path = output.with_suffix(".metadata.json")
-
-    if args.threads < 1 or args.segment_bytes < 1 or args.v2_chunk < 1 or args.v3_chunk < 1:
-        raise ValueError("threads, segment-bytes and chunk sizes must be positive")
+    output_base = args.output if args.output.is_absolute() else root / args.output
     if args.warmup_count != 1 or args.repeat_count != 15:
-        raise ValueError("Current C++ benchmark fixes warm-up=1 and repeats=15; requested values must match.")
-    if not exe.is_file():
+        raise ValueError("Current benchmark driver fixes warm-up=1 and repeats=15.")
+    if not args.dry_run and not exe.is_file():
         raise FileNotFoundError(f"Benchmark executable not found: {exe}")
-    output.parent.mkdir(parents=True, exist_ok=True)
-    if output.exists() or metadata_path.exists():
-        raise FileExistsError(f"Refusing to overwrite {output} or {metadata_path}")
 
+    configs = make_configs(args)
     env = os.environ.copy()
     env.setdefault("OMP_DYNAMIC", "FALSE")
-    cmd = [
-        str(exe), str(output), str(args.threads), str(args.segment_bytes),
-        args.schedule, str(args.v2_chunk), str(args.v3_chunk),
-    ]
-    run = subprocess.run(cmd, cwd=root, env=env, text=True)
-    if run.returncode != 0:
-        raise RuntimeError(f"Benchmark executable failed with exit code {run.returncode}")
+    commit = command_output(["git", "rev-parse", "HEAD"], root)
+    branch_name = command_output(["git", "branch", "--show-current"], root)
+    failures = 0
 
-    with output.open(newline="", encoding="utf-8") as handle:
-        rows = list(csv.DictReader(handle))
-    if not rows:
-        raise RuntimeError("Benchmark produced an empty CSV")
-    actual_threads = sorted({int(row["actual_threads"]) for row in rows})
-    metadata = {
-        "timestamp_utc": datetime.now(timezone.utc).isoformat(),
-        "commit_hash": command_output(["git", "rev-parse", "HEAD"], root),
-        "git_branch": command_output(["git", "branch", "--show-current"], root),
-        "os": platform.platform(),
-        "os_name": platform.system(),
-        "os_version": platform.version(),
-        "cpu_model": platform.processor() or "unknown",
-        "physical_cores": physical_cores(),
-        "logical_processors": os.cpu_count() or "unknown",
-        "ram_bytes": total_ram_bytes(),
-        "compiler": args.compiler,
-        "compiler_flags": args.compiler_flags,
-        "cxx_standard": "C++17",
-        "build_type": args.build_type,
-        "openmp_runtime": "unknown (not exposed by benchmark executable)",
-        "omp_num_threads_env": env.get("OMP_NUM_THREADS", "unset"),
-        "omp_dynamic_env": env.get("OMP_DYNAMIC", "unset"),
-        "requested_threads": args.threads,
-        "actual_threads_observed": actual_threads,
-        "warmup_count": args.warmup_count,
-        "repeat_count": args.repeat_count,
-        "schedule": args.schedule,
-        "segment_bytes": args.segment_bytes,
-        "v2_chunk_size": args.v2_chunk,
-        "v3_chunk_size": args.v3_chunk,
-        "output_mode": "CountOnly",
-        "csv_file": str(output),
-        "metadata_completeness_note": "Unknown values are explicit; compiler flags and OpenMP runtime must be supplied/verified by the operator.",
-    }
-    with metadata_path.open("x", encoding="utf-8") as handle:
-        json.dump(metadata, handle, indent=2, ensure_ascii=False)
-        handle.write("\n")
-    print(f"CSV: {output}")
-    print(f"Metadata: {metadata_path}")
+    for index, config in enumerate(configs, 1):
+        csv_path = safe_stem(output_base, config, args.sweep)
+        metadata_path = csv_path.with_suffix(".metadata.json")
+        log_path = csv_path.with_suffix(".log")
+        if csv_path.exists() or metadata_path.exists() or log_path.exists():
+            print(f"[{index}/{len(configs)}] SKIP existing output: {csv_path}", file=sys.stderr)
+            failures += 1
+            continue
+
+        cmd = [
+            str(exe), str(csv_path), str(config["threads"]),
+            str(config["segment_bytes"]), config["schedule"],
+            str(config["v2_chunk"]), str(config["v3_chunk"]),
+        ]
+        print(f"[{index}/{len(configs)}] {config}")
+        print("  " + " ".join(cmd))
+        if args.dry_run:
+            continue
+
+        csv_path.parent.mkdir(parents=True, exist_ok=True)
+        run = subprocess.run(cmd, cwd=root, env=env, text=True, capture_output=True)
+        log_path.write_text(
+            "COMMAND: " + " ".join(cmd) + "\n\nSTDOUT:\n" + run.stdout +
+            "\nSTDERR:\n" + run.stderr,
+            encoding="utf-8",
+        )
+        if run.returncode != 0 or not csv_path.is_file():
+            failures += 1
+            print(f"  FAILED exit={run.returncode}; see {log_path}", file=sys.stderr)
+            continue
+
+        with csv_path.open(newline="", encoding="utf-8") as handle:
+            rows = list(csv.DictReader(handle))
+        if not rows:
+            failures += 1
+            print(f"  FAILED empty CSV; see {log_path}", file=sys.stderr)
+            continue
+        try:
+            actual_threads = sorted({int(row["actual_threads"]) for row in rows})
+        except (KeyError, ValueError) as exc:
+            failures += 1
+            print(f"  FAILED CSV schema: {exc}; see {log_path}", file=sys.stderr)
+            continue
+
+        metadata = {
+            "timestamp_utc": datetime.now(timezone.utc).isoformat(),
+            "commit_hash": commit,
+            "git_branch": branch_name,
+            "os": platform.platform(),
+            "os_name": platform.system(),
+            "os_version": platform.version(),
+            "cpu_model": platform.processor() or "unknown",
+            "physical_cores": physical_cores(),
+            "logical_processors": os.cpu_count() or "unknown",
+            "ram_bytes": total_ram_bytes(),
+            "compiler": args.compiler,
+            "compiler_flags": args.compiler_flags,
+            "cxx_standard": "C++17",
+            "build_type": args.build_type,
+            "openmp_runtime": "unknown (not exposed by benchmark executable)",
+            "omp_num_threads_env": env.get("OMP_NUM_THREADS", "unset"),
+            "omp_dynamic_env": env.get("OMP_DYNAMIC", "unset"),
+            "requested_threads": config["threads"],
+            "actual_threads_observed": actual_threads,
+            "warmup_count": args.warmup_count,
+            "repeat_count": args.repeat_count,
+            "schedule": config["schedule"],
+            "segment_bytes": config["segment_bytes"],
+            "v2_chunk_size": config["v2_chunk"],
+            "v3_chunk_size": config["v3_chunk"],
+            "output_mode": "CountOnly",
+            "csv_file": str(csv_path),
+            "metadata_completeness_note": "Unavailable fields are unknown; verify compiler flags and OpenMP runtime externally.",
+        }
+        with metadata_path.open("x", encoding="utf-8") as handle:
+            json.dump(metadata, handle, indent=2, ensure_ascii=False)
+            handle.write("\n")
+        print(f"  saved {csv_path} and {metadata_path}")
+
+    if args.dry_run:
+        print(f"Dry run: {len(configs)} configuration(s); no benchmark executed.")
+        return 0
+    if failures:
+        print(f"{failures} configuration(s) failed or were skipped.", file=sys.stderr)
+    return 1 if failures else 0
 
 
 if __name__ == "__main__":
     try:
-        main()
+        raise SystemExit(main())
     except Exception as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         raise SystemExit(2)
