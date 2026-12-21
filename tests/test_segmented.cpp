@@ -150,6 +150,12 @@ int main() {
             check_one_case(10000, segment_bytes);
         }
 
+        // Giới hạn cuối segment, perfect square và số thread vượt segment.
+        check_one_case(49, 1);
+        check_one_case(50, 3);
+        check_one_case(100, 7);
+        check_one_case(100000, 1);
+
         // Kiểm tra dữ liệu lớn hơn.
         check_one_case(100000, 32);
         check_one_case(100000, 1024);

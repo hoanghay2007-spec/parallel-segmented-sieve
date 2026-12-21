@@ -39,6 +39,19 @@ cmake --build build/release --parallel
 ctest --test-dir build/release --output-on-failure
 ```
 
+Sanitizer GCC/Clang (AddressSanitizer + UndefinedBehaviorSanitizer):
+
+```bash
+cmake -S . -B build/sanitize -G Ninja -DCMAKE_BUILD_TYPE=Debug \
+  -DSANITIZER=address,undefined
+cmake --build build/sanitize --parallel
+ctest --test-dir build/sanitize --output-on-failure
+```
+
+ThreadSanitizer không được khuyến nghị trên Windows/MinGW nếu runtime không
+hỗ trợ đầy đủ. Dùng ASan/UBSan trước; chỉ bật TSan trên Linux toolchain có
+OpenMP và libtsan tương thích.
+
 CTest gồm correctness tests cho V1/V2, base primes, V3, Cache; benchmark smoke; analyzer smoke; Python syntax validation. Smoke chỉ kiểm tra correctness/schema, không phải performance result.
 
 ## Benchmark

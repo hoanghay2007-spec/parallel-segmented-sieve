@@ -111,3 +111,46 @@ Không giữ song song các CSV lịch sử ở thư mục gốc hoặc biểu �
 `requested_threads`, `actual_threads`, `output_mode` và sidecar metadata để
 analyzer mới có thể tái tạo đúng điều kiện chạy. Không suy ra
 `actual_threads` từ `num_threads` của dữ liệu cũ.
+
+## 11. Kết quả tối ưu và sweep
+
+Kết quả cấu hình cuối hợp nhất trên `N=10^8`, 12 thread:
+
+- Cấu hình: 16 KiB segment, Dynamic, V2 chunk 8, V3 chunk 4.
+- `V3-S vs V3-P`: Compute speedup median khoảng 4.07x, efficiency khoảng
+  0.339.
+- Paired Compute ratio median khoảng 3.89.
+- Ước lượng serial fraction theo mô hình Amdahl khoảng 17.7%.
+- `Cache-S vs Cache-P`: Compute speedup median khoảng 4.70x.
+- `V1 vs V3-P`: chỉ báo cáo baseline/candidate ratio; không gọi là parallel
+  speedup hoặc efficiency vì implementation cũng thay đổi.
+- Sweep cho thấy 16 KiB tốt hơn 32/64 KiB trong điều kiện thử này;
+  Dynamic tốt hơn Static; V3 chunk 4 là tốt nhất trong mẫu chunk đã thử;
+  V2 chunk 8 cải thiện V2 so với chunk 1 nhưng V2 vẫn yếu hơn V1 trên CPU này.
+
+Các kết quả này chỉ mô tả máy và toolchain đã ghi trong metadata.
+Không suy ra kết luận cache miss/hit từ timing; hardware counters chưa được
+đo. Outlier được xác định bằng IQR fence 1.5×IQR nhưng không tự động loại
+khỏi dữ liệu thô.
+
+## 12. Bộ dữ liệu thô của từng cấu hình
+
+Mỗi cấu hình benchmark được lưu theo ba file cùng basename:
+
+- `.csv`: dữ liệu thô 630 record, 7 cặp, 3 N và 15 repeats.
+- `.metadata.json`: commit, branch, OS, CPU, RAM, compiler/flags, build type,
+  OpenMP environment, requested/actual threads và cấu hình benchmark.
+- `.log`: command đã chạy cùng toàn bộ stdout/stderr của benchmark executable.
+
+Các file nằm trong `benchmarks/results/`:
+
+- `final_optimized_20261222.*`: cấu hình cuối hợp nhất.
+- `sweep_segment_segment_bytes-{16384,32768,65536}.*`: sweep segment size.
+- `sweep_threads_threads-{1,2,4,8,12}.*`: sweep thread count.
+- `sweep_schedule_schedule-{static,dynamic}.*`: sweep schedule.
+- `sweep_v2_chunk_v2_chunk-{1,2,4,8}.*`: sweep V2 chunk size.
+- `sweep_v3_chunk_v3_chunk-{1,2,4,8}.*`: sweep V3 chunk size.
+
+Không bỏ `.log` khỏi repository: log là bằng chứng command và stderr của
+từng cấu hình. Mỗi CSV phải đi cùng metadata và log để dữ liệu có thể truy
+nguyên và tái phân tích.

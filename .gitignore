@@ -38,7 +38,6 @@ venv/
 
 # Temporary files
 *.tmp
-*.log
 *.bak
 *.swp
 *~
