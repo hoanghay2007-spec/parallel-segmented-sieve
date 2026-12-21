@@ -1,109 +1,93 @@
-# Kế hoạch thực nghiệm và phân tích hiệu năng
+# Quy trình benchmark và phân tích
 
-## 1. Mục tiêu
+## 1. Cặp thuật toán
 
-Đánh giá thuật toán cơ sở/segmented, số OpenMP threads, segment size,
-scheduling/chunk size, marker representation/cache locality và output
-mode.
+- Base Sieve: V1 Sequential ↔ V2 OpenMP.
+- Segmented Sieve: V3-S ↔ V3-P.
+- Cache Optimized: Cache-S ↔ Cache-P.
 
-Benchmark runner và thống kê do thành viên phụ trách benchmark quản lý.
-Minh Hằng cung cấp cấu hình kỹ thuật và diễn giải V3.
+Benchmark chính dùng CountOnly. Muốn đo CollectPrimes phải thay đổi đồng bộ mọi phiên bản trong cặp và ghi output_mode rõ ràng.
 
-## 2. Ma trận so sánh
+## 2. Ma trận mặc định
 
-  So sánh        Câu hỏi
-  -------------- --------------------------------------------------
-  V1 vs V2       OpenMP ảnh hưởng sàng cơ sở thế nào?
-  V1 vs V3-S     Segmentation ảnh hưởng thời gian/bộ nhớ thế nào?
-  V3-S vs V3-P   Song song hóa V3 đem lại gì?
-  V1 vs V3-P     Hiệu quả tổng thể so với baseline?
+Executable mặc định dùng N = 10^6, 10^7, 10^8; 15 repeats/algorithm/configuration; một warm-up cho mỗi thuật toán/N. Mỗi repeat chạy hai phía của cặp và đảo thứ tự First/Second luân phiên. Smoke mode chỉ dành cho CI, N=10^4 và 1 repeat; không dùng số liệu smoke để báo cáo hiệu năng.
 
-## 3. Quy mô và số lần chạy
+Mỗi lần chạy giữ nguyên threads, segment_bytes, schedule, v2_chunk_size và v3_chunk_size. Khi khảo sát một tham số, chỉ thay đổi tham số đó và lưu mỗi cấu hình vào CSV riêng.
 
-Theo đề BTL: tối thiểu 3 kích thước N, một kích thước đủ lớn; mỗi cấu
-hình ít nhất 5 lần; báo cáo median và min-max, IQR hoặc standard
-deviation. Ghi N thực tế; không thay bằng số liệu minh họa.
-
-## 4. Biến độc lập
-
-N, threads, segment_bytes, schedule, V2 marking chunk, V3 segment chunk,
-output mode và variant. Thay đổi từng yếu tố có kiểm soát khi muốn xác
-định tác động riêng.
-
-## 5. Timing protocol
+## 3. Timing boundaries (đã chốt)
 
 Tất cả timestamp dùng `std::chrono::steady_clock`.
 
-- **Init (`init_ms`)**: cấp phát/khởi tạo buffer và dữ liệu cần thiết; sinh Base Primes. V3-S và V3-P phải sinh Base Primes trong cùng phase.
-- **Compute (`compute_ms`)**: đánh dấu hợp số và hoàn tất đếm hoặc thu thập prime. Không bao gồm Validation, build hoặc console output.
-- **I/O (`io_ms`)**: đọc input và ghi output nếu thuật toán có thực hiện. Không tính log console dùng để chẩn đoán vào Compute; benchmark hiện tại không thực hiện I/O dữ liệu bên trong thuật toán nên `io_ms=0`.
-- **Validation**: đối chiếu kết quả với ground truth sau khi dừng các timer benchmark; không cộng vào Compute.
-- **Total (`total_ms`)**: đo độc lập từ ngay trước khi gọi thuật toán đến khi thuật toán trả kết quả trong phạm vi benchmark. Không suy ra Total bằng phép cộng Init + Compute + I/O; phần chênh lệch có thể là overhead hoặc thao tác ngoài các phase.
+- **Init (`init_ms`)**: cấp phát buffer, khởi tạo dữ liệu và sinh Base Primes. V3-S/V3-P và Cache-S/Cache-P phải sinh Base Primes cùng phase.
+- **Compute (`compute_ms`)**: marking và hoàn tất count/collect; gồm merge kết quả đang nằm trong implementation. Không gồm Validation, build hay console output.
+- **I/O (`io_ms`)**: đọc input/ghi output nếu có. Các sieve hiện không thực hiện file I/O nên benchmark ghi 0.
+- **Validation**: đối chiếu prime_count với reference sau khi Total timer đã dừng.
+- **Total (`total_ms`)**: đo độc lập quanh lời gọi thuật toán. Không suy ra bằng Init + Compute + I/O.
+- Build không được tính vào bất kỳ runtime nào.
 
-Benchmark chính dùng `CountOnly`. Khi thử `CollectPrimes`, tất cả phiên bản trong một phép so sánh phải cùng thu thập danh sách prime. Build không thuộc bất kỳ runtime nào. Nếu có warm-up, áp dụng cùng chính sách cho các phiên bản được so sánh.
+Benchmark driver không in console trong lời gọi sieve. Output CSV được ghi sau toàn bộ lượt đo. Speedup phải so sánh Compute/Compute hoặc Total/Total.
 
-Speedup phải so sánh cùng loại thời gian: Compute/Compute hoặc Total/Total; không chia Compute của phiên bản này cho Total của phiên bản khác. Báo cáo nên có cả Compute Speedup và End-to-end (Total) Speedup.
+## 4. CSV schema
 
-Ghi số thread OpenMP thực tế (không chỉ số thread yêu cầu), compiler/version, build type và flags, CPU, RAM, OS, OpenMP runtime/version, commit hash, biến môi trường ảnh hưởng đến thread và số lượt warm-up. Không in console trong vùng Compute hoặc vùng đo Total của từng lần chạy.
-
-## 6. Thống kê
-
-Với các lần đo, báo cáo median, min, max và IQR hoặc standard deviation.
-Giữ dữ liệu từng lần chạy; không chỉ lưu giá trị tổng hợp.
-
-## 7. Speedup và efficiency
-
-\[ Speedup(P)=T\_{baseline}/T_P \] \[ Efficiency(P)=Speedup(P)/P \] Dùng
-V3-S làm baseline để đo tác động song song hóa V3-P; dùng V1 để đo tác
-động tổng thể. So sánh cùng N, output mode, môi trường và timing scope.
-
-## 8. Môi trường
-
-Ghi CPU, physical/logical cores, RAM, OS, compiler/version, optimization
-flags, CMake, OpenMP runtime/version nếu xác định được, commit hash và
-biến môi trường ảnh hưởng threads.
-
-## 9. CSV/JSON schema gợi ý
-
-``` text
-timestamp,commit,variant,N,threads,segment_bytes,schedule,
-chunk_size,output_mode,run_id,init_ms,compute_ms,io_ms,total_ms,
-count,correctness,compiler,compiler_flags
+```csv
+pair,algorithm,execution_mode,order,n,repeat,actual_threads,requested_threads,schedule,output_mode,segment_bytes,v2_chunk_size,v3_chunk_size,init_ms,compute_ms,io_ms,total_ms,prime_count,valid
 ```
 
-Có thể mở rộng schema nhưng cần thống nhất trước khi benchmark runner và
-chart script tích hợp.
+`actual_threads` là OpenMP team size thực tế; serial luôn 1. `requested_threads` là số yêu cầu trong config. Không dùng cột `num_threads` mơ hồ. `schedule` và các chunk/segment parameters được ghi nhất quán ở cả hai phía của cặp để analyzer kiểm tra cùng điều kiện. Cấu hình khác nhau phải được group riêng.
 
-## 10. Cache Optimization
+CSV legacy thiếu actual_threads/requested_threads/output_mode bị analyzer từ chối; không tự động migration vì không thể tái tạo actual thread count đáng tin cậy.
 
-Khi đổi segment size, xem xét marker working set, base primes và cấu
-trúc phụ trợ; phân biệt cache locality với tổng dung lượng bộ nhớ. Không
-khẳng định cache miss giảm nếu không có hardware counter/bằng chứng.
-Segment lớn hơn không mặc nhiên nhanh hơn; phân tích cả allocation,
-scheduling overhead và cache behavior.
+## 5. Metadata sidecar JSON
 
-## 11. Threats to validity
+Dùng runner để tạo file `.metadata.json` cạnh CSV. Metadata gồm timestamp UTC, commit, branch, OS, CPU model, logical/physical cores, RAM, compiler/flags, C++ standard, build type, OpenMP runtime, OMP env, requested/observed actual threads, warmup/repeat, scheduling và segment/chunk config. Trường không đọc được ghi `unknown`; compiler flags và runtime cần người chạy cung cấp/xác minh. Không suy đoán metadata.
 
-Ghi tải nền, CPU turbo/tần số, giới hạn RAM, compiler/runtime, các lần
-chạy bất thường và tiêu chí xử lý outlier. Không loại outlier tùy ý; giữ
-dữ liệu gốc và ghi lý do nếu loại.
+## 6. Chạy
 
-## 12. Chạy benchmark theo cấu hình
+Build Release:
 
-Executable `sieve_benchmark` nhận các tham số tùy chọn:
-
-```text
-sieve_benchmark [output.csv] [threads] [segment_bytes] [static|dynamic] [v2_chunk] [v3_chunk]
+```bash
+cmake -S . -B build/release -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build build/release --parallel
+ctest --test-dir build/release --output-on-failure
 ```
 
-Ví dụ chạy các cấu hình khác nhau (mỗi cấu hình ghi ra một CSV riêng):
+Chạy một cấu hình và lưu metadata (ví dụ):
 
-```text
-sieve_benchmark results_s32k_static.csv 12 32768 static 1 1
-sieve_benchmark results_s16k_dynamic.csv 12 16384 dynamic 4 2
+```bash
+python benchmarks/run_benchmarks.py --executable build/release/sieve_benchmark --output benchmarks/results/release_s32k_static.csv --threads 8 --segment-bytes 32768 --schedule static --v2-chunk 1 --v3-chunk 1 --build-type Release --compiler "GCC <version>" --compiler-flags "-O3 -DNDEBUG"
 ```
 
-Mỗi lần chạy giữ 3 kích thước N và 15 lần lặp/phiên bản. Không gộp CSV của các cấu hình khác nhau vào một nhóm thống kê nếu script phân tích chưa group theo đầy đủ tham số cấu hình. Benchmark hiện vẫn cần bổ sung metadata môi trường thực tế (CPU, RAM, OS, compiler/version, flags, OpenMP runtime, commit) vào hồ sơ thí nghiệm đi kèm.
+Runner từ chối ghi đè CSV hoặc metadata đã tồn tại. Để chạy cấu hình khác, dùng tên output mới. Script không tự chạy sweep lớn.
 
-**Lưu ý dữ liệu cũ:** các CSV được tạo trước khi bỏ instrumentation `SIEVE_REPORT_THREADS` có thể chứa thời gian console output trong `total_ms` của phiên bản song song; cột `num_threads` khi đó ghi số thread yêu cầu, không phải số thread thực tế. Chỉ dùng các file này để tham khảo `compute_ms` sau khi kiểm tra nguồn gốc; phải chạy lại benchmark sau bản sửa để có Total và actual thread count đáng tin cậy.
+Phân tích:
 
+```bash
+python benchmarks/analyze_benchmark.py benchmarks/results/release_s32k_static.csv --min-repeats 5 --output-dir benchmark_analysis/release_s32k_static
+```
+
+Analyzer tạo `timing_statistics.csv`, `speedup.csv` và chart theo từng config. `plot_results.py` chỉ là compatibility entry point gọi analyzer, không chứa logic vẽ trùng lặp.
+
+## 7. Validation analyzer
+
+Analyzer từ chối:
+- Thiếu cột/schema legacy.
+- Dòng không numeric, thiếu giá trị, timing âm hoặc valid != 1.
+- Sequential actual_threads khác 1; actual_threads parallel lớn hơn requested.
+- Repeat thiếu/trùng hoặc không đủ ngưỡng.
+- Thiếu một phía của cặp, repeat IDs lệch, prime_count không đồng nhất.
+- Cấu hình khác nhau giữa hai phía của cặp.
+
+Nếu actual_threads khác requested_threads, analyzer cảnh báo; Efficiency chỉ được tính khi parallel actual_threads ổn định trong nhóm.
+
+## 8. Thống kê và metric
+
+Mỗi metric timing có Median, Min, Max, Q1, Q3, IQR, Std. Tính:
+- Compute Speedup = Median Compute sequential / Median Compute parallel.
+- Total Speedup = Median Total sequential / Median Total parallel.
+- Efficiency = Speedup / actual_threads (chỉ khi actual_threads có ý nghĩa và ổn định).
+
+Không so sánh Compute với Total. Không kết luận Cache-P tốt hơn V3-P nếu số liệu không chứng minh. Không kết luận giảm Cache Miss khi chưa có Hardware Performance Counters.
+
+## 9. Điều kiện tái lập
+
+Lưu CSV gốc, JSON sidecar, commit hash, môi trường, flags, repeat/warm-up và cấu hình. Không ghi đè dữ liệu cũ. Không dùng CTest/smoke timings làm benchmark hiệu năng. Không tạo số liệu giả.
