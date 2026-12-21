@@ -1,5 +1,6 @@
 ﻿
 #include "sieve/segmented.hpp"
+#include "sieve/scheduling.hpp"
 
 #include <algorithm>
 #include <chrono>
@@ -198,12 +199,17 @@ SieveResult run_segmented_sieve(
         segment_primes.resize(segment_count);
     }
 
+    if (parallel && segment_count > 0) {
+        configure_openmp_schedule(
+            config.schedule,
+            config.v3_segment_chunk_size
+        );
+    }
+
     const auto init_end = Clock::now();
     result.init_ms = elapsed_ms(init_start, init_end);
 
     const auto compute_start = Clock::now();
-
-
 
     // Mỗi iteration xử lý độc lập một segment.
     auto process_one = [&](std::size_t segment_index) {
@@ -227,8 +233,6 @@ SieveResult run_segmented_sieve(
         const std::int64_t total_segments =
             static_cast<std::int64_t>(segment_count);
 
-        const int chunk_size = config.v3_segment_chunk_size;
-
         // Tạo parallel region để có thể ghi nhận số thread thực tế.
         #pragma omp parallel num_threads(config.num_threads)
         {
@@ -239,16 +243,9 @@ SieveResult run_segmented_sieve(
 
 
 
-            if (config.schedule == SchedulePolicy::Static) {
-                #pragma omp for schedule(static, chunk_size)
-                for (std::int64_t i = 0; i < total_segments; ++i) {
-                    process_one(static_cast<std::size_t>(i));
-                }
-            } else {
-                #pragma omp for schedule(dynamic, chunk_size)
-                for (std::int64_t i = 0; i < total_segments; ++i) {
-                    process_one(static_cast<std::size_t>(i));
-                }
+            #pragma omp for schedule(runtime)
+            for (std::int64_t i = 0; i < total_segments; ++i) {
+                process_one(static_cast<std::size_t>(i));
             }
         }
     } else {

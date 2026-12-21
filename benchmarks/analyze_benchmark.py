@@ -1,559 +1,265 @@
+#!/usr/bin/env python3
+"""Strict analysis for the current benchmark CSV schema.
 
-import sys
+Legacy CSVs (including the ambiguous num_threads schema) are rejected rather
+than silently interpreted. One invocation analyzes one CSV/configuration file.
+"""
+from __future__ import annotations
+
+import argparse
+import json
 from pathlib import Path
+import sys
 
-import pandas as pd
+import matplotlib
+matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+import pandas as pd
 
-
-# ============================================================
-# 1. CAU HINH
-# ============================================================
-
-INPUT_CSV = Path(
-    sys.argv[1] if len(sys.argv) > 1
-    else "benchmark_results_15runs.csv"
-)
-
-OUTPUT_DIR = Path("benchmark_analysis")
-
-PAIR_COLUMN = "pair"
-
-TIME_COLUMNS = [
-    "init_ms",
-    "compute_ms",
-    "io_ms",
-    "total_ms",
+REQUIRED = {
+    "pair", "algorithm", "execution_mode", "order", "n", "repeat",
+    "actual_threads", "requested_threads", "schedule", "segment_bytes",
+    "v2_chunk_size", "v3_chunk_size", "output_mode", "init_ms",
+    "compute_ms", "io_ms", "total_ms", "prime_count", "valid",
+}
+TIMES = ["init_ms", "compute_ms", "io_ms", "total_ms"]
+CONFIG = [
+    "requested_threads", "segment_bytes", "schedule",
+    "v2_chunk_size", "v3_chunk_size", "output_mode",
 ]
-
-EXPECTED_REPEATS = 15
-
-EXPECTED_PAIRS = {
-    "Base Sieve",
-    "Segmented Sieve",
-    "Cache Optimized",
+PAIR_ALGORITHMS = {
+    "Base Sieve": ("V1", "V2"),
+    "Segmented Sieve": ("V3-S", "V3-P"),
+    "Cache Optimized": ("Cache-S", "Cache-P"),
 }
-
-EXPECTED_ALGORITHMS = {
-    "Base Sieve": {"V1", "V2"},
-    "Segmented Sieve": {"V3-S", "V3-P"},
-    "Cache Optimized": {"Cache-S", "Cache-P"},
-}
-
-EXPECTED_MODES = {
-    "V1": "Sequential",
-    "V2": "Parallel",
-    "V3-S": "Sequential",
-    "V3-P": "Parallel",
-    "Cache-S": "Sequential",
-    "Cache-P": "Parallel",
+MODES = {
+    "V1": "Sequential", "V2": "Parallel",
+    "V3-S": "Sequential", "V3-P": "Parallel",
+    "Cache-S": "Sequential", "Cache-P": "Parallel",
 }
 
 
-# ============================================================
-# 2. DOC CSV
-# ============================================================
+def parse_args():
+    p = argparse.ArgumentParser()
+    p.add_argument("csv", type=Path)
+    p.add_argument("--output-dir", type=Path, default=Path("benchmark_analysis"))
+    p.add_argument("--min-repeats", type=int, default=5)
+    p.add_argument("--metadata", type=Path, help="JSON sidecar; defaults to <csv>.metadata.json")
+    p.add_argument("--allow-missing-metadata", action="store_true", help="CI-only smoke mode")
+    return p.parse_args()
 
-def load_data(path):
-    if not path.exists():
-        raise FileNotFoundError(
-            f"Khong tim thay file CSV: {path}"
-        )
 
+def load_and_validate(path: Path, min_repeats: int) -> pd.DataFrame:
+    if not path.is_file():
+        raise FileNotFoundError(path)
     df = pd.read_csv(path)
-
-    required_columns = {
-        "pair",
-        "algorithm",
-        "execution_mode",
-        "order",
-        "n",
-        "repeat",
-        "num_threads",
-        "schedule",
-        "segment_bytes",
-        "v2_chunk_size",
-        "v3_chunk_size",
-        "prime_count",
-        "valid",
-        *TIME_COLUMNS,
-    }
-
-    missing = required_columns - set(df.columns)
-
+    missing = REQUIRED - set(df.columns)
     if missing:
-        raise ValueError(
-            f"CSV thieu cac cot: {sorted(missing)}"
-        )
-
+        legacy = "num_threads" in df.columns
+        hint = " Legacy/ambiguous thread schema detected." if legacy else ""
+        raise ValueError(f"CSV schema mismatch; missing columns: {sorted(missing)}.{hint}")
     if df.empty:
-        raise ValueError("CSV khong co du lieu.")
+        raise ValueError("CSV contains no records.")
 
+    numeric = [
+        "n", "repeat", "actual_threads", "requested_threads",
+        "segment_bytes", "v2_chunk_size", "v3_chunk_size",
+        "prime_count", "valid", *TIMES,
+    ]
+    for col in numeric:
+        df[col] = pd.to_numeric(df[col], errors="coerce")
+    if df[numeric].isna().any().any():
+        bad = {c: int(df[c].isna().sum()) for c in numeric if df[c].isna().any()}
+        raise ValueError(f"Missing/non-numeric values: {bad}")
+    if (df[TIMES] < 0).any().any():
+        raise ValueError("Negative timing values are not allowed.")
+    if (df[["n", "repeat", "actual_threads", "requested_threads"]] < 1).any().any():
+        raise ValueError("N, repeat and thread counts must be positive.")
+    if not df["valid"].isin([0, 1, True, False]).all():
+        raise ValueError("valid must contain only boolean/0/1 values.")
+    invalid = df[df["valid"].astype(int) != 1]
+    if not invalid.empty:
+        raise ValueError(f"Found {len(invalid)} invalid benchmark records.")
+
+    if not set(df["pair"]).issubset(PAIR_ALGORITHMS):
+        raise ValueError(f"Unknown pair values: {set(df['pair']) - set(PAIR_ALGORITHMS)}")
+    for pair, (seq_alg, par_alg) in PAIR_ALGORITHMS.items():
+        subset = df[df.pair == pair]
+        if subset.empty:
+            raise ValueError(f"Missing comparison pair: {pair}")
+        if set(subset.algorithm) != {seq_alg, par_alg}:
+            raise ValueError(f"{pair}: expected algorithms {seq_alg}/{par_alg}")
+    for alg, mode in MODES.items():
+        subset = df[df.algorithm == alg]
+        if not subset.empty and set(subset.execution_mode) != {mode}:
+            raise ValueError(f"{alg}: execution_mode must be {mode}")
+
+    seq = df[df.execution_mode == "Sequential"]
+    par = df[df.execution_mode == "Parallel"]
+    if not (seq.actual_threads == 1).all():
+        raise ValueError("Sequential implementations must report actual_threads=1.")
+    if (par.actual_threads > par.requested_threads).any():
+        raise ValueError("Parallel actual_threads cannot exceed requested_threads.")
+    mismatch = par[par.actual_threads != par.requested_threads]
+    if not mismatch.empty:
+        print(f"WARNING: {len(mismatch)} parallel records did not create the requested team size.")
+
+    # Each pair/configuration/N must contain both algorithms with identical
+    # benchmark conditions except actual thread count and execution mode.
+    pair_keys = ["pair", "n", *CONFIG]
+    for key, group in df.groupby(pair_keys, dropna=False):
+        if set(group.algorithm) != set(PAIR_ALGORITHMS[key[0]]):
+            raise ValueError(f"Unmatched algorithm pair/configuration: {key}")
+        for alg in PAIR_ALGORITHMS[key[0]]:
+            g = group[group.algorithm == alg]
+            repeats = sorted(g.repeat.astype(int).tolist())
+            if len(repeats) < min_repeats:
+                raise ValueError(f"{key}/{alg}: only {len(repeats)} repeats; need {min_repeats}.")
+            if len(repeats) != len(set(repeats)):
+                raise ValueError(f"{key}/{alg}: duplicate repeat IDs.")
+        seqg = group[group.execution_mode == "Sequential"]
+        parg = group[group.execution_mode == "Parallel"]
+        if set(seqg.repeat) != set(parg.repeat):
+            raise ValueError(f"{key}: Sequential/Parallel repeat IDs differ.")
+        if seqg.prime_count.nunique() != 1 or parg.prime_count.nunique() != 1:
+            raise ValueError(f"{key}: prime_count varies within an algorithm.")
+        if seqg.prime_count.iloc[0] != parg.prime_count.iloc[0]:
+            raise ValueError(f"{key}: Sequential/Parallel prime_count mismatch.")
+
+    # Duplicate records across the complete identity.
+    identity = ["pair", "algorithm", "n", *CONFIG, "repeat"]
+    if df.duplicated(identity).any():
+        raise ValueError("Duplicate algorithm/configuration/repeat rows found.")
     return df
 
 
-# ============================================================
-# 3. KIEM TRA DU LIEU
-# ============================================================
-
-def validate_data(df):
-    print("\n========== KIEM TRA DU LIEU ==========")
-
-    # Chuyen cac cot so ve numeric
-    numeric_columns = [
-        "n",
-        "repeat",
-        "num_threads",
-        "segment_bytes",
-        "v2_chunk_size",
-        "v3_chunk_size",
-        "prime_count",
-        "valid",
-        *TIME_COLUMNS,
-    ]
-
-    for column in numeric_columns:
-        df[column] = pd.to_numeric(
-            df[column],
-            errors="coerce"
-        )
-
-    if df[numeric_columns].isna().any().any():
-        raise ValueError(
-            "Co cot so chua gia tri thieu hoac khong hop le."
-        )
-
-    # Kiem tra so ban ghi
-    print(f"Tong so ban ghi: {len(df)}")
-
-    expected_records = (
-        len(EXPECTED_PAIRS)
-        * df["n"].nunique()
-        * EXPECTED_REPEATS
-        * 2
-    )
-
-    if len(df) != expected_records:
-        raise ValueError(
-            f"Mong doi {expected_records} ban ghi, "
-            f"nhung nhan duoc {len(df)}."
-        )
-
-    print("So luong ban ghi dung.")
-
-    # Kiem tra valid
-    if not df["valid"].isin([0, 1]).all():
-        raise ValueError("Cot valid chi duoc chua 0 hoac 1.")
-
-    invalid = df[df["valid"] != 1]
-
-    print(f"So ban ghi khong hop le: {len(invalid)}")
-
-    if not invalid.empty:
-        print(invalid.to_string(index=False))
-        raise ValueError("Co ket qua thuat toan khong hop le.")
-
-    print("Tat ca ban ghi deu valid = 1.")
-
-    # Kiem tra prime_count
-    count_variation = (
-        df.groupby("n")["prime_count"].nunique()
-    )
-
-    inconsistent = count_variation[count_variation > 1]
-
-    if not inconsistent.empty:
-        print(inconsistent)
-        raise ValueError(
-            "prime_count khong nhat quan giua cac thuat toan."
-        )
-
-    print("prime_count nhat quan.")
-
-    # Kiem tra danh sach pair
-    actual_pairs = set(df[PAIR_COLUMN].unique())
-
-    print("\nCac cap thuat toan:")
-    for pair in sorted(actual_pairs):
-        print(f"  - {pair}")
-
-    if actual_pairs != EXPECTED_PAIRS:
-        raise ValueError(
-            f"Pair khong dung.\n"
-            f"Expected: {EXPECTED_PAIRS}\n"
-            f"Actual: {actual_pairs}"
-        )
-
-    # Kiem tra algorithm cua tung pair
-    for pair, expected_algorithms in EXPECTED_ALGORITHMS.items():
-        actual_algorithms = set(
-            df.loc[
-                df[PAIR_COLUMN] == pair,
-                "algorithm"
-            ]
-        )
-
-        if actual_algorithms != expected_algorithms:
-            raise ValueError(
-                f"{pair}: algorithm khong dung.\n"
-                f"Expected: {expected_algorithms}\n"
-                f"Actual: {actual_algorithms}"
-            )
-
-    # Kiem tra execution_mode
-    for algorithm, expected_mode in EXPECTED_MODES.items():
-        actual_modes = set(
-            df.loc[
-                df["algorithm"] == algorithm,
-                "execution_mode"
-            ]
-        )
-
-        if actual_modes != {expected_mode}:
-            raise ValueError(
-                f"{algorithm}: execution_mode sai: "
-                f"{actual_modes}"
-            )
-
-    # Kiem tra so lan lap
-    repeat_counts = (
-        df.groupby([PAIR_COLUMN, "n"])
-        .agg(
-            unique_repeats=("repeat", "nunique"),
-            records=("repeat", "size"),
-        )
-    )
-
-    print("\nSo lan lap theo pair va N:")
-    print(repeat_counts)
-
-    bad_repeats = repeat_counts[
-        (repeat_counts["unique_repeats"] != EXPECTED_REPEATS)
-        | (repeat_counts["records"] != EXPECTED_REPEATS * 2)
-    ]
-
-    if not bad_repeats.empty:
-        print(bad_repeats)
-        raise ValueError(
-            "So lan lap khong dung."
-        )
-
-    # Kiem tra moi repeat co dung 1 Sequential va 1 Parallel
-    for (pair, n), group in df.groupby([PAIR_COLUMN, "n"]):
-
-        mode_counts = (
-            group.groupby(["repeat", "execution_mode"])
-            .size()
-            .unstack(fill_value=0)
-        )
-
-        if not {"Sequential", "Parallel"}.issubset(
-            mode_counts.columns
-        ):
-            raise ValueError(
-                f"{pair}, N={n}: thieu execution mode."
-            )
-
-        if not (
-            (mode_counts["Sequential"] == 1)
-            & (mode_counts["Parallel"] == 1)
-        ).all():
-            raise ValueError(
-                f"{pair}, N={n}: repeat bi thieu hoac trung."
-            )
-
-    # Kiem tra thoi gian
-    if (df[TIME_COLUMNS] < 0).any().any():
-        raise ValueError("Phat hien thoi gian am.")
-
-    # Kiem tra tham so
-    if (df["num_threads"] < 1).any():
-        raise ValueError("num_threads phai >= 1.")
-
-    if (df["n"] < 0).any():
-        raise ValueError("N khong duoc am.")
-
-    print("\nTat ca kiem tra du lieu deu thanh cong.")
-
-
-# ============================================================
-# 4. THONG KE THOI GIAN
-# ============================================================
-
-def calculate_statistics(df):
+def statistics(df: pd.DataFrame) -> pd.DataFrame:
+    group_cols = ["pair", "algorithm", "execution_mode", "n", *CONFIG]
     rows = []
-
-    group_columns = [
-        PAIR_COLUMN,
-        "algorithm",
-        "execution_mode",
-        "n",
-    ]
-
-    for keys, group in df.groupby(group_columns):
-
-        pair, algorithm, mode, n = keys
-
-        for metric in TIME_COLUMNS:
-
-            values = group[metric]
-
-            q1 = values.quantile(0.25)
-            q3 = values.quantile(0.75)
-
+    for keys, group in df.groupby(group_cols, dropna=False):
+        meta = dict(zip(group_cols, keys))
+        for metric in TIMES:
+            x = group[metric]
             rows.append({
-                "pair": pair,
-                "algorithm": algorithm,
-                "execution_mode": mode,
-                "n": n,
-                "metric": metric,
-                "median_ms": values.median(),
-                "min_ms": values.min(),
-                "max_ms": values.max(),
-                "q1_ms": q1,
-                "q3_ms": q3,
-                "iqr_ms": q3 - q1,
-                "std_ms": values.std(),
+                **meta, "metric": metric,
+                "median_ms": x.median(), "min_ms": x.min(),
+                "max_ms": x.max(), "q1_ms": x.quantile(.25),
+                "q3_ms": x.quantile(.75),
+                "iqr_ms": x.quantile(.75) - x.quantile(.25),
+                "std_ms": x.std(ddof=1) if len(x) > 1 else 0.0,
+                "repeats": len(x),
             })
-
-    result = pd.DataFrame(rows)
-
-    result.to_csv(
-        OUTPUT_DIR / "timing_statistics.csv",
-        index=False
-    )
-
-    return result
+    return pd.DataFrame(rows)
 
 
-# ============================================================
-# 5. TINH SPEEDUP
-# ============================================================
-
-def calculate_speedup(df):
+def speedups(df: pd.DataFrame) -> pd.DataFrame:
+    keys = ["pair", "n", *CONFIG]
     rows = []
-
-    for (pair, n), group in df.groupby([PAIR_COLUMN, "n"]):
-
-        sequential = group[
-            group["execution_mode"] == "Sequential"
-        ]
-
-        parallel = group[
-            group["execution_mode"] == "Parallel"
-        ]
-
-        if sequential.empty or parallel.empty:
-            raise ValueError(
-                f"Thieu Sequential/Parallel: {pair}, N={n}"
-            )
-
-        seq_compute = sequential["compute_ms"].median()
-        par_compute = parallel["compute_ms"].median()
-        seq_total = sequential["total_ms"].median()
-        par_total = parallel["total_ms"].median()
-
-        if par_compute <= 0 or par_total <= 0:
-            raise ValueError(
-                f"Parallel timing khong hop le: {pair}, N={n}"
-            )
-
+    for key, group in df.groupby(keys, dropna=False):
+        pair = key[0]
+        seq_alg, par_alg = PAIR_ALGORITHMS[pair]
+        seq = group[group.algorithm == seq_alg]
+        par = group[group.algorithm == par_alg]
+        if seq.empty or par.empty:
+            raise ValueError(f"Missing side of comparison {key}")
+        sc = seq.compute_ms.median()
+        pc = par.compute_ms.median()
+        st = seq.total_ms.median()
+        pt = par.total_ms.median()
+        if pc <= 0 or pt <= 0 or sc <= 0 or st <= 0:
+            raise ValueError(f"Non-positive timing prevents speedup: {key}")
+        actual = sorted(par.actual_threads.unique().tolist())
+        actual_threads = actual[0] if len(actual) == 1 else None
+        if actual_threads is not None and actual_threads > 0:
+            efficiency_compute = (sc / pc) / actual_threads
+            efficiency_total = (st / pt) / actual_threads
+        else:
+            efficiency_compute = efficiency_total = float("nan")
         rows.append({
-            "pair": pair,
-            "n": n,
-            "sequential_algorithm": sequential["algorithm"].iloc[0],
-            "parallel_algorithm": parallel["algorithm"].iloc[0],
-            "sequential_compute_median_ms": seq_compute,
-            "parallel_compute_median_ms": par_compute,
-            "compute_speedup": seq_compute / par_compute,
-            "sequential_total_median_ms": seq_total,
-            "parallel_total_median_ms": par_total,
-            "total_speedup": seq_total / par_total,
+            **dict(zip(keys, key)),
+            "sequential_algorithm": seq_alg, "parallel_algorithm": par_alg,
+            "actual_threads": actual_threads,
+            "sequential_compute_median_ms": sc,
+            "parallel_compute_median_ms": pc,
+            "compute_speedup": sc / pc,
+            "compute_efficiency": efficiency_compute,
+            "sequential_total_median_ms": st,
+            "parallel_total_median_ms": pt,
+            "total_speedup": st / pt,
+            "total_efficiency": efficiency_total,
         })
-
-    result = pd.DataFrame(rows)
-
-    result.to_csv(
-        OUTPUT_DIR / "speedup.csv",
-        index=False
-    )
-
-    return result
+    return pd.DataFrame(rows)
 
 
-# ============================================================
-# 6. VE BIEU DO COMPUTE TIME
-# ============================================================
+def plot_outputs(stats: pd.DataFrame, speed: pd.DataFrame, out: Path):
+    out.mkdir(parents=True, exist_ok=True)
+    for (pair, *cfg), group in stats[stats.metric == "compute_ms"].groupby(
+        ["pair", *CONFIG], dropna=False
+    ):
+        suffix = "_".join(str(v).replace("/", "-").replace(" ", "") for v in cfg)
+        fig, ax = plt.subplots(figsize=(8, 5))
+        for alg, g in group.groupby("algorithm"):
+            g = g.sort_values("n")
+            ax.plot(g.n, g.median_ms, marker="o", label=alg)
+        ax.set_xscale("log"); ax.set_yscale("log")
+        ax.set_xlabel("N"); ax.set_ylabel("Compute time (ms)")
+        ax.set_title(f"{pair} | {suffix}")
+        ax.grid(True); ax.legend(); fig.tight_layout()
+        fig.savefig(out / f"compute_{pair.replace(' ', '_')}_{suffix}.png", dpi=180)
+        plt.close(fig)
 
-def plot_compute_time(stats):
-    data = stats[
-        stats["metric"] == "compute_ms"
-    ]
+    for (pair, *cfg), group in speed.groupby(["pair", *CONFIG], dropna=False):
+        suffix = "_".join(str(v).replace("/", "-").replace(" ", "") for v in cfg)
+        for metric, label in [("compute_speedup", "Compute Speedup"), ("total_speedup", "End-to-end Speedup")]:
+            fig, ax = plt.subplots(figsize=(8, 5))
+            g = group.sort_values("n")
+            ax.plot(g.n, g[metric], marker="o", label=label)
+            ax.axhline(1.0, linestyle="--", label="Speedup = 1")
+            ax.set_xscale("log"); ax.set_xlabel("N"); ax.set_ylabel("Speedup")
+            ax.set_title(f"{label} | {pair} | {suffix}")
+            ax.grid(True); ax.legend(); fig.tight_layout()
+            fig.savefig(out / f"{metric}_{pair.replace(' ', '_')}_{suffix}.png", dpi=180)
+            plt.close(fig)
 
-    for pair, group in data.groupby(PAIR_COLUMN):
-
-        plt.figure(figsize=(8, 5))
-
-        for algorithm, algorithm_data in group.groupby("algorithm"):
-
-            algorithm_data = algorithm_data.sort_values("n")
-
-            plt.plot(
-                algorithm_data["n"],
-                algorithm_data["median_ms"],
-                marker="o",
-                label=algorithm,
-            )
-
-        plt.xscale("log")
-        plt.yscale("log")
-
-        plt.xlabel("N")
-        plt.ylabel("Compute time (ms)")
-        plt.title(f"Compute Time - {pair}")
-
-        plt.legend()
-        plt.grid(True)
-
-        plt.tight_layout()
-
-        filename = (
-            str(pair)
-            .replace("/", "_")
-            .replace(" ", "_")
-        )
-
-        plt.savefig(
-            OUTPUT_DIR / f"compute_{filename}.png",
-            dpi=200,
-        )
-
-        plt.close()
-
-
-# ============================================================
-# 7. VE BIEU DO SPEEDUP
-# ============================================================
-
-def plot_speedup(speedup):
-    if speedup.empty:
-        return
-
-    metrics = [
-        ("compute_speedup", "Compute Speedup"),
-        ("total_speedup", "End-to-end Speedup"),
-    ]
-
-    for pair, group in speedup.groupby(PAIR_COLUMN):
-        group = group.sort_values("n")
-        filename = (
-            str(pair)
-            .replace("/", "_")
-            .replace(" ", "_")
-        )
-
-        for column, label in metrics:
-            plt.figure(figsize=(8, 5))
-            plt.plot(
-                group["n"],
-                group[column],
-                marker="o",
-                label=label,
-            )
-            plt.axhline(
-                y=1.0,
-                linestyle="--",
-                label="Speedup = 1",
-            )
-            plt.xscale("log")
-            plt.xlabel("N")
-            plt.ylabel("Speedup")
-            plt.title(f"{label} - {pair}")
-            plt.legend()
-            plt.grid(True)
-            plt.tight_layout()
-            plt.savefig(
-                OUTPUT_DIR / f"{column}_{filename}.png",
-                dpi=200,
-            )
-            plt.close()
-
-
-# ============================================================
-# 8. IN KET QUA
-# ============================================================
-
-def print_results(stats, speedup):
-
-    print("\n========== MEDIAN COMPUTE TIME ==========")
-
-    compute_stats = stats[
-        stats["metric"] == "compute_ms"
-    ]
-
-    display_columns = [
-        "pair",
-        "algorithm",
-        "execution_mode",
-        "n",
-        "median_ms",
-        "min_ms",
-        "max_ms",
-        "iqr_ms",
-        "std_ms",
-    ]
-
-    print(
-        compute_stats[display_columns]
-        .sort_values(
-            ["pair", "n", "execution_mode"]
-        )
-        .to_string(index=False)
-    )
-
-    print("\n========== COMPUTE / END-TO-END SPEEDUP ==========")
-
-    if speedup.empty:
-        print("Khong co du lieu Speedup.")
-    else:
-        print(
-            speedup.sort_values(
-                ["pair", "n"]
-            ).to_string(index=False)
-        )
-
-
-# ============================================================
-# 9. MAIN
-# ============================================================
 
 def main():
-
-    OUTPUT_DIR.mkdir(
-        parents=True,
-        exist_ok=True
-    )
-
-    print("Doc CSV:", INPUT_CSV.resolve())
-
-    df = load_data(INPUT_CSV)
-
-    validate_data(df)
-
-    stats = calculate_statistics(df)
-
-    speedup = calculate_speedup(df)
-
-    plot_compute_time(stats)
-
-    plot_speedup(speedup)
-
-    print_results(stats, speedup)
-
-    print("\n========== HOAN TAT ==========")
-    print("Cac file ket qua duoc luu tai:")
-    print(OUTPUT_DIR.resolve())
+    args = parse_args()
+    df = load_and_validate(args.csv, args.min_repeats)
+    metadata_path = args.metadata or args.csv.with_suffix(".metadata.json")
+    if not metadata_path.is_file():
+        if not args.allow_missing_metadata:
+            raise FileNotFoundError(f"Required benchmark metadata sidecar not found: {metadata_path}")
+        print("WARNING: metadata sidecar omitted for smoke validation only.")
+    else:
+        metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
+        required_metadata = {
+            "timestamp_utc", "commit_hash", "git_branch", "os", "cpu_model",
+            "physical_cores", "logical_processors", "ram_bytes", "compiler",
+            "compiler_flags", "cxx_standard", "build_type", "openmp_runtime",
+            "omp_num_threads_env", "omp_dynamic_env", "requested_threads",
+            "actual_threads_observed", "warmup_count", "repeat_count",
+        }
+        missing_metadata = required_metadata - set(metadata)
+        if missing_metadata:
+            raise ValueError(f"Metadata JSON missing fields: {sorted(missing_metadata)}")
+        if metadata["requested_threads"] != int(df["requested_threads"].iloc[0]):
+            raise ValueError("Metadata requested_threads does not match CSV.")
+        observed = sorted({int(x) for x in df["actual_threads"].unique()})
+        if sorted(metadata["actual_threads_observed"]) != observed:
+            raise ValueError("Metadata actual_threads_observed does not match CSV.")
+    args.output_dir.mkdir(parents=True, exist_ok=True)
+    stats = statistics(df)
+    speed = speedups(df)
+    stats.to_csv(args.output_dir / "timing_statistics.csv", index=False)
+    speed.to_csv(args.output_dir / "speedup.csv", index=False)
+    plot_outputs(stats, speed, args.output_dir)
+    print(stats.to_string(index=False))
+    print(speed.to_string(index=False))
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except Exception as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        raise SystemExit(2)

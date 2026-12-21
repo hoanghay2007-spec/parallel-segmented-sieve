@@ -11,6 +11,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
 find_package(OpenMP REQUIRED)
+find_package(Python3 COMPONENTS Interpreter REQUIRED)
 
 add_library(sieve_headers INTERFACE)
 target_include_directories(sieve_headers
@@ -38,6 +39,7 @@ add_executable(test_v1_v2
     tests/test_v1_v2.cpp
     src/sequential/sequential_sieve.cpp
     src/openmp/openmp_sieve.cpp
+    src/common/scheduling.cpp
 )
 
 
@@ -55,6 +57,7 @@ add_executable(test_segmented
     tests/test_segmented.cpp
     src/common/base_primes.cpp
     src/segmented/segmented_sieve.cpp
+    src/common/scheduling.cpp
 )
 target_link_libraries(test_segmented
     PRIVATE
@@ -66,6 +69,7 @@ add_executable(test_cache_opt
     tests/test_cache_opt.cpp
     src/common/base_primes.cpp
     src/segmented/cache_opt.cpp
+    src/common/scheduling.cpp
 )
 target_link_libraries(test_cache_opt
     PRIVATE
@@ -81,6 +85,7 @@ add_executable(sieve_benchmark
     src/common/base_primes.cpp
     src/segmented/segmented_sieve.cpp
     src/segmented/cache_opt.cpp
+    src/common/scheduling.cpp
 )
 
 target_link_libraries(sieve_benchmark
@@ -94,3 +99,45 @@ add_test(NAME SequentialAndOpenMPSieve COMMAND test_v1_v2)
 add_test(NAME BasePrimes COMMAND test_base_primes)
 add_test(NAME SegmentedSieve COMMAND test_segmented)
 add_test(NAME CacheSieve COMMAND test_cache_opt)
+
+# CI smoke: bounded N/repeats, correctness and CSV-schema validation only.
+add_test(
+    NAME BenchmarkSmoke
+    COMMAND sieve_benchmark
+        ${CMAKE_BINARY_DIR}/benchmark_smoke.csv
+        2 1024 static 1 1 --smoke
+)
+add_test(
+    NAME BenchmarkAnalyzerSmoke
+    COMMAND ${Python3_EXECUTABLE}
+        ${PROJECT_SOURCE_DIR}/benchmarks/analyze_benchmark.py
+        ${CMAKE_BINARY_DIR}/benchmark_smoke.csv
+        --min-repeats 1
+        --allow-missing-metadata
+        --output-dir ${CMAKE_BINARY_DIR}/benchmark_smoke_analysis
+)
+set_tests_properties(BenchmarkAnalyzerSmoke PROPERTIES DEPENDS BenchmarkSmoke)
+
+add_test(
+    NAME PythonScriptsSyntax
+    COMMAND ${Python3_EXECUTABLE} -m py_compile
+        ${PROJECT_SOURCE_DIR}/benchmarks/run_benchmarks.py
+        ${PROJECT_SOURCE_DIR}/benchmarks/analyze_benchmark.py
+        ${PROJECT_SOURCE_DIR}/benchmarks/plot_results.py
+)
+add_test(
+    NAME BenchmarkRunnerDryRun
+    COMMAND ${Python3_EXECUTABLE}
+        ${PROJECT_SOURCE_DIR}/benchmarks/run_benchmarks.py
+        --executable ${CMAKE_BINARY_DIR}/sieve_benchmark
+        --output ${CMAKE_BINARY_DIR}/runner_dry_run.csv
+        --sweep segment-bytes --values 16384 32768 65536
+        --threads 2 --dry-run
+)
+add_test(
+    NAME AnalyzerRejectsLegacyCSV
+    COMMAND ${Python3_EXECUTABLE}
+        ${PROJECT_SOURCE_DIR}/benchmarks/analyze_benchmark.py
+        ${PROJECT_SOURCE_DIR}/benchmark_results_15runs.csv
+)
+set_tests_properties(AnalyzerRejectsLegacyCSV PROPERTIES WILL_FAIL TRUE)

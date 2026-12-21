@@ -31,7 +31,7 @@ Nhóm cam kết khai báo trung thực các nội dung được AI hỗ trợ. M
 - **Chỉnh sửa của nhóm:** Điều chỉnh code theo interface chung; bổ sung kiểm tra giá trị nhỏ, tính đầy đủ, thứ tự tăng dần và giới hạn kiểu dữ liệu.
 - **Kiểm chứng:** Build target `test_base_primes`; kiểm tra các trường hợp biên và xác nhận test PASS.
 - **Lưu ý:** Chưa thực hiện benchmark riêng cho module Base Primes.
-- **Commit/issue liên quan:** Bổ sung mã commit tương ứng nếu cần.
+- **Commit/issue liên quan:** Không gắn được commit cụ thể từ nội dung nhật ký hiện có; cần đối chiếu Git history.
 
 ### 3. Thiết kế, triển khai và kiểm thử V3-S/V3-P
 
@@ -73,11 +73,11 @@ Nhóm cam kết khai báo trung thực các nội dung được AI hỗ trợ. M
 - **Chỉnh sửa của nhóm:** Điều chỉnh `CMakeLists.txt` theo cấu trúc repository thực tế.
 - **Kiểm chứng:** Các lần kiểm thử tích hợp gần nhất đạt **4/4 CTest passed**. GitHub Actions run `50747535085` cũng xác nhận Debug và Release build cùng CTest PASS cho thay đổi V1/V2.
 - **Lưu ý:** CTest xác nhận build và bộ test hiện có, không thay thế ThreadSanitizer, AddressSanitizer hoặc kiểm tra race chuyên dụng.
-- **Commit/issue liên quan:** Nhánh `feat/v1-v2-sieve`; mã commit cần bổ sung từ Git history.
+- **Commit/issue liên quan:** Nhánh `feat/v1-v2-sieve`; Không xác minh được commit cụ thể từ nhật ký hiện tại; cần đối chiếu PR/commit liên quan.
 
 ### 6. Rà soát phạm vi đo thời gian Init/Compute
 
-- **Thời gian:** [Cần xác minh ngày thực hiện: giá trị 2026-14-12 không phải ngày ISO hợp lệ]
+- **Thời gian:** Không xác minh được ngày gốc từ Git history; không tự suy đoán.
 - **Người sử dụng:** Nguyễn Thị Minh Hằng
 - **Công cụ/mô hình:** ChatGPT – GPT-6
 - **Mục đích:** Kiểm tra tính nhất quán của phạm vi đo thời gian giữa các phiên bản Sieve.
@@ -87,11 +87,11 @@ Nhóm cam kết khai báo trung thực các nội dung được AI hỗ trợ. M
 - **Chỉnh sửa của nhóm:** Cập nhật code đo thời gian; giữ I/O và Total do benchmark harness quản lý độc lập.
 - **Kiểm chứng:** Build Release thành công và CTest đạt 4/4 tests passed.
 - **Lưu ý:** Speedup phải so sánh cùng phạm vi đo, ví dụ Compute với Compute hoặc Total với Total. Không lấy thời gian CTest làm benchmark.
-- **Commit/issue liên quan:** Bổ sung mã commit tương ứng nếu cần.
+- **Commit/issue liên quan:** Không xác minh được commit cụ thể từ nhật ký hiện tại; không tự suy đoán.
 
 ### 7. Xây dựng và hoàn thiện Benchmark Driver
 
-- **Thời gian:** [Cần xác minh ngày thực hiện: giá trị 2026-18-12 không phải ngày ISO hợp lệ]
+- **Thời gian:** Không xác minh được ngày gốc từ Git history; không tự suy đoán.
 - **Người sử dụng:** Nguyễn Thị Minh Hằng
 - **Công cụ/mô hình:** ChatGPT – GPT-6
 - **Mục đích:** Hỗ trợ xây dựng chương trình benchmark so sánh các phiên bản Sieve.
@@ -104,11 +104,11 @@ Nhóm cam kết khai báo trung thực các nội dung được AI hỗ trợ. M
 - **Chỉnh sửa của nhóm:** Sử dụng ba kích thước \(N=10^6,10^7,10^8\), 15 lần lặp cho mỗi cấu hình; ghi nhận các trường timing, cấu hình và trạng thái validation.
 - **Kiểm chứng:** Benchmark chạy thành công và tạo 270 bản ghi. Script phân tích xác nhận dữ liệu hợp lệ và số lượng prime nhất quán giữa các phiên bản.
 - **Lưu ý:** Benchmark chạy từng phiên bản lần lượt; các phiên bản song song tự sử dụng OpenMP threads. Không chạy đồng thời sáu thuật toán để so sánh.
-- **Commit/issue liên quan:** Bổ sung mã commit chứa benchmark driver.
+- **Commit/issue liên quan:** Không gắn được commit cụ thể từ nội dung nhật ký hiện có; cần đối chiếu Git history.
 
 ### 8. Phân tích Benchmark Release
 
-- **Thời gian:** [Cần xác minh ngày thực hiện: giá trị 2026-20-12 không phải ngày ISO hợp lệ]
+- **Thời gian:** Không xác minh được ngày gốc từ Git history; không tự suy đoán.
 - **Người sử dụng:** Nguyễn Thị Minh Hằng
 - **Công cụ/mô hình:** ChatGPT – GPT-6
 - **Mục đích:** Phân tích dữ liệu thực nghiệm của V1, V2, V3-S, V3-P, Cache-S và Cache-P trong cấu hình Release.
@@ -121,11 +121,11 @@ Nhóm cam kết khai báo trung thực các nội dung được AI hỗ trợ. M
 - **Chỉnh sửa của nhóm:** Ưu tiên dữ liệu Release; phân biệt Compute Speedup với Total Speedup; không sử dụng kết quả benchmark cấu hình build không xác định làm kết quả chính thức.
 - **Kiểm chứng:** Script phân tích xác nhận 270/270 bản ghi hợp lệ và `prime_count` nhất quán giữa các phiên bản. Các thống kê Median, Min-Max, IQR và Std được sử dụng để đánh giá độ phân tán.
 - **Lưu ý:** Các kết quả trên là Speedup theo Median Compute, không phải Speedup Total. Cache-P không nhanh hơn V3-P trong bộ dữ liệu Release được phân tích. Chưa có Hardware Performance Counters để xác nhận nguyên nhân hoặc định lượng mức thay đổi Cache Miss.
-- **Commit/issue liên quan:** Bổ sung mã commit chứa CSV và script phân tích.
+- **Commit/issue liên quan:** Không gắn được commit cụ thể từ nội dung nhật ký hiện có; cần đối chiếu Git history.
 
 ### 9. Kiểm tra số OpenMP threads thực tế
 
-- **Thời gian:** 2026-20-12
+- **Thời gian:** Không xác minh được ngày gốc từ Git history; không tự suy đoán.
 - **Người sử dụng:** Nguyễn Thị Minh Hằng
 - **Công cụ/mô hình:** ChatGPT – GPT-6
 - **Mục đích:** Xác nhận các phiên bản song song thực sự tạo đủ số OpenMP threads được cấu hình.
@@ -135,7 +135,7 @@ Nhóm cam kết khai báo trung thực các nội dung được AI hỗ trợ. M
 - **Chỉnh sửa của nhóm:** Chỉ bật instrumentation trong lần kiểm tra cấu hình; tắt instrumentation khi chạy benchmark chính thức để tránh ảnh hưởng thời gian đo Total.
 - **Kiểm chứng:** Log kiểm tra xác nhận V2, V3-P và Cache-P đều sử dụng **12/12 threads** tại cả ba kích thước \(N=10^6,10^7,10^8\).
 - **Lưu ý:** Lần chạy có instrumentation chỉ dùng để xác minh cấu hình threads, không dùng làm dữ liệu benchmark hiệu năng chính thức.
-- **Commit/issue liên quan:** Bổ sung mã commit chứa instrumentation nếu có.
+- **Commit/issue liên quan:** Không gắn được commit cụ thể từ nội dung nhật ký hiện có; cần đối chiếu Git history.
 
 ### 10. Rà soát timing và benchmark instrumentation
 
@@ -149,6 +149,17 @@ Nhóm cam kết khai báo trung thực các nội dung được AI hỗ trợ. M
 - **Chỉnh sửa của nhóm:** Thành viên cần review lại API field `actual_threads`, xác nhận các ngày/commit lịch sử trong log AI và kiểm chứng metadata môi trường.
 - **Kiểm chứng:** Chờ GitHub Actions chạy Debug/Release và CTest trên commit sửa. Chưa tuyên bố local build, sanitizer hoặc benchmark mới.
 - **Commit/issue liên quan:** Các commit sửa trên branch `feature/v3-cache-benchmark`; bổ sung SHA sau khi CI hoàn tất.
+
+### 11. Audit tích hợp repository sau các lần merge
+
+- **Thời gian:** 2026-12-21
+- **Người sử dụng:** Nguyễn Thị Minh Hằng
+- **Công cụ/mô hình:** ChatGPT – GPT-6
+- **Mục đích sử dụng:** Audit dependency, interface, benchmark schema, analyzer, scripts, tests, CMake và tài liệu trên branch `audit/full-repository-integration`.
+- **Tóm tắt Prompt:** Kiểm tra toàn repository; sửa lỗi có bằng chứng; đồng bộ CSV/metadata/analyzer; hoàn thiện runner; cập nhật PCAM/docs; chạy Debug/Release/CTest/smoke trước khi xem xét merge.
+- **Phần kết quả tiếp nhận:** Đã sửa benchmark schema tách `actual_threads`/`requested_threads`, thêm output_mode, từ chối ghi đè CSV; viết analyzer strict config-aware; viết runner one-factor sweep với CSV/JSON metadata/log riêng; thêm smoke mode và CTest hooks; cập nhật docs; loại bỏ file TODO không được tham chiếu.
+- **Lưu ý kiểm chứng:** GitHub Actions run `50847897029` trên commit `9e3b9512c6647b4d7809dc5e8a74d9da7692ae25` xác nhận Debug build + toàn bộ CTest PASS và Release build + toàn bộ CTest PASS; bao gồm correctness tests, benchmark smoke, analyzer smoke, runner dry-run và legacy CSV rejection. Chưa chạy local build, AddressSanitizer/UBSan, ThreadSanitizer/Archer, hardware counters hoặc benchmark performance mới. Các CSV cũ được giữ nguyên và analyzer mới từ chối schema cũ.
+- **Commit/issue liên quan:** Branch `audit/full-repository-integration`; CI run `50847897029`; PR #4. Các thay đổi chỉ được đưa vào `main` sau khi xử lý branch `feature/benchmark` còn tồn tại và hoàn tất review.
 
 ## Tuyên bố về tính trung thực và trách nhiệm
 

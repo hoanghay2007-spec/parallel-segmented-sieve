@@ -1,5 +1,6 @@
 ﻿
 #include "sieve/openmp.hpp"
+#include "sieve/scheduling.hpp"
 
 #include <chrono>
 #include <cmath>
@@ -148,6 +149,11 @@ SieveResult openmp_sieve(const SieveConfig& config) {
     const PrimeList odd_base_primes =
         generate_odd_base_primes(sqrt_n);
 
+    configure_openmp_schedule(
+        config.schedule,
+        config.v2_mark_chunk_size
+    );
+
     const auto init_end = Clock::now();
     result.init_ms = elapsed_ms(init_start, init_end);
 
@@ -157,10 +163,6 @@ SieveResult openmp_sieve(const SieveConfig& config) {
     const auto compute_start = Clock::now();
 
     const int num_threads = config.num_threads;
-    const int chunk_size = config.v2_mark_chunk_size;
-
-    const bool use_static =
-        (config.schedule == SchedulePolicy::Static);
 
     const std::int64_t total_odds =
         static_cast<std::int64_t>(odd_count);
@@ -196,20 +198,11 @@ SieveResult openmp_sieve(const SieveConfig& config) {
             const std::size_t step =
                 static_cast<std::size_t>(p);
 
-            if (use_static) {
-                #pragma omp for schedule(static, chunk_size)
-                for (std::int64_t k = 0; k < steps; ++k) {
-                    is_composite[
-                        start + static_cast<std::size_t>(k) * step
-                    ] = 1;
-                }
-            } else {
-                #pragma omp for schedule(dynamic, chunk_size)
-                for (std::int64_t k = 0; k < steps; ++k) {
-                    is_composite[
-                        start + static_cast<std::size_t>(k) * step
-                    ] = 1;
-                }
+            #pragma omp for schedule(runtime)
+            for (std::int64_t k = 0; k < steps; ++k) {
+                is_composite[
+                    start + static_cast<std::size_t>(k) * step
+                ] = 1;
             }
         }
 

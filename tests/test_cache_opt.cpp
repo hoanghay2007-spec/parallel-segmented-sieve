@@ -71,13 +71,14 @@ void check_case(Limit n, std::size_t segment_bytes) {
         require(cache_serial.actual_threads == 1,
                 "Cache-S must report one actual thread");
 
-        // Kiểm tra Cache-P với Static và Dynamic.
+        // Kiểm tra Cache-P với Static/Dynamic và nhiều chunk size.
         for (SchedulePolicy policy : {
             SchedulePolicy::Static,
             SchedulePolicy::Dynamic
         }) {
+          for (int chunk : {1, 2, 4, 8}) {
             config.schedule = policy;
-            config.v3_segment_chunk_size = 1;
+            config.v3_segment_chunk_size = chunk;
 
             const SieveResult cache_parallel =
                 segmented_sieve_cache_omp(config);
@@ -116,6 +117,7 @@ void check_case(Limit n, std::size_t segment_bytes) {
                     "Cache-P CountOnly returned primes"
                 );
             }
+          }
         }
     }
 }
