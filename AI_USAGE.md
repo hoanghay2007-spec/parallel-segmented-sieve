@@ -17,7 +17,7 @@ Nhóm cam kết khai báo trung thực các nội dung được AI hỗ trợ. M
 - **Phần đã sử dụng:** Bản khung README.md và đề xuất tổ chức repository sau khi nhóm rà soát.
 - **Chỉnh sửa của nhóm:** Điều chỉnh tên thư mục, tên module, nội dung mô tả và hướng dẫn theo cấu trúc repository thực tế.
 - **Kiểm chứng:** Đối chiếu với yêu cầu B.1, B.2 và chủ đề được giao.
-- **Commit/issue liên quan:** Bổ sung mã commit tương ứng nếu cần.
+- **Commit/issue liên quan:** [Cần đối chiếu Git history để điền commit hash chính xác].
 
 ### 2. Thiết kế, triển khai và kiểm thử Base Primes
 
@@ -77,7 +77,7 @@ Nhóm cam kết khai báo trung thực các nội dung được AI hỗ trợ. M
 
 ### 6. Rà soát phạm vi đo thời gian Init/Compute
 
-- **Thời gian:** 2026-14-12
+- **Thời gian:** [Cần xác minh ngày thực hiện: giá trị 2026-14-12 không phải ngày ISO hợp lệ]
 - **Người sử dụng:** Nguyễn Thị Minh Hằng
 - **Công cụ/mô hình:** ChatGPT – GPT-6
 - **Mục đích:** Kiểm tra tính nhất quán của phạm vi đo thời gian giữa các phiên bản Sieve.
@@ -91,7 +91,7 @@ Nhóm cam kết khai báo trung thực các nội dung được AI hỗ trợ. M
 
 ### 7. Xây dựng và hoàn thiện Benchmark Driver
 
-- **Thời gian:** 2026-18-12
+- **Thời gian:** [Cần xác minh ngày thực hiện: giá trị 2026-18-12 không phải ngày ISO hợp lệ]
 - **Người sử dụng:** Nguyễn Thị Minh Hằng
 - **Công cụ/mô hình:** ChatGPT – GPT-6
 - **Mục đích:** Hỗ trợ xây dựng chương trình benchmark so sánh các phiên bản Sieve.
@@ -108,7 +108,7 @@ Nhóm cam kết khai báo trung thực các nội dung được AI hỗ trợ. M
 
 ### 8. Phân tích Benchmark Release
 
-- **Thời gian:** 2026-20-12
+- **Thời gian:** [Cần xác minh ngày thực hiện: giá trị 2026-20-12 không phải ngày ISO hợp lệ]
 - **Người sử dụng:** Nguyễn Thị Minh Hằng
 - **Công cụ/mô hình:** ChatGPT – GPT-6
 - **Mục đích:** Phân tích dữ liệu thực nghiệm của V1, V2, V3-S, V3-P, Cache-S và Cache-P trong cấu hình Release.
