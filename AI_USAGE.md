@@ -187,6 +187,16 @@ Nhóm cam kết khai báo trung thực các nội dung được AI hỗ trợ. M
 - **Commit/issue liên quan:** Branch `fix/warmup-and-docs-audit`; bổ sung SHA/PR sau khi CI hoàn tất.
 
 
+### 14. Review dữ liệu benchmark Release và phân loại metric
+
+- **Thời gian:** 2026-12-22
+- **Người sử dụng:** Nguyễn Thị Minh Hằng
+- **Công cụ/mô hình:** ChatGPT – GPT-6
+- **Mục đích sử dụng:** Rà soát branch `benchmark/final-results`, kiểm tra dữ liệu benchmark thực tế và tính đúng đắn của các metric được xuất.
+- **Tóm tắt Prompt:** Khớp branch mới với `main`, kiểm tra diff, CSV/metadata, số dòng, ma trận so sánh, kết quả analyzer và tài liệu trước khi tích hợp.
+- **Phần kết quả tiếp nhận:** Xác nhận CSV Release có 630 record, 7 cặp, 3 giá trị N, 15 repeats, CountOnly, Static, cấu hình 12 requested threads/32 KiB/1/1; mọi record có `valid=1` và prime_count khớp giữa hai phía của từng cặp. Metadata ghi Windows 11, GCC 16.2.0 (MSYS2 UCRT64), 10 physical cores, 12 logical processors, Release và commit nguồn `31a6765...`.
+- **Lưu ý kiểm chứng:** Phát hiện analyzer trước đó phân loại `V1 vs V3-P` thành Parallel Speedup/Efficiency chỉ vì baseline tuần tự và candidate song song, trong khi hai phía đồng thời thay đổi thuật toán. Đã sửa phân loại: chỉ `V1 vs V2`, `V3-S vs V3-P`, `Cache-S vs Cache-P` được tính Parallel Speedup/Efficiency; `V1 vs V3-P` chỉ là Baseline/Candidate Ratio. Cần chạy lại analyzer để tái sinh CSV thống kê/metric và biểu đồ. Chưa có Hardware Performance Counters; không kết luận Cache Miss giảm. Dữ liệu được xác nhận cấu trúc và metadata qua GitHub; không tự chạy lại benchmark.
+- **Commit/issue liên quan:** Branch `benchmark/final-results`, commit `bd63a3a...`; review-fix branch `fix/final-results-metric-review`.
 
 ## Tuyên bố về tính trung thực và trách nhiệm
 
