@@ -113,6 +113,7 @@ add_test(
         ${PROJECT_SOURCE_DIR}/benchmarks/analyze_benchmark.py
         ${CMAKE_BINARY_DIR}/benchmark_smoke.csv
         --min-repeats 1
+        --allow-missing-metadata
         --output-dir ${CMAKE_BINARY_DIR}/benchmark_smoke_analysis
 )
 set_tests_properties(BenchmarkAnalyzerSmoke PROPERTIES DEPENDS BenchmarkSmoke)
