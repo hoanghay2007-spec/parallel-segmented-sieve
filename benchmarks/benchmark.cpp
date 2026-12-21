@@ -1,4 +1,4 @@
-﻿
+
 #include "sieve/common.hpp"
 #include "sieve/sequential.hpp"
 #include "sieve/openmp.hpp"
@@ -51,8 +51,8 @@ struct Algorithm {
 // Hai phiên bản cùng thuật toán, khác cách thực thi.
 struct ComparisonPair {
     std::string pair_name;
-    Algorithm sequential;
-    Algorithm parallel;
+    Algorithm baseline;
+    Algorithm candidate;
 };
 
 // Một bản ghi kết quả của một lượt chạy.
@@ -112,17 +112,27 @@ std::string csv_escape(const std::string& value) {
 std::vector<ComparisonPair> create_comparison_pairs() {
     return {
         {
-            "Base Sieve",
+            "V1 vs V2",
             {"V1", sieve::sequential_sieve, false},
             {"V2", sieve::openmp_sieve, true}
         },
         {
-            "Segmented Sieve",
+            "V1 vs V3-S",
+            {"V1", sieve::sequential_sieve, false},
+            {"V3-S", sieve::segmented_sieve_serial, false}
+        },
+        {
+            "V3-S vs V3-P",
             {"V3-S", sieve::segmented_sieve_serial, false},
             {"V3-P", sieve::segmented_sieve_omp, true}
         },
         {
-            "Cache Optimized",
+            "V1 vs V3-P",
+            {"V1", sieve::sequential_sieve, false},
+            {"V3-P", sieve::segmented_sieve_omp, true}
+        },
+        {
+            "Cache-S vs Cache-P",
             {"Cache-S", sieve::segmented_sieve_cache_serial, false},
             {"Cache-P", sieve::segmented_sieve_cache_omp, true}
         }
@@ -160,7 +170,7 @@ BenchmarkRecord run_once(
     return {
         comparison.pair_name,
         algorithm.name,
-        algorithm.parallel ? "Parallel" : "Sequential",
+        algorithm.candidate ? "Parallel" : "Sequential",
         order,
 
         config.n,
@@ -346,14 +356,14 @@ int main(int argc, char* argv[]) {
 
             // Warm-up từng phiên bản trước khi đo chính thức.
             for (const auto& comparison : comparisons) {
-                const auto sequential_warmup =
-                    comparison.sequential.function(config);
+                const auto baseline_warmup =
+                    comparison.baseline.function(config);
 
-                const auto parallel_warmup =
-                    comparison.parallel.function(config);
+                const auto candidate_warmup =
+                    comparison.candidate.function(config);
 
-                if (sequential_warmup.count != expected_count ||
-                    parallel_warmup.count != expected_count) {
+                if (baseline_warmup.count != expected_count ||
+                    candidate_warmup.count != expected_count) {
                     throw std::runtime_error(
                         "Warm-up sai ket qua tai cap: " +
                         comparison.pair_name +
@@ -362,16 +372,16 @@ int main(int argc, char* argv[]) {
                 }
             }
 
-            // Benchmark từng cặp tuần tự và song song.
+            // Benchmark từng cặp baseline/candidate theo yêu cầu đề tài.
             for (const auto& comparison : comparisons) {
                 std::cout
                     << "\nCap so sanh: "
                     << comparison.pair_name << '\n';
 
                 std::cout
-                    << "  " << comparison.sequential.name
+                    << "  " << comparison.baseline.name
                     << " <-> "
-                    << comparison.parallel.name << '\n';
+                    << comparison.candidate.name << '\n';
 
                 for (int repeat = 1;
                      repeat <= repeat_count;
@@ -379,17 +389,17 @@ int main(int argc, char* argv[]) {
 
                     // Đảo thứ tự giữa các lượt để giảm sai lệch
                     // do một phiên bản luôn được chạy trước.
-                    const bool sequential_first = (repeat % 2 == 1);
+                    const bool baseline_first = (repeat % 2 == 1);
 
                     const Algorithm* first =
-                        sequential_first
-                            ? &comparison.sequential
-                            : &comparison.parallel;
+                        baseline_first
+                            ? &comparison.baseline
+                            : &comparison.candidate;
 
                     const Algorithm* second =
-                        sequential_first
-                            ? &comparison.parallel
-                            : &comparison.sequential;
+                        baseline_first
+                            ? &comparison.candidate
+                            : &comparison.baseline;
 
                     for (const Algorithm* algorithm : {first, second}) {
                         const std::string order =
