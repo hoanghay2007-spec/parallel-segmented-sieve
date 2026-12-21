@@ -348,24 +348,27 @@ def calculate_speedup(df):
                 f"Thieu Sequential/Parallel: {pair}, N={n}"
             )
 
-        seq_median = sequential["compute_ms"].median()
-        par_median = parallel["compute_ms"].median()
+        seq_compute = sequential["compute_ms"].median()
+        par_compute = parallel["compute_ms"].median()
+        seq_total = sequential["total_ms"].median()
+        par_total = parallel["total_ms"].median()
 
-        if par_median <= 0:
+        if par_compute <= 0 or par_total <= 0:
             raise ValueError(
-                f"Parallel Compute khong hop le: {pair}, N={n}"
+                f"Parallel timing khong hop le: {pair}, N={n}"
             )
-
-        speedup = seq_median / par_median
 
         rows.append({
             "pair": pair,
             "n": n,
             "sequential_algorithm": sequential["algorithm"].iloc[0],
             "parallel_algorithm": parallel["algorithm"].iloc[0],
-            "sequential_median_ms": seq_median,
-            "parallel_median_ms": par_median,
-            "speedup": speedup,
+            "sequential_compute_median_ms": seq_compute,
+            "parallel_compute_median_ms": par_compute,
+            "compute_speedup": seq_compute / par_compute,
+            "sequential_total_median_ms": seq_total,
+            "parallel_total_median_ms": par_total,
+            "total_speedup": seq_total / par_total,
         })
 
     result = pd.DataFrame(rows)
