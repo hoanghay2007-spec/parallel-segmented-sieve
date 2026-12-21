@@ -11,9 +11,6 @@
 
 #include <omp.h>
 
-#ifdef SIEVE_REPORT_THREADS
-#include <iostream>
-#endif
 
 namespace sieve {
 namespace {
@@ -206,10 +203,7 @@ SieveResult run_segmented_sieve(
 
     const auto compute_start = Clock::now();
 
-#ifdef SIEVE_REPORT_THREADS
-    // Lưu số thread thực tế của parallel region.
-    int actual_threads = 1;
-#endif
+
 
     // Mỗi iteration xử lý độc lập một segment.
     auto process_one = [&](std::size_t segment_index) {
@@ -238,13 +232,12 @@ SieveResult run_segmented_sieve(
         // Tạo parallel region để có thể ghi nhận số thread thực tế.
         #pragma omp parallel num_threads(config.num_threads)
         {
-#ifdef SIEVE_REPORT_THREADS
-            // Chỉ một thread ghi nhận kích thước team OpenMP.
             #pragma omp single
             {
-                actual_threads = omp_get_num_threads();
+                result.actual_threads = omp_get_num_threads();
             }
-#endif
+
+
 
             if (config.schedule == SchedulePolicy::Static) {
                 #pragma omp for schedule(static, chunk_size)
@@ -288,15 +281,7 @@ SieveResult run_segmented_sieve(
     const auto compute_end = Clock::now();
     result.compute_ms = elapsed_ms(compute_start, compute_end);
 
-#ifdef SIEVE_REPORT_THREADS
-    // In sau Compute để không làm sai lệch compute_ms.
-    if (parallel && segment_count > 0) {
-        std::cout << "[V3-P] Requested threads: "
-                  << config.num_threads
-                  << ", actual threads: "
-                  << actual_threads << '\n';
-    }
-#endif
+
 
     return result;
 }
