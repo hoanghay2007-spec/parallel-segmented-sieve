@@ -163,6 +163,12 @@ add_test(
         ${PROJECT_SOURCE_DIR}/benchmarks/analyze_benchmark.py
         ${PROJECT_SOURCE_DIR}/benchmarks/plot_results.py
         ${PROJECT_SOURCE_DIR}/tests/run_benchmark_smoke.py
+        ${PROJECT_SOURCE_DIR}/tests/verify_benchmark_artifacts.py
+)
+add_test(
+    NAME BenchmarkArtifactTriplets
+    COMMAND ${Python3_EXECUTABLE}
+        ${PROJECT_SOURCE_DIR}/tests/verify_benchmark_artifacts.py
 )
 add_test(
     NAME BenchmarkRunnerDryRun
