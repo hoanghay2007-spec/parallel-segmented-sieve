@@ -190,9 +190,9 @@ def speedups(df: pd.DataFrame) -> pd.DataFrame:
             raise ValueError(f"Non-positive timing prevents ratio calculation: {key}")
         threads = sorted(candidate.actual_threads.unique().tolist())
         actual_threads = threads[0] if len(threads) == 1 else None
-        is_parallel = (baseline.execution_mode.iloc[0] == "Sequential" and
-                       candidate.execution_mode.iloc[0] == "Parallel")
-        if is_parallel and actual_threads and actual_threads > 0:
+        is_speedup = (baseline.execution_mode.iloc[0] == "Sequential" and
+                      candidate.execution_mode.iloc[0] == "Parallel")
+        if is_speedup and actual_threads and actual_threads > 0:
             eff_c, eff_t = (bc / cc) / actual_threads, (bt / ct) / actual_threads
         else:
             eff_c = eff_t = float("nan")
@@ -205,11 +205,13 @@ def speedups(df: pd.DataFrame) -> pd.DataFrame:
             "candidate_actual_threads": actual_threads,
             "baseline_compute_median_ms": bc,
             "candidate_compute_median_ms": cc,
-            "compute_speedup": bc / cc,
+            "compute_ratio": bc / cc,
+            "compute_speedup": (bc / cc) if is_speedup else float("nan"),
             "compute_efficiency": eff_c,
             "baseline_total_median_ms": bt,
             "candidate_total_median_ms": ct,
-            "total_speedup": bt / ct,
+            "total_ratio": bt / ct,
+            "total_speedup": (bt / ct) if is_speedup else float("nan"),
             "total_efficiency": eff_t,
         })
     return pd.DataFrame(rows)
@@ -234,12 +236,21 @@ def plot_outputs(stats: pd.DataFrame, speed: pd.DataFrame, out: Path):
 
     for (pair, *cfg), group in speed.groupby(["pair", *CONFIG], dropna=False):
         suffix = "_".join(str(v).replace("/", "-").replace(" ", "") for v in cfg)
-        for metric, label in [("compute_speedup", "Compute Speedup"), ("total_speedup", "End-to-end Speedup")]:
+        true_speedup = (
+            group.baseline_execution_mode.iloc[0] == "Sequential" and
+            group.candidate_execution_mode.iloc[0] == "Parallel"
+        )
+        for metric, ratio_metric, scope in [
+            ("compute_speedup", "compute_ratio", "Compute"),
+            ("total_speedup", "total_ratio", "End-to-end"),
+        ]:
+            value_col = metric if true_speedup else ratio_metric
+            label = f"{scope} Speedup" if true_speedup else f"{scope} Baseline/Candidate Ratio"
             fig, ax = plt.subplots(figsize=(8, 5))
             g = group.sort_values("n")
-            ax.plot(g.n, g[metric], marker="o", label=label)
-            ax.axhline(1.0, linestyle="--", label="Speedup = 1")
-            ax.set_xscale("log"); ax.set_xlabel("N"); ax.set_ylabel("Speedup")
+            ax.plot(g.n, g[value_col], marker="o", label=label)
+            ax.axhline(1.0, linestyle="--", label="Ratio = 1")
+            ax.set_xscale("log"); ax.set_xlabel("N"); ax.set_ylabel(label)
             ax.set_title(f"{label} | {pair} | {suffix}")
             ax.grid(True); ax.legend(); fig.tight_layout()
             fig.savefig(out / f"{metric}_{pair.replace(' ', '_')}_{suffix}.png", dpi=180)
