@@ -187,3 +187,5 @@ Nhóm chịu trách nhiệm về tính đúng đắn, bản quyền, số liệu
 
 - **Bổ sung kiểm tra trực tiếp Cache:** thêm cặp V3-S/Cache-S và V3-P/Cache-P để cô lập khác biệt giữa segmented thường và cache-oriented ở cùng chế độ thực thi. Analyzer chỉ tính parallel efficiency khi baseline tuần tự và candidate song song; các cặp serial/serial hoặc parallel/parallel chỉ là tỷ số thời gian.
 - **Giới hạn phần cứng:** chưa có kết quả Hardware Performance Counters. Chỉ được kết luận về thời gian thực thi trên cấu hình đã đo; không suy ra cache miss/hit rate hoặc khẳng định Cache-P nhanh hơn V3-P nếu chưa có dữ liệu.
+
+- **Kiểm tra ghép cặp song song:** analyzer bổ sung điều kiện V3-P/Cache-P phải có cùng actual_threads theo từng repeat; nếu OpenMP tạo team size khác nhau giữa hai phía thì dừng phân tích thay vì so sánh cấu hình không tương đương.
