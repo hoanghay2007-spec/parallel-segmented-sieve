@@ -189,3 +189,4 @@ Nhóm chịu trách nhiệm về tính đúng đắn, bản quyền, số liệu
 - **Giới hạn phần cứng:** chưa có kết quả Hardware Performance Counters. Chỉ được kết luận về thời gian thực thi trên cấu hình đã đo; không suy ra cache miss/hit rate hoặc khẳng định Cache-P nhanh hơn V3-P nếu chưa có dữ liệu.
 
 - **Kiểm tra ghép cặp song song:** analyzer bổ sung điều kiện V3-P/Cache-P phải có cùng actual_threads theo từng repeat; nếu OpenMP tạo team size khác nhau giữa hai phía thì dừng phân tích thay vì so sánh cấu hình không tương đương.
+- **Phân biệt metric:** analyzer xuất `compute_ratio/total_ratio` cho mọi cặp; chỉ điền `compute_speedup/total_speedup` và Efficiency khi baseline tuần tự, candidate song song. Biểu đồ các cặp còn lại ghi rõ Baseline/Candidate Ratio, tránh gọi nhầm là parallel speedup.
