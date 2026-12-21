@@ -158,8 +158,8 @@ Nhóm cam kết khai báo trung thực các nội dung được AI hỗ trợ. M
 - **Mục đích sử dụng:** Audit dependency, interface, benchmark schema, analyzer, scripts, tests, CMake và tài liệu trên branch `audit/full-repository-integration`.
 - **Tóm tắt Prompt:** Kiểm tra toàn repository; sửa lỗi có bằng chứng; đồng bộ CSV/metadata/analyzer; hoàn thiện runner; cập nhật PCAM/docs; chạy Debug/Release/CTest/smoke trước khi xem xét merge.
 - **Phần kết quả tiếp nhận:** Đã sửa benchmark schema tách `actual_threads`/`requested_threads`, thêm output_mode, từ chối ghi đè CSV; viết analyzer strict config-aware; viết runner one-factor sweep với CSV/JSON metadata/log riêng; thêm smoke mode và CTest hooks; cập nhật docs; loại bỏ file TODO không được tham chiếu.
-- **Lưu ý kiểm chứng:** Đây là nhật ký thay đổi source trên branch audit. Tại thời điểm ghi mục này chưa có kết quả build/CTest của branch audit; không khẳng định compile/test pass. Chưa chạy sanitizer/TSan/Archer, hardware counters hoặc benchmark performance. Các CSV cũ được giữ nguyên và không được tự động diễn giải bằng schema mới.
-- **Commit/issue liên quan:** Branch `audit/full-repository-integration`; các commit sửa có thể tra trong Git history của branch. Chỉ coi các thay đổi đã được sử dụng sau khi CI và review hoàn tất.
+- **Lưu ý kiểm chứng:** GitHub Actions run `50847897029` trên commit `9e3b9512c6647b4d7809dc5e8a74d9da7692ae25` xác nhận Debug build + toàn bộ CTest PASS và Release build + toàn bộ CTest PASS; bao gồm correctness tests, benchmark smoke, analyzer smoke, runner dry-run và legacy CSV rejection. Chưa chạy local build, AddressSanitizer/UBSan, ThreadSanitizer/Archer, hardware counters hoặc benchmark performance mới. Các CSV cũ được giữ nguyên và analyzer mới từ chối schema cũ.
+- **Commit/issue liên quan:** Branch `audit/full-repository-integration`; CI run `50847897029`; PR #4. Các thay đổi chỉ được đưa vào `main` sau khi xử lý branch `feature/benchmark` còn tồn tại và hoàn tất review.
 
 ## Tuyên bố về tính trung thực và trách nhiệm
 
