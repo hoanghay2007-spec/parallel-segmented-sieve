@@ -164,14 +164,19 @@ def statistics(df: pd.DataFrame) -> pd.DataFrame:
         meta = dict(zip(group_cols, keys))
         for metric in TIMES:
             x = group[metric]
+            q1 = x.quantile(.25)
+            q3 = x.quantile(.75)
+            iqr = q3 - q1
+            outliers = int(((x < q1 - 1.5 * iqr) | (x > q3 + 1.5 * iqr)).sum())
             rows.append({
                 **meta, "metric": metric,
                 "median_ms": x.median(), "min_ms": x.min(),
-                "max_ms": x.max(), "q1_ms": x.quantile(.25),
-                "q3_ms": x.quantile(.75),
-                "iqr_ms": x.quantile(.75) - x.quantile(.25),
+                "max_ms": x.max(), "q1_ms": q1,
+                "q3_ms": q3,
+                "iqr_ms": iqr,
                 "std_ms": x.std(ddof=1) if len(x) > 1 else 0.0,
                 "repeats": len(x),
+                "outlier_count_1_5_iqr": outliers,
             })
     return pd.DataFrame(rows)
 
@@ -207,6 +212,34 @@ def speedups(df: pd.DataFrame) -> pd.DataFrame:
             eff_c, eff_t = (bc / cc) / actual_threads, (bt / ct) / actual_threads
         else:
             eff_c = eff_t = float("nan")
+
+        baseline_by_repeat = baseline.set_index("repeat")
+        candidate_by_repeat = candidate.set_index("repeat")
+        paired_compute = (
+            baseline_by_repeat.compute_ms
+            / candidate_by_repeat.compute_ms
+        )
+        paired_total = (
+            baseline_by_repeat.total_ms
+            / candidate_by_repeat.total_ms
+        )
+        paired_compute = paired_compute.dropna()
+        paired_total = paired_total.dropna()
+
+        amdahl_serial_fraction = float("nan")
+        if key[0] == "V3-S vs V3-P" and is_speedup and actual_threads:
+            threads = actual_threads
+            speedup = bc / cc
+            denominator = 1.0 - 1.0 / threads
+            if abs(denominator) > 1e-12:
+                amdahl_serial_fraction = (
+                    (1.0 / speedup - 1.0 / threads) / denominator
+                )
+                amdahl_serial_fraction = min(
+                    1.0,
+                    max(0.0, amdahl_serial_fraction),
+                )
+
         rows.append({
             **dict(zip(keys, key)),
             "baseline_algorithm": baseline_alg,
@@ -219,11 +252,22 @@ def speedups(df: pd.DataFrame) -> pd.DataFrame:
             "compute_ratio": bc / cc,
             "compute_speedup": (bc / cc) if is_speedup else float("nan"),
             "compute_efficiency": eff_c,
+            "paired_compute_ratio_median": paired_compute.median(),
+            "paired_compute_ratio_iqr": (
+                paired_compute.quantile(.75) - paired_compute.quantile(.25)
+                if not paired_compute.empty else float("nan")
+            ),
             "baseline_total_median_ms": bt,
             "candidate_total_median_ms": ct,
             "total_ratio": bt / ct,
             "total_speedup": (bt / ct) if is_speedup else float("nan"),
             "total_efficiency": eff_t,
+            "paired_total_ratio_median": paired_total.median(),
+            "paired_total_ratio_iqr": (
+                paired_total.quantile(.75) - paired_total.quantile(.25)
+                if not paired_total.empty else float("nan")
+            ),
+            "amdahl_serial_fraction_estimate": amdahl_serial_fraction,
         })
     return pd.DataFrame(rows)
 

@@ -111,3 +111,24 @@ Không giữ song song các CSV lịch sử ở thư mục gốc hoặc biểu �
 `requested_threads`, `actual_threads`, `output_mode` và sidecar metadata để
 analyzer mới có thể tái tạo đúng điều kiện chạy. Không suy ra
 `actual_threads` từ `num_threads` của dữ liệu cũ.
+
+## 11. Kết quả tối ưu và sweep
+
+Kết quả cấu hình cuối hợp nhất trên `N=10^8`, 12 thread:
+
+- Cấu hình: 16 KiB segment, Dynamic, V2 chunk 8, V3 chunk 4.
+- `V3-S vs V3-P`: Compute speedup median khoảng 4.07x, efficiency khoảng
+  0.339.
+- Paired Compute ratio median khoảng 3.89.
+- Ước lượng serial fraction theo mô hình Amdahl khoảng 17.7%.
+- `Cache-S vs Cache-P`: Compute speedup median khoảng 4.70x.
+- `V1 vs V3-P`: chỉ báo cáo baseline/candidate ratio; không gọi là parallel
+  speedup hoặc efficiency vì implementation cũng thay đổi.
+- Sweep cho thấy 16 KiB tốt hơn 32/64 KiB trong điều kiện thử này;
+  Dynamic tốt hơn Static; V3 chunk 4 là tốt nhất trong mẫu chunk đã thử;
+  V2 chunk 8 cải thiện V2 so với chunk 1 nhưng V2 vẫn yếu hơn V1 trên CPU này.
+
+Các kết quả này chỉ mô tả máy và toolchain đã ghi trong metadata.
+Không suy ra kết luận cache miss/hit từ timing; hardware counters chưa được
+đo. Outlier được xác định bằng IQR fence 1.5×IQR nhưng không tự động loại
+khỏi dữ liệu thô.
