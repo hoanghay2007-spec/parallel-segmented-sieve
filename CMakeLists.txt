@@ -100,23 +100,23 @@ add_test(NAME BasePrimes COMMAND test_base_primes)
 add_test(NAME SegmentedSieve COMMAND test_segmented)
 add_test(NAME CacheSieve COMMAND test_cache_opt)
 
-# CI smoke: bounded N/repeats, correctness and CSV-schema validation only.
+# Each smoke test uses a unique temporary output directory, so repeated
+# CTest runs never reuse or overwrite a previous CSV.
 add_test(
     NAME BenchmarkSmoke
-    COMMAND sieve_benchmark
-        ${CMAKE_BINARY_DIR}/benchmark_smoke.csv
-        2 1024 static 1 1 --smoke
+    COMMAND ${Python3_EXECUTABLE}
+        ${PROJECT_SOURCE_DIR}/tests/run_benchmark_smoke.py
+        --mode benchmark
+        --executable $<TARGET_FILE:sieve_benchmark>
 )
 add_test(
     NAME BenchmarkAnalyzerSmoke
     COMMAND ${Python3_EXECUTABLE}
-        ${PROJECT_SOURCE_DIR}/benchmarks/analyze_benchmark.py
-        ${CMAKE_BINARY_DIR}/benchmark_smoke.csv
-        --min-repeats 1
-        --allow-missing-metadata
-        --output-dir ${CMAKE_BINARY_DIR}/benchmark_smoke_analysis
+        ${PROJECT_SOURCE_DIR}/tests/run_benchmark_smoke.py
+        --mode analyze
+        --executable $<TARGET_FILE:sieve_benchmark>
+        --analyzer ${PROJECT_SOURCE_DIR}/benchmarks/analyze_benchmark.py
 )
-set_tests_properties(BenchmarkAnalyzerSmoke PROPERTIES DEPENDS BenchmarkSmoke)
 
 add_test(
     NAME PythonScriptsSyntax
@@ -124,6 +124,7 @@ add_test(
         ${PROJECT_SOURCE_DIR}/benchmarks/run_benchmarks.py
         ${PROJECT_SOURCE_DIR}/benchmarks/analyze_benchmark.py
         ${PROJECT_SOURCE_DIR}/benchmarks/plot_results.py
+        ${PROJECT_SOURCE_DIR}/tests/run_benchmark_smoke.py
 )
 add_test(
     NAME BenchmarkRunnerDryRun
