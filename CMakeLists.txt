@@ -89,13 +89,6 @@ target_link_libraries(sieve_benchmark
         sieve_openmp
 )
 
-# Bat che do kiem tra so OpenMP threads thuc te.
-target_compile_definitions(
-    sieve_benchmark
-    PRIVATE
-        SIEVE_REPORT_THREADS
-)
-
 enable_testing()
 add_test(NAME SequentialAndOpenMPSieve COMMAND test_v1_v2)
 add_test(NAME BasePrimes COMMAND test_base_primes)
