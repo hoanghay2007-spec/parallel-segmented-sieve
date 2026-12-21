@@ -133,6 +133,14 @@ def load_and_validate(path: Path, min_repeats: int) -> pd.DataFrame:
             raise ValueError(f"{key}: prime_count varies within an algorithm.")
         if baseline.prime_count.iloc[0] != candidate.prime_count.iloc[0]:
             raise ValueError(f"{key}: baseline/candidate prime_count mismatch.")
+        if (baseline.execution_mode.iloc[0] == "Parallel" and
+                candidate.execution_mode.iloc[0] == "Parallel"):
+            left = baseline.set_index("repeat").actual_threads.sort_index()
+            right = candidate.set_index("repeat").actual_threads.sort_index()
+            if not left.equals(right):
+                raise ValueError(
+                    f"{key}: parallel baseline/candidate actual thread counts differ."
+                )
 
     # Duplicate records across the complete identity.
     identity = ["pair", "algorithm", "n", *CONFIG, "repeat"]
