@@ -77,3 +77,12 @@ Nhóm cam kết khai báo trung thực các nội dung được AI hỗ trợ. M
 6. Các nội dung AI hỗ trợ có thể được nhóm điều chỉnh, thay thế hoặc loại bỏ sau quá trình kiểm chứng.
 
 **Lưu ý về trạng thái thực nghiệm:** Tại thời điểm ghi nhận, các test correctness đã đạt 3/3. Nhóm chưa hoàn thành benchmark hiệu năng, khảo sát kích thước segment, phân tích cache miss bằng hardware counters hoặc kết luận mức cải thiện hiệu năng của Cache-oriented Sieve.
+
+### 6. Rà soát và bổ sung kiểm thử V1/V2
+
+- **Người sử dụng:** Nguyễn Thị Minh Hằng
+- **Công cụ/mô hình:** ChatGPT – GPT-6
+- **Mục đích sử dụng:** Rà soát PR triển khai Sequential Sieve (V1) và OpenMP Sieve (V2), kiểm tra khả năng tích hợp và phát hiện lỗi trước khi merge.
+- **Tóm tắt Prompt:** Đọc diff và các interface liên quan; đánh giá thuật toán, OpenMP synchronization, cấu hình build và kiểm thử; sửa các thiếu sót có thể xác minh.
+- **Kết quả tiếp nhận:** Phát hiện CMake chưa biên dịch hoặc đăng ký kiểm thử hai implementation V1/V2. Bổ sung `tests/test_v1_v2.cpp` đối chiếu cả count và prime list với reference sieve độc lập; kiểm tra biên, hai output modes, Static/Dynamic scheduling, nhiều thread/chunk size và cấu hình không hợp lệ. Bổ sung target và CTest tương ứng trong `CMakeLists.txt`.
+- **Phần kết quả tiếp nhận & Lưu ý kiểm chứng:** Các thay đổi đã được commit lên nhánh `feat/v1-v2-sieve`. Không chạy build cục bộ. GitHub Actions run `50747535085` đã xác nhận Debug và Release build + CTest đều PASS; run này được kích hoạt sau khi bổ sung target/test V1/V2. Chưa có benchmark hiệu năng; chưa chạy ThreadSanitizer/AddressSanitizer hoặc hardware-counter profiling. CI PASS xác nhận build và bộ test hiện có, không thay thế kiểm thử race chuyên dụng hay đo hiệu năng.
