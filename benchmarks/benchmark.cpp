@@ -13,6 +13,7 @@
 #include <cstdint>
 #include <cstdlib>
 #include <fstream>
+#include <filesystem>
 #include <iomanip>
 #include <iostream>
 #include <limits>
@@ -63,7 +64,7 @@ struct BenchmarkRecord {
 
     sieve::Limit n;
     int repeat;
-    int num_threads; // Actual thread count used by the algorithm.
+    int actual_threads;
     int requested_threads;
     std::string schedule;
 
@@ -190,6 +191,12 @@ void write_csv(
     const std::string& output_path,
     const std::vector<BenchmarkRecord>& records
 ) {
+    if (std::filesystem::exists(output_path)) {
+        throw std::runtime_error(
+            "Refusing to overwrite existing benchmark file: " + output_path
+        );
+    }
+
     std::ofstream output(output_path);
 
     if (!output.is_open()) {
@@ -200,7 +207,7 @@ void write_csv(
 
     output
         << "pair,algorithm,execution_mode,order,"
-        << "n,repeat,num_threads,requested_threads,schedule,"
+        << "n,repeat,actual_threads,requested_threads,schedule,"
         << "segment_bytes,v2_chunk_size,v3_chunk_size,"
         << "init_ms,compute_ms,io_ms,total_ms,"
         << "prime_count,valid\n";
@@ -215,7 +222,7 @@ void write_csv(
             << csv_escape(record.order) << ','
             << record.n << ','
             << record.repeat << ','
-            << record.num_threads << ','
+            << record.actual_threads << ','
             << record.requested_threads << ','
             << csv_escape(record.schedule) << ','
             << record.segment_bytes << ','
@@ -400,7 +407,7 @@ int main(int argc, char* argv[]) {
                             << " - " << record.algorithm
                             << " (" << record.order << ")"
                             << " [actual/requested threads: "
-                            << record.num_threads << "/"
+                            << record.actual_threads << "/"
                             << record.requested_threads << "]"
                             << ": Init = " << record.init_ms
                             << " ms, Compute = "
