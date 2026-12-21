@@ -11,6 +11,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
 find_package(OpenMP REQUIRED)
+find_package(Python3 COMPONENTS Interpreter REQUIRED)
 
 add_library(sieve_headers INTERFACE)
 target_include_directories(sieve_headers
@@ -94,3 +95,28 @@ add_test(NAME SequentialAndOpenMPSieve COMMAND test_v1_v2)
 add_test(NAME BasePrimes COMMAND test_base_primes)
 add_test(NAME SegmentedSieve COMMAND test_segmented)
 add_test(NAME CacheSieve COMMAND test_cache_opt)
+
+# CI smoke: bounded N/repeats, correctness and CSV-schema validation only.
+add_test(
+    NAME BenchmarkSmoke
+    COMMAND sieve_benchmark
+        ${CMAKE_BINARY_DIR}/benchmark_smoke.csv
+        2 1024 static 1 1 --smoke
+)
+add_test(
+    NAME BenchmarkAnalyzerSmoke
+    COMMAND ${Python3_EXECUTABLE}
+        ${PROJECT_SOURCE_DIR}/benchmarks/analyze_benchmark.py
+        ${CMAKE_BINARY_DIR}/benchmark_smoke.csv
+        --min-repeats 1
+        --output-dir ${CMAKE_BINARY_DIR}/benchmark_smoke_analysis
+)
+set_tests_properties(BenchmarkAnalyzerSmoke PROPERTIES DEPENDS BenchmarkSmoke)
+
+add_test(
+    NAME PythonScriptsSyntax
+    COMMAND ${Python3_EXECUTABLE} -m py_compile
+        ${PROJECT_SOURCE_DIR}/benchmarks/run_benchmarks.py
+        ${PROJECT_SOURCE_DIR}/benchmarks/analyze_benchmark.py
+        ${PROJECT_SOURCE_DIR}/benchmarks/plot_results.py
+)
