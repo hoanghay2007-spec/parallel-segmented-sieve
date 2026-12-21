@@ -5,7 +5,7 @@
 - V1 ↔ V2: tác động của OpenMP trên sàng cơ sở.
 - V1 ↔ V3-S: tác động của phân đoạn khi cả hai thuật toán chạy tuần tự.
 - V3-S ↔ V3-P: tác động riêng của song song hóa Segmented Sieve.
-- V1 ↔ V3-P: hiệu quả tổng thể so với baseline tuần tự.
+- V1 ↔ V3-P: tỷ số tổng thể giữa baseline tuần tự và thuật toán phân đoạn song song; do thay đổi đồng thời thuật toán và execution model, không gọi là Parallel Speedup hoặc dùng để tính Parallel Efficiency.
 - Cache-S ↔ Cache-P: so sánh hai biến thể cache-oriented.
 - V3-S ↔ Cache-S: so sánh hiệu ứng tái sử dụng buffer ở bản tuần tự.
 - V3-P ↔ Cache-P: so sánh hiệu ứng cache-oriented ở bản song song.
