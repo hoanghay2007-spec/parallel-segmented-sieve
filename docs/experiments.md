@@ -32,14 +32,19 @@ output mode và variant. Thay đổi từng yếu tố có kiểm soát khi mu�
 
 ## 5. Timing protocol
 
-Đo riêng: - `init_ms`: chuẩn bị dữ liệu/base primes theo ranh giới thống
-nhất. - `compute_ms`: tính toán lõi. - `io_ms`: I/O benchmark. -
-`total_ms`: tổng phạm vi được định nghĩa.
+Tất cả timestamp dùng `std::chrono::steady_clock`.
 
-Dùng `std::chrono::steady_clock`. Ghi rõ allocation thuộc Init hay
-Compute. Không trộn phạm vi timing giữa phiên bản. Nếu có warm-up, ghi
-số lần warm-up. Loại run lỗi correctness khỏi thống kê hiệu năng và lưu
-lại trạng thái lỗi.
+- **Init (`init_ms`)**: cấp phát/khởi tạo buffer và dữ liệu cần thiết; sinh Base Primes. V3-S và V3-P phải sinh Base Primes trong cùng phase.
+- **Compute (`compute_ms`)**: đánh dấu hợp số và hoàn tất đếm hoặc thu thập prime. Không bao gồm Validation, build hoặc console output.
+- **I/O (`io_ms`)**: đọc input và ghi output nếu thuật toán có thực hiện. Không tính log console dùng để chẩn đoán vào Compute; benchmark hiện tại không thực hiện I/O dữ liệu bên trong thuật toán nên `io_ms=0`.
+- **Validation**: đối chiếu kết quả với ground truth sau khi dừng các timer benchmark; không cộng vào Compute.
+- **Total (`total_ms`)**: đo độc lập từ ngay trước khi gọi thuật toán đến khi thuật toán trả kết quả trong phạm vi benchmark. Không suy ra Total bằng phép cộng Init + Compute + I/O; phần chênh lệch có thể là overhead hoặc thao tác ngoài các phase.
+
+Benchmark chính dùng `CountOnly`. Khi thử `CollectPrimes`, tất cả phiên bản trong một phép so sánh phải cùng thu thập danh sách prime. Build không thuộc bất kỳ runtime nào. Nếu có warm-up, áp dụng cùng chính sách cho các phiên bản được so sánh.
+
+Speedup phải so sánh cùng loại thời gian: Compute/Compute hoặc Total/Total; không chia Compute của phiên bản này cho Total của phiên bản khác. Báo cáo nên có cả Compute Speedup và End-to-end (Total) Speedup.
+
+Ghi số thread OpenMP thực tế (không chỉ số thread yêu cầu), compiler/version, build type và flags, CPU, RAM, OS, OpenMP runtime/version, commit hash, biến môi trường ảnh hưởng đến thread và số lượt warm-up. Không in console trong vùng Compute hoặc vùng đo Total của từng lần chạy.
 
 ## 6. Thống kê
 
