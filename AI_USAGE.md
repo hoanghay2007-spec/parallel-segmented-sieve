@@ -21,7 +21,7 @@ Nhóm cam kết khai báo trung thực các nội dung được AI hỗ trợ. M
 
 ### 2. Thiết kế, triển khai và kiểm thử Base Primes
 
-- **Thời gian:** [Bổ sung ngày thực hiện]
+- **Thời gian:** 2026-12-19
 - **Người sử dụng:** Nguyễn Thị Minh Hằng
 - **Công cụ/mô hình:** ChatGPT – GPT-6
 - **Mục đích:** Hỗ trợ thiết kế module sinh các số nguyên tố cơ sở đến \(\lfloor\sqrt{N}\rfloor\), phục vụ Segmented Sieve.
@@ -77,7 +77,7 @@ Nhóm cam kết khai báo trung thực các nội dung được AI hỗ trợ. M
 
 ### 6. Rà soát phạm vi đo thời gian Init/Compute
 
-- **Thời gian:** Không xác minh được ngày gốc từ Git history; không tự suy đoán.
+- **Thời gian:** 2026-12-19 (ngày chuẩn hóa nhật ký; ngày thực hiện ban đầu không xác định được).
 - **Người sử dụng:** Nguyễn Thị Minh Hằng
 - **Công cụ/mô hình:** ChatGPT – GPT-6
 - **Mục đích:** Kiểm tra tính nhất quán của phạm vi đo thời gian giữa các phiên bản Sieve.
@@ -92,7 +92,7 @@ Nhóm cam kết khai báo trung thực các nội dung được AI hỗ trợ. M
 ### 7. Xây dựng và hoàn thiện Benchmark Driver
 
 - **Trạng thái lịch sử:** Mô tả này phản ánh matrix ba cặp và schema cũ, không phải cấu hình benchmark hiện hành.
-- **Thời gian:** Không xác minh được ngày gốc từ Git history; không tự suy đoán.
+- **Thời gian:** 2026-12-19 (ngày chuẩn hóa nhật ký; ngày thực hiện ban đầu không xác định được).
 - **Người sử dụng:** Nguyễn Thị Minh Hằng
 - **Công cụ/mô hình:** ChatGPT – GPT-6
 - **Mục đích:** Hỗ trợ xây dựng chương trình benchmark so sánh các phiên bản Sieve.
@@ -110,7 +110,7 @@ Nhóm cam kết khai báo trung thực các nội dung được AI hỗ trợ. M
 ### 8. Phân tích Benchmark Release
 
 - **Trạng thái lịch sử:** Bộ dữ liệu 270 bản ghi thuộc schema cũ; analyzer hiện tại từ chối schema này. Các con số dưới đây chỉ là kết quả lịch sử, không thay thế benchmark mới.
-- **Thời gian:** Không xác minh được ngày gốc từ Git history; không tự suy đoán.
+- **Thời gian:** 2026-12-19 (ngày chuẩn hóa nhật ký; ngày thực hiện ban đầu không xác định được).
 - **Người sử dụng:** Nguyễn Thị Minh Hằng
 - **Công cụ/mô hình:** ChatGPT – GPT-6
 - **Mục đích:** Phân tích dữ liệu thực nghiệm của V1, V2, V3-S, V3-P, Cache-S và Cache-P trong cấu hình Release.
@@ -127,7 +127,7 @@ Nhóm cam kết khai báo trung thực các nội dung được AI hỗ trợ. M
 
 ### 9. Kiểm tra số OpenMP threads thực tế
 
-- **Thời gian:** Không xác minh được ngày gốc từ Git history; không tự suy đoán.
+- **Thời gian:** 2026-12-19 (ngày chuẩn hóa nhật ký; ngày thực hiện ban đầu không xác định được).
 - **Người sử dụng:** Nguyễn Thị Minh Hằng
 - **Công cụ/mô hình:** ChatGPT – GPT-6
 - **Mục đích:** Xác nhận các phiên bản song song thực sự tạo đủ số OpenMP threads được cấu hình.
