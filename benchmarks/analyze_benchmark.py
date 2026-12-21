@@ -42,6 +42,14 @@ MODES = {
     "V3-S": "Sequential", "V3-P": "Parallel",
     "Cache-S": "Sequential", "Cache-P": "Parallel",
 }
+# Only these pairs compare a sequential implementation with its parallel
+# counterpart. V1 vs V3-P changes both algorithm and execution model, so it
+# is an overall baseline/candidate ratio, not parallel speedup/efficiency.
+PARALLEL_SPEEDUP_PAIRS = {
+    "V1 vs V2",
+    "V3-S vs V3-P",
+    "Cache-S vs Cache-P",
+}
 
 
 def parse_args():
@@ -190,8 +198,11 @@ def speedups(df: pd.DataFrame) -> pd.DataFrame:
             raise ValueError(f"Non-positive timing prevents ratio calculation: {key}")
         threads = sorted(candidate.actual_threads.unique().tolist())
         actual_threads = threads[0] if len(threads) == 1 else None
-        is_speedup = (baseline.execution_mode.iloc[0] == "Sequential" and
-                      candidate.execution_mode.iloc[0] == "Parallel")
+        is_speedup = (
+            key[0] in PARALLEL_SPEEDUP_PAIRS
+            and baseline.execution_mode.iloc[0] == "Sequential"
+            and candidate.execution_mode.iloc[0] == "Parallel"
+        )
         if is_speedup and actual_threads and actual_threads > 0:
             eff_c, eff_t = (bc / cc) / actual_threads, (bt / ct) / actual_threads
         else:
@@ -237,8 +248,9 @@ def plot_outputs(stats: pd.DataFrame, speed: pd.DataFrame, out: Path):
     for (pair, *cfg), group in speed.groupby(["pair", *CONFIG], dropna=False):
         suffix = "_".join(str(v).replace("/", "-").replace(" ", "") for v in cfg)
         true_speedup = (
-            group.baseline_execution_mode.iloc[0] == "Sequential" and
-            group.candidate_execution_mode.iloc[0] == "Parallel"
+            pair in PARALLEL_SPEEDUP_PAIRS
+            and group.baseline_execution_mode.iloc[0] == "Sequential"
+            and group.candidate_execution_mode.iloc[0] == "Parallel"
         )
         for metric, ratio_metric, scope in [
             ("compute_speedup", "compute_ratio", "Compute"),

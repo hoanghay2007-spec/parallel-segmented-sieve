@@ -18,7 +18,8 @@ BTL môn **Lập trình tính toán song song**: C++17, OpenMP, CMake và Python
 - CMake 3.20+
 - C++17 compiler có OpenMP
 - Ninja (nếu dùng lệnh bên dưới)
-- Python 3.10+; packages: pandas, matplotlib
+- Python 3.10+; packages: `pandas`, `matplotlib`, `psutil`
+- Có thể cài nhanh bằng `python -m pip install -r requirements.txt`
 
 ## Configure / Build / Test
 
@@ -87,7 +88,7 @@ Analyzer từ chối schema cũ/thiếu cột, dữ liệu không hợp lệ, c�
 - Total: đo độc lập quanh function call bằng `steady_clock`; không mặc định bằng tổng ba phase.
 - Không tính build; không in console trong vùng Compute/Total.
 
-Speedup chỉ so sánh cùng timing scope: Compute/Compute hoặc Total/Total. CSV ghi riêng requested_threads và actual_threads. Efficiency chỉ tính khi baseline tuần tự và candidate song song. V1/V3-S, V3-S/Cache-S (cả hai tuần tự) và V3-P/Cache-P (cả hai song song) chỉ được đọc như tỷ số thời gian giữa hai thuật toán, không phải parallel efficiency.
+Speedup chỉ so sánh cùng timing scope: Compute/Compute hoặc Total/Total. CSV ghi riêng requested_threads và actual_threads. Efficiency chỉ tính khi baseline tuần tự và candidate song song. V1/V3-S, V1/V3-P, V3-S/Cache-S (cả hai tuần tự) và V3-P/Cache-P (cả hai song song) chỉ được đọc như tỷ số thời gian giữa các thuật toán; không phải Parallel Speedup hoặc Parallel Efficiency.
 
 ## Cấu trúc
 
