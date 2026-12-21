@@ -108,7 +108,7 @@ std::string csv_escape(const std::string& value) {
     return escaped;
 }
 
-// Khai báo ba cặp thuật toán cần so sánh.
+// Khai báo năm cặp thuật toán cần so sánh.
 std::vector<ComparisonPair> create_comparison_pairs() {
     return {
         {
@@ -170,7 +170,7 @@ BenchmarkRecord run_once(
     return {
         comparison.pair_name,
         algorithm.name,
-        algorithm.candidate ? "Parallel" : "Sequential",
+        algorithm.parallel ? "Parallel" : "Sequential",
         order,
 
         config.n,
