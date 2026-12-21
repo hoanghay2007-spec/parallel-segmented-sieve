@@ -62,7 +62,8 @@ struct BenchmarkRecord {
 
     sieve::Limit n;
     int repeat;
-    int num_threads;
+    int num_threads; // Actual thread count used by the algorithm.
+    int requested_threads;
     std::string schedule;
 
     std::size_t segment_bytes;
@@ -145,7 +146,8 @@ BenchmarkRecord run_once(
     const bool valid = (result.count == expected_count);
 
     // Phiên bản tuần tự chỉ sử dụng một thread.
-    const int used_threads =
+    const int used_threads = result.actual_threads;
+    const int requested_threads =
         algorithm.parallel ? config.num_threads : 1;
 
     // Schedule chỉ có ý nghĩa đối với phiên bản song song.
@@ -161,6 +163,7 @@ BenchmarkRecord run_once(
         config.n,
         repeat,
         used_threads,
+        requested_threads,
         schedule_name,
 
         config.segment_bytes,
@@ -194,7 +197,7 @@ void write_csv(
 
     output
         << "pair,algorithm,execution_mode,order,"
-        << "n,repeat,num_threads,schedule,"
+        << "n,repeat,num_threads,requested_threads,schedule,"
         << "segment_bytes,v2_chunk_size,v3_chunk_size,"
         << "init_ms,compute_ms,io_ms,total_ms,"
         << "prime_count,valid\n";
@@ -210,6 +213,7 @@ void write_csv(
             << record.n << ','
             << record.repeat << ','
             << record.num_threads << ','
+            << record.requested_threads << ','
             << csv_escape(record.schedule) << ','
             << record.segment_bytes << ','
             << record.v2_chunk_size << ','
@@ -361,6 +365,9 @@ int main(int argc, char* argv[]) {
                             << "  Lan " << repeat
                             << " - " << record.algorithm
                             << " (" << record.order << ")"
+                            << " [actual/requested threads: "
+                            << record.num_threads << "/"
+                            << record.requested_threads << "]"
                             << ": Init = " << record.init_ms
                             << " ms, Compute = "
                             << record.compute_ms
