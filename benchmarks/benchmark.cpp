@@ -48,7 +48,7 @@ struct Algorithm {
     bool parallel;
 };
 
-// Hai phiên bản cùng thuật toán, khác cách thực thi.
+// Một cặp baseline/candidate cần đối chiếu theo yêu cầu thực nghiệm.
 struct ComparisonPair {
     std::string pair_name;
     Algorithm baseline;
