@@ -174,3 +174,19 @@ Nhóm cam kết khai báo trung thực các nội dung được AI hỗ trợ. M
 ## Tuyên bố
 
 Nhóm chịu trách nhiệm về tính đúng đắn, bản quyền, số liệu thực nghiệm và mọi nội dung đã nộp. Các nội dung AI hỗ trợ đã được hoặc sẽ được nhóm rà soát, kiểm thử và xác nhận trước khi đưa vào sản phẩm cuối cùng.
+
+### 13. Bổ sung benchmark comparison matrix và sửa CTest reproducibility
+
+- **Thời gian:** 2026-12-21
+- **Người sử dụng:** Nguyễn Thị Minh Hằng
+- **Công cụ/mô hình:** ChatGPT – GPT-6
+- **Mục đích sử dụng:** Bổ sung phép so sánh V1/V3-S và V1/V3-P theo yêu cầu đề tài; sửa lỗi BenchmarkSmoke tái sử dụng tên CSV cố định.
+- **Tóm tắt Prompt:** Rà soát benchmark driver, analyzer, CMake/CTest và tài liệu; giữ nguyên thuật toán nếu chưa có lỗi cụ thể; bảo đảm smoke test chạy lặp lại không cần xóa file thủ công.
+- **Phần kết quả tiếp nhận & Lưu ý kiểm chứng:** Đã sửa benchmark matrix thành V1/V2, V1/V3-S, V3-S/V3-P, V1/V3-P và Cache-S/Cache-P. Analyzer kiểm tra baseline/candidate theo từng cặp và không tính parallel efficiency cho V1/V3-S vì cả hai đều tuần tự. CTest smoke sử dụng Python harness tạo TemporaryDirectory mới ở mỗi lần chạy, tự dọn CSV. **Chưa xác nhận build/CTest sau thay đổi tại thời điểm ghi log**; chờ CI Debug/Release. Không tạo dữ liệu benchmark giả; CSV legacy vẫn được giữ nguyên và analyzer tiếp tục từ chối schema cũ.
+
+
+- **Bổ sung kiểm tra trực tiếp Cache:** thêm cặp V3-S/Cache-S và V3-P/Cache-P để cô lập khác biệt giữa segmented thường và cache-oriented ở cùng chế độ thực thi. Analyzer chỉ tính parallel efficiency khi baseline tuần tự và candidate song song; các cặp serial/serial hoặc parallel/parallel chỉ là tỷ số thời gian.
+- **Giới hạn phần cứng:** chưa có kết quả Hardware Performance Counters. Chỉ được kết luận về thời gian thực thi trên cấu hình đã đo; không suy ra cache miss/hit rate hoặc khẳng định Cache-P nhanh hơn V3-P nếu chưa có dữ liệu.
+
+- **Kiểm tra ghép cặp song song:** analyzer bổ sung điều kiện V3-P/Cache-P phải có cùng actual_threads theo từng repeat; nếu OpenMP tạo team size khác nhau giữa hai phía thì dừng phân tích thay vì so sánh cấu hình không tương đương.
+- **Phân biệt metric:** analyzer xuất `compute_ratio/total_ratio` cho mọi cặp; chỉ điền `compute_speedup/total_speedup` và Efficiency khi baseline tuần tự, candidate song song. Biểu đồ các cặp còn lại ghi rõ Baseline/Candidate Ratio, tránh gọi nhầm là parallel speedup.
