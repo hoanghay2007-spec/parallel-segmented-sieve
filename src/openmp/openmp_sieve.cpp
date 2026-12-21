@@ -149,17 +149,17 @@ SieveResult openmp_sieve(const SieveConfig& config) {
     const PrimeList odd_base_primes =
         generate_odd_base_primes(sqrt_n);
 
+    configure_openmp_schedule(
+        config.schedule,
+        config.v2_mark_chunk_size
+    );
+
     const auto init_end = Clock::now();
     result.init_ms = elapsed_ms(init_start, init_end);
 
     // =========================
     // COMPUTE PHASE
     // =========================
-    configure_openmp_schedule(
-        config.schedule,
-        config.v2_mark_chunk_size
-    );
-
     const auto compute_start = Clock::now();
 
     const int num_threads = config.num_threads;
