@@ -62,6 +62,11 @@ void check_case(Limit n, int threads, SchedulePolicy schedule,
             "V2 count mismatch at N=" + std::to_string(n));
     require(parallel.count == serial.count,
             "V1/V2 count mismatch at N=" + std::to_string(n));
+    require(serial.actual_threads == 1,
+            "V1 must report one actual thread");
+    require(parallel.actual_threads >= 1 &&
+            parallel.actual_threads <= threads,
+            "V2 actual thread count is outside [1, requested]");
 
     if (mode == OutputMode::CollectPrimes) {
         require(serial.primes == expected,
