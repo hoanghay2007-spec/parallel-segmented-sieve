@@ -243,8 +243,14 @@ SieveResult openmp_sieve(const SieveConfig& config) {
             const std::size_t step =
                 static_cast<std::size_t>(p);
 
-            if (steps < static_cast<std::int64_t>(
-                    team_size * config.v2_mark_chunk_size)) {
+            // Promote operands before multiplication. Casting only the
+            // final product would be too late: int multiplication could
+            // overflow before the conversion to int64_t.
+            const std::int64_t parallel_threshold =
+                static_cast<std::int64_t>(team_size) *
+                static_cast<std::int64_t>(config.v2_mark_chunk_size);
+
+            if (steps < parallel_threshold) {
                 #pragma omp single
                 for (std::int64_t k = 0; k < steps; ++k) {
                     is_composite[
