@@ -22,8 +22,8 @@ Mỗi lần chạy giữ nguyên threads, segment_bytes, schedule, v2_chunk_size
 
 Tất cả timestamp dùng `std::chrono::steady_clock`.
 
-- **Init (`init_ms`)**: cấp phát buffer, khởi tạo dữ liệu và sinh Base Primes. V3-S/V3-P và Cache-S/Cache-P phải sinh Base Primes cùng phase.
-- **Compute (`compute_ms`)**: marking và hoàn tất count/collect; gồm merge kết quả đang nằm trong implementation. Không gồm Validation, build hay console output.
+- **Init (`init_ms`)**: sinh Base Primes và cấp phát/khởi tạo metadata, bộ đếm, cấu trúc kết quả cần thiết. Không chứa marker-buffer allocation của V3 hoặc Cache.
+- **Compute (`compute_ms`)**: gồm marker-buffer allocation/zero-initialization, marking, count/collect và merge kết quả. V3 cấp phát marker buffer theo từng segment trong Compute; Cache cấp phát buffer theo thread ở đầu Compute rồi tái sử dụng qua các segment. Như vậy chi phí cấp phát marker buffer của cả hai implementation được tính trong cùng phase. Không gồm Validation, build hay console output.
 - **I/O (`io_ms`)**: đọc input/ghi output nếu có. Các sieve hiện không thực hiện file I/O nên benchmark ghi 0.
 - **Validation**: đối chiếu prime_count với reference sau khi Total timer đã dừng.
 - **Total (`total_ms`)**: đo độc lập quanh lời gọi thuật toán. Không suy ra bằng Init + Compute + I/O.
