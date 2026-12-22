@@ -232,3 +232,14 @@ Nhóm cam kết khai báo trung thực các nội dung được AI hỗ trợ. M
 ## Tuyên bố
 
 Nhóm chịu trách nhiệm về tính đúng đắn, bản quyền, số liệu thực nghiệm và mọi nội dung đã nộp. Các nội dung AI hỗ trợ đã được hoặc sẽ được nhóm rà soát, kiểm thử và xác nhận trước khi đưa vào sản phẩm cuối cùng.
+
+
+### 17. Khắc phục nguy cơ Integer Overflow trong ngưỡng phân công marking của V2
+
+- **Thời gian:** 2026-12-22
+- **Người sử dụng:** Nguyễn Thị Minh Hằng
+- **Công cụ/mô hình:** ChatGPT – GPT-6
+- **Mục đích sử dụng:** Sửa phép nhân có nguy cơ signed integer overflow trong điều kiện quyết định dùng OpenMP worksharing hay xử lý marking bằng một thread.
+- **Tóm tắt Prompt:** Rà soát phép nhân trong các implementation và sửa vị trí `team_size * v2_mark_chunk_size` tại `src/openmp/openmp_sieve.cpp`.
+- **Phần kết quả tiếp nhận & Lưu ý kiểm chứng:** Chuyển cả hai toán hạng sang `std::int64_t` trước khi nhân, lưu vào `parallel_threshold`, sau đó so sánh với `steps`. Không chỉ cast kết quả sau phép nhân vì khi đó phép nhân kiểu `int` đã có thể overflow.
+- **Kiểm chứng:** Thay đổi chỉ điều chỉnh kiểu tính toán của ngưỡng, không đổi điều kiện toán học với các cấu hình nằm trong miền biểu diễn. Cần chạy Debug/Release CTest và UBSan nếu toolchain hỗ trợ. Chưa có kết quả kiểm thử tại thời điểm ghi nhật ký.
