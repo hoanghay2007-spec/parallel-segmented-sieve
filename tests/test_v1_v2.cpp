@@ -6,6 +6,7 @@
 #include <stdexcept>
 #include <string>
 #include <vector>
+#include <utility>
 
 using namespace sieve;
 
@@ -122,6 +123,29 @@ int main() {
         require_invalid_argument(
             [&] { (void)openmp_sieve(invalid); },
             "V2 must reject a non-positive thread count");
+
+
+        const std::pair<Limit, std::uint64_t> known_answers[] = {
+            {0, 0}, {1, 0}, {2, 1}, {3, 2}, {10, 4},
+            {97, 25}, {100, 25}, {1000000, 78498}
+        };
+        for (const auto& item : known_answers) {
+            SieveConfig cfg;
+            cfg.n = item.first;
+            cfg.num_threads = 12;
+            cfg.schedule = SchedulePolicy::Dynamic;
+            cfg.output_mode = OutputMode::CollectPrimes;
+            const auto got = openmp_sieve(cfg);
+            require(got.count == item.second, "V2 known-answer count mismatch");
+            require(got.primes.size() == item.second, "V2 known-answer list-size mismatch");
+        }
+        for (int threads : {1, 2, 4, 8, 12}) {
+            for (SchedulePolicy policy : {SchedulePolicy::Static, SchedulePolicy::Dynamic}) {
+                for (int chunk : {1, 8}) {
+                    check_case(100000, threads, policy, chunk, OutputMode::CollectPrimes);
+                }
+            }
+        }
 
         std::cout << "All V1/V2 Sieve tests passed.\n";
         return 0;
