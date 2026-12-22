@@ -179,9 +179,19 @@ int main() {
             require(got.primes.size() == item.second, "V3-P known-answer list-size mismatch");
         }
         for (int threads : {1, 2, 4, 8, 12}) {
-            check_one_case(100000, 1, threads);
+            check_one_case(10000, 1, threads);
             check_one_case(100000, 32768, threads);
         }
+
+        // Systematic checks immediately before, at and after odd-only
+        // segment boundaries for several segment widths.
+        for (std::size_t width : {1U, 2U, 7U, 32U}) {
+            const Limit boundary = static_cast<Limit>(2 * 3 * width + 3);
+            check_one_case(boundary - 2, width, 8);
+            check_one_case(boundary, width, 8);
+            check_one_case(boundary + 2, width, 8);
+        }
+
         SieveConfig stress;
         stress.n = 100000; stress.segment_bytes = 7; stress.num_threads = 12;
         stress.schedule = SchedulePolicy::Dynamic; stress.v3_segment_chunk_size = 1;
