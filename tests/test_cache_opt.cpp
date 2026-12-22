@@ -47,7 +47,7 @@ void require(bool condition, const std::string& message) {
     }
 }
 
-void check_case(Limit n, std::size_t segment_bytes) {
+void check_case(Limit n, std::size_t segment_bytes, int threads = 4) {
     const PrimeList expected = reference_sieve(n);
 
     for (OutputMode mode : {
@@ -57,7 +57,7 @@ void check_case(Limit n, std::size_t segment_bytes) {
         SieveConfig config;
         config.n = n;
         config.segment_bytes = segment_bytes;
-        config.num_threads = 4;
+        config.num_threads = threads;
         config.output_mode = mode;
 
         // Kiểm tra Cache-S.
