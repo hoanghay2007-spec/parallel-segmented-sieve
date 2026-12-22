@@ -6,6 +6,7 @@
 #include <stdexcept>
 #include <string>
 #include <vector>
+#include <utility>
 
 using namespace sieve;
 
@@ -160,6 +161,55 @@ int main() {
         check_one_case(100000, 32);
         check_one_case(100000, 1024);
         check_one_case(1000000, 32768);
+
+
+        const std::pair<Limit, std::uint64_t> known_answers[] = {
+            {0, 0}, {1, 0}, {2, 1}, {3, 2}, {10, 4},
+            {97, 25}, {100, 25}, {1000000, 78498}
+        };
+        for (const auto& item : known_answers) {
+            SieveConfig cfg;
+            cfg.n = item.first;
+            cfg.segment_bytes = 32768;
+            cfg.num_threads = 12;
+            cfg.schedule = SchedulePolicy::Dynamic;
+            cfg.output_mode = OutputMode::CollectPrimes;
+            const auto got = segmented_sieve_omp(cfg);
+            require(got.count == item.second, "V3-P known-answer count mismatch");
+            require(got.primes.size() == item.second, "V3-P known-answer list-size mismatch");
+        }
+        for (int threads : {1, 2, 4, 8, 12}) {
+            check_one_case(100000, 1, threads);
+            check_one_case(100000, 32768, threads);
+        }
+        SieveConfig stress;
+        stress.n = 100000; stress.segment_bytes = 7; stress.num_threads = 12;
+        stress.schedule = SchedulePolicy::Dynamic; stress.v3_segment_chunk_size = 1;
+        stress.output_mode = OutputMode::CollectPrimes;
+        const auto expected_stress = reference_sieve(stress.n);
+        for (int repeat = 0; repeat < 20; ++repeat) {
+            require(segmented_sieve_omp(stress).primes == expected_stress,
+                    "V3-P repeated Dynamic stress mismatch");
+        }
+        auto expect_invalid = [](const SieveConfig& cfg, const std::string& msg) {
+            bool thrown = false;
+            try { (void)segmented_sieve_omp(cfg); }
+            catch (const std::invalid_argument&) { thrown = true; }
+            require(thrown, msg);
+        };
+        SieveConfig invalid;
+        invalid.n = 100; invalid.segment_bytes = 0;
+        expect_invalid(invalid, "V3-P must reject segment_bytes=0");
+        invalid.segment_bytes = 4; invalid.num_threads = 0;
+        expect_invalid(invalid, "V3-P must reject num_threads=0");
+        invalid.num_threads = 4; invalid.v3_segment_chunk_size = 0;
+        expect_invalid(invalid, "V3-P must reject chunk_size=0");
+        invalid.v3_segment_chunk_size = 1;
+        invalid.schedule = static_cast<SchedulePolicy>(99);
+        expect_invalid(invalid, "V3-P must reject invalid schedule");
+        invalid.schedule = SchedulePolicy::Static;
+        invalid.output_mode = static_cast<OutputMode>(99);
+        expect_invalid(invalid, "V3-P must reject invalid output mode");
 
         std::cout << "All Segmented Sieve tests passed.\n";
         return 0;
