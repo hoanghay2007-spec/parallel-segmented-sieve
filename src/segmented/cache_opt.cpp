@@ -200,23 +200,16 @@ SieveResult run_cache_sieve(
         segment_primes.resize(segment_count);
     }
 
-    // Buffer của từng thread được cấp phát một lần.
-    // Không cấp phát marker buffer mới cho từng segment.
+    // Số buffer cần dùng. Việc cấp phát marker buffer được đặt trong
+    // Compute để cùng phase với V3, nơi marker buffer được cấp phát
+    // khi xử lý từng segment. Nhờ vậy Compute ratio không chuyển chi phí
+    // allocation giữa hai phase khác nhau.
     const int thread_count = parallel
         ? config.num_threads
         : 1;
 
-    // num_threads là số thread yêu cầu; OpenMP có thể tạo ít hơn,
-    // nhưng không tạo nhiều hơn giá trị trong num_threads clause.
-    std::vector<std::vector<std::uint8_t>> thread_buffers;
-    thread_buffers.reserve(static_cast<std::size_t>(thread_count));
-
     const std::size_t marker_capacity =
         std::min(segment_bytes, odd_count);
-
-    for (int tid = 0; tid < thread_count; ++tid) {
-        thread_buffers.emplace_back(marker_capacity, std::uint8_t{0});
-    }
 
     // Cấp phát bộ đếm riêng cho từng thread trong Init.
     // Tránh đưa chi phí cấp phát này vào Compute.
@@ -237,6 +230,16 @@ SieveResult run_cache_sieve(
     result.init_ms = elapsed_ms(init_start, init_end);
 
     const auto compute_start = Clock::now();
+
+    // Cấp phát và zero-initialize marker buffers trong Compute.
+    // Cache vẫn tái sử dụng một buffer cho mỗi thread qua các segment,
+    // nhưng chi phí allocation được tính cùng phase với V3.
+    std::vector<std::vector<std::uint8_t>> thread_buffers;
+    thread_buffers.reserve(static_cast<std::size_t>(thread_count));
+
+    for (int tid = 0; tid < thread_count; ++tid) {
+        thread_buffers.emplace_back(marker_capacity, std::uint8_t{0});
+    }
 
     // Xử lý một segment bằng buffer của thread tương ứng.
     auto process_one = [&](std::size_t segment_index,
