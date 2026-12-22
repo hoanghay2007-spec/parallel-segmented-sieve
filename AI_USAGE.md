@@ -208,6 +208,17 @@ Nhóm cam kết khai báo trung thực các nội dung được AI hỗ trợ. M
 - **Phần kết quả tiếp nhận:** CTest Release 9/9 pass. CTest legacy CSV hiện là test âm thật thay cho `WILL_FAIL`. V2 có đường chạy serial khi một thread, pre-reserve CollectPrimes buffer trong Init và bỏ worksharing cho marking ít việc. V3 dùng cache-line-aligned segment counters. Analyzer bổ sung paired ratio IQR, outlier count và Amdahl estimate chỉ cho `V3-S vs V3-P`. Các sweep và benchmark cuối đã chạy 15 repeats/cấu hình.
 - **Hạn chế đã xác nhận:** MinGW/MSYS2 hiện tại không cung cấp `libasan.a`/`libubsan.a`, nên ASan/UBSan không thể link; CMake từ chối cấu hình sanitizer sớm bằng thông báo rõ ràng thay vì để CTest không chạy. ThreadSanitizer chưa được chạy. Hardware counters chưa được chạy; không kết luận cache miss/hit.
 
+
+### 16. Chuẩn hóa phase timing giữa V3 và Cache
+
+- **Thời gian:** 2026-12-22
+- **Người sử dụng:** Nguyễn Thị Minh Hằng
+- **Công cụ/mô hình:** ChatGPT – GPT-6
+- **Mục đích sử dụng:** Sửa sai lệch ranh giới Init/Compute giữa V3 và Cache để Compute ratio phản ánh cùng phạm vi chi phí.
+- **Tóm tắt Prompt:** Rà soát và chỉnh implementation V3-S/V3-P, Cache-S/Cache-P; thống nhất phase timing, cập nhật tài liệu trước khi nhóm chạy lại benchmark.
+- **Phần kết quả tiếp nhận & Lưu ý kiểm chứng:** Chuyển việc cấp phát và zero-initialize marker buffers của Cache-S/Cache-P từ Init sang đầu Compute. V3 vốn cấp phát marker vector cho từng segment trong Compute; sau chỉnh sửa, cả V3 và Cache đều tính marker-buffer allocation/initialization trong Compute. Cache vẫn giữ chiến lược reuse một buffer cho mỗi thread qua các segment. Init vẫn bao gồm Base Primes và metadata/cấu trúc phụ trợ; Total tiếp tục được đo độc lập quanh lời gọi thuật toán.
+- **Kiểm chứng:** Đây là thay đổi phase accounting, không thay đổi thuật toán marking hoặc kết quả kỳ vọng. Cần CI build/CTest xác nhận correctness. Benchmark cũ không còn phù hợp để so sánh Compute giữa V3 và Cache; nhóm phải chạy lại benchmark và phân tích lại CSV/biểu đồ sau khi merge. Không tự tạo số liệu benchmark mới.
+
 ## Tuyên bố về tính trung thực và trách nhiệm
 
 1. Nhóm chịu trách nhiệm về tính đúng đắn, bản quyền, số liệu thực nghiệm và mọi nội dung trong sản phẩm cuối cùng.
