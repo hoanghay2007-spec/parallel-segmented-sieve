@@ -303,7 +303,7 @@ Nhóm chịu trách nhiệm về tính đúng đắn, bản quyền, số liệu
 - **Công cụ/mô hình:** Claude Code – Claude Opus 5.6
 - **Mục đích:** Viết `docs/v2_performance_review.md` theo phân công của nhóm.
 - **Prompt hoặc tóm tắt prompt:** Đọc repository và phân công của nhóm, lập kế hoạch, phân tích kết quả V2 theo N, thread, schedule, chunk; đề xuất thí nghiệm tiếp theo và phân biệt dữ liệu với giả thuyết.
-- **Kết quả:** AI tính lại thống kê từ 17 file `rerun_20261222_*.csv`, đo thăm dò V2 với chunk lớn trên máy Apple M5 và soạn toàn bộ tài liệu.
+- **Kết quả:** AI tính lại thống kê từ 19 file `rerun_20261222_*.csv`, đo thăm dò V2 với chunk lớn trên máy Apple M5 và soạn toàn bộ tài liệu.
 - **Phần đã sử dụng:** Toàn bộ nội dung `docs/v2_performance_review.md`.
 - **Chỉnh sửa của nhóm:** Không
 - **Kiểm chứng:** Median tính lại khớp với `speedup.csv` của nhóm. Số đo thăm dò do AI chạy thật bằng mã và benchmark driver của repository, mọi dòng có `valid = 1`; CSV thăm dò không đưa vào repository. Không sửa mã nguồn và CSV gốc. Chưa đo lại trên máy đo của nhóm, chưa dùng profiler.

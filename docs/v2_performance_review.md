@@ -11,7 +11,7 @@ Phần phân tích thuật toán và phương án sửa V2 nằm trong `docs/v2_
 
 ## 1. Dữ liệu và cách tính
 
-- Nguồn: 17 file `benchmarks/results/rerun_20261222_*.csv`, cặp `V1 vs V2`. Mỗi file có 3 giá trị N, 15 lần lặp cho mỗi thuật toán, chế độ CountOnly. Tất cả các dòng có `valid = 1`. Các file CSV được giữ nguyên.
+- Nguồn: 19 file `benchmarks/results/rerun_20261222_*.csv`, cặp `V1 vs V2`. Mỗi file có 3 giá trị N, 15 lần lặp cho mỗi thuật toán, chế độ CountOnly. Tất cả các dòng có `valid = 1`. Các file CSV được giữ nguyên.
 - Máy đo của nhóm (theo metadata): Intel Family 6 Model 154, 10 nhân vật lý, 12 luồng logic, RAM 8,2 GB, Windows 11, GCC 16.2.0, `-O3 -DNDEBUG -fopenmp`, commit `8d9fa92`.
 - Số trong bảng là median của `compute_ms`, đơn vị ms. Khoảng trong ngoặc vuông là min–max.
 - Speedup S = median V1 / median V2, lấy trong cùng một file. Efficiency E = S / số thread thực tế.
@@ -77,7 +77,7 @@ Có 11 file dùng cùng cấu hình V2 (12 thread, Dynamic, chunk 8), vì `segme
 | Median V2 giữa các file | 1783,82 | 2466,95 |
 | S giữa các file | 0,19 | 0,39 |
 
-Median V1 trong cả 17 file cũng thay đổi từ 430,78 đến 705,91 ms dù cấu hình V1 không đổi. Vì vậy:
+Median V1 trong cả 19 file cũng thay đổi từ 430,78 đến 705,91 ms dù cấu hình V1 không đổi. Vì vậy:
 
 - Giữa các file, median V2 lệch nhau tới 1,38 lần và median V1 tới 1,64 lần. Chênh lệch nhỏ hơn mức này giữa hai file khác nhau chưa đủ để kết luận.
 - Kết luận Static hơn Dynamic (3,9 lần) và chunk 8 hơn chunk 1 (4,7 lần) ở N = 10^8 vượt xa mức dao động này.
