@@ -1,9 +1,8 @@
-
 #ifndef SIEVE_COMMON_HPP
 #define SIEVE_COMMON_HPP
 
-#include <cstdint>
 #include <cstddef>
+#include <cstdint>
 #include <vector>
 
 namespace sieve {
@@ -40,8 +39,14 @@ struct SieveConfig {
 
     SchedulePolicy schedule = SchedulePolicy::Static;
 
-    // Chunk size dành riêng cho V2
+    // Chunk size dành riêng cho V2 (legacy)
     int v2_mark_chunk_size = 1;
+
+    // Số block mục tiêu trên mỗi thread dành riêng cho V2-domain
+    std::size_t v2_domain_blocks_per_thread = 4;
+
+    // Số block mỗi lần dispatch khi lập lịch OpenMP cho V2-domain
+    int v2_domain_chunk_blocks = 1;
 
     // Chunk size dành riêng cho V3-P
     int v3_segment_chunk_size = 1;
