@@ -328,6 +328,7 @@ def validate_metadata(
         "cxx_standard",
         "build_type",
         "openmp_runtime",
+        "openmp_runtime_version",
         "omp_num_threads_env",
         "omp_dynamic_env",
         "requested_threads",
