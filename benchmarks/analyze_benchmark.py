@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import json
 from pathlib import Path
+import re
 import sys
 
 import matplotlib
@@ -464,7 +465,7 @@ def main():
         missing_metadata = required_metadata - set(metadata)
         if missing_metadata:
             raise ValueError(f"Metadata JSON missing fields: {sorted(missing_metadata)}")
-        if not isinstance(metadata["executable_sha256"], str) or not __import__("re").fullmatch(
+        if not isinstance(metadata["executable_sha256"], str) or not re.fullmatch(
             r"[0-9a-f]{64}", metadata["executable_sha256"]
         ):
             raise ValueError("Metadata executable_sha256 must be 64 lowercase hexadecimal characters.")
