@@ -87,6 +87,30 @@ def main() -> int:
                 raise RuntimeError(
                     "V1 vs V2 must not report Parallel Speedup/Efficiency."
                 )
+
+            invalid_compute_pairs = {
+                "V1 vs V2",
+                "V1 vs V2-Domain",
+                "V1 vs V3-S",
+                "V1 vs V3-P",
+            }
+            for pair in invalid_compute_pairs:
+                rows = speedups[speedups["pair"] == pair]
+                if rows.empty:
+                    raise RuntimeError(f"Analyzer omitted {pair}.")
+                if rows[["compute_ratio", "paired_compute_ratio_median",
+                         "paired_compute_ratio_iqr"]].notna().any().any():
+                    raise RuntimeError(
+                        f"{pair} has incompatible Init/Compute boundaries; "
+                        "Compute ratios must be null."
+                    )
+                if rows["total_ratio"].isna().any():
+                    raise RuntimeError(f"{pair} must retain end-to-end total_ratio.")
+
+            for pair in invalid_compute_pairs:
+                token = pair.replace(" ", "_")
+                if list((root / "analysis").glob(f"compute_ratio_{token}_*.png")):
+                    raise RuntimeError(f"Analyzer generated an invalid Compute ratio chart for {pair}.")
     return 0
 
 
