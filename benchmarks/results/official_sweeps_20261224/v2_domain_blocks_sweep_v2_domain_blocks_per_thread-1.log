@@ -1,0 +1,915 @@
+COMMAND: D:\20261\tính toán song song\parallel-segmented-sieve\build\release\sieve_benchmark.exe benchmark_tmp_e01c575334c542df963ac737f52e6032.csv 12 32768 static 1 1 1 1
+
+STDOUT:
+
+====================================
+Benchmark voi N = 1000000
+====================================
+So luong prime tham chieu: 78498
+
+Cap so sanh: V1 vs V2
+  V1 <-> V2
+  Lan 1 - V1 (First) [actual/requested threads: 1/12]: Init = 0.1343 ms, Compute = 1.8968 ms, Total = 2.0328 ms
+  Lan 1 - V2 (Second) [actual/requested threads: 12/12]: Init = 0.0209 ms, Compute = 30.819 ms, Total = 30.8457 ms
+  Lan 2 - V2 (First) [actual/requested threads: 12/12]: Init = 0.0628 ms, Compute = 24.0762 ms, Total = 24.1441 ms
+  Lan 2 - V1 (Second) [actual/requested threads: 1/12]: Init = 0.0412 ms, Compute = 2.4054 ms, Total = 2.4496 ms
+  Lan 3 - V1 (First) [actual/requested threads: 1/12]: Init = 0.0129 ms, Compute = 1.5901 ms, Total = 1.604 ms
+  Lan 3 - V2 (Second) [actual/requested threads: 12/12]: Init = 0.128 ms, Compute = 31.6781 ms, Total = 31.8109 ms
+  Lan 4 - V2 (First) [actual/requested threads: 12/12]: Init = 0.0349 ms, Compute = 22.0584 ms, Total = 22.0962 ms
+  Lan 4 - V1 (Second) [actual/requested threads: 1/12]: Init = 0.0201 ms, Compute = 1.6316 ms, Total = 1.6524 ms
+  Lan 5 - V1 (First) [actual/requested threads: 1/12]: Init = 0.0081 ms, Compute = 1.5554 ms, Total = 1.5643 ms
+  Lan 5 - V2 (Second) [actual/requested threads: 12/12]: Init = 0.0135 ms, Compute = 15.4688 ms, Total = 15.486 ms
+  Lan 6 - V2 (First) [actual/requested threads: 12/12]: Init = 0.0244 ms, Compute = 16.3152 ms, Total = 16.3422 ms
+  Lan 6 - V1 (Second) [actual/requested threads: 1/12]: Init = 0.0172 ms, Compute = 1.5783 ms, Total = 1.5964 ms
+  Lan 7 - V1 (First) [actual/requested threads: 1/12]: Init = 0.0095 ms, Compute = 1.5921 ms, Total = 1.602 ms
+  Lan 7 - V2 (Second) [actual/requested threads: 12/12]: Init = 0.0147 ms, Compute = 15.9799 ms, Total = 16.0003 ms
+  Lan 8 - V2 (First) [actual/requested threads: 12/12]: Init = 0.0377 ms, Compute = 15.9436 ms, Total = 15.9837 ms
+  Lan 8 - V1 (Second) [actual/requested threads: 1/12]: Init = 0.015 ms, Compute = 1.6623 ms, Total = 1.6779 ms
+  Lan 9 - V1 (First) [actual/requested threads: 1/12]: Init = 0.0086 ms, Compute = 1.638 ms, Total = 1.6469 ms
+  Lan 9 - V2 (Second) [actual/requested threads: 12/12]: Init = 0.0141 ms, Compute = 15.4858 ms, Total = 15.5036 ms
+  Lan 10 - V2 (First) [actual/requested threads: 12/12]: Init = 0.032 ms, Compute = 15.7739 ms, Total = 15.8098 ms
+  Lan 10 - V1 (Second) [actual/requested threads: 1/12]: Init = 0.0345 ms, Compute = 2.4584 ms, Total = 2.4951 ms
+  Lan 11 - V1 (First) [actual/requested threads: 1/12]: Init = 0.0106 ms, Compute = 1.6873 ms, Total = 1.6984 ms
+  Lan 11 - V2 (Second) [actual/requested threads: 12/12]: Init = 0.0149 ms, Compute = 16.3233 ms, Total = 16.3426 ms
+  Lan 12 - V2 (First) [actual/requested threads: 12/12]: Init = 0.0325 ms, Compute = 16.3014 ms, Total = 16.3408 ms
+  Lan 12 - V1 (Second) [actual/requested threads: 1/12]: Init = 0.0319 ms, Compute = 2.3053 ms, Total = 2.3406 ms
+  Lan 13 - V1 (First) [actual/requested threads: 1/12]: Init = 0.0093 ms, Compute = 1.6876 ms, Total = 1.6974 ms
+  Lan 13 - V2 (Second) [actual/requested threads: 12/12]: Init = 0.0166 ms, Compute = 16.255 ms, Total = 16.2743 ms
+  Lan 14 - V2 (First) [actual/requested threads: 12/12]: Init = 0.022 ms, Compute = 16.5548 ms, Total = 16.5788 ms
+  Lan 14 - V1 (Second) [actual/requested threads: 1/12]: Init = 0.0198 ms, Compute = 1.7342 ms, Total = 1.7549 ms
+  Lan 15 - V1 (First) [actual/requested threads: 1/12]: Init = 0.0091 ms, Compute = 1.7217 ms, Total = 1.7313 ms
+  Lan 15 - V2 (Second) [actual/requested threads: 12/12]: Init = 0.0145 ms, Compute = 16.7566 ms, Total = 16.7741 ms
+
+Cap so sanh: V1 vs V2-Domain
+  V1 <-> V2-Domain
+  Lan 1 - V1 (First) [actual/requested threads: 1/12]: Init = 0.0183 ms, Compute = 1.7351 ms, Total = 1.7543 ms
+  Lan 1 - V2-Domain (Second) [actual/requested threads: 12/12]: Init = 0.0155 ms, Compute = 0.3209 ms, Total = 0.3379 ms
+  Lan 2 - V2-Domain (First) [actual/requested threads: 12/12]: Init = 0.0246 ms, Compute = 0.3386 ms, Total = 0.3655 ms
+  Lan 2 - V1 (Second) [actual/requested threads: 1/12]: Init = 0.1268 ms, Compute = 1.7328 ms, Total = 1.8603 ms
+  Lan 3 - V1 (First) [actual/requested threads: 1/12]: Init = 0.01 ms, Compute = 1.7755 ms, Total = 1.7861 ms
+  Lan 3 - V2-Domain (Second) [actual/requested threads: 12/12]: Init = 0.0156 ms, Compute = 0.4246 ms, Total = 0.4415 ms
+  Lan 4 - V2-Domain (First) [actual/requested threads: 12/12]: Init = 0.023 ms, Compute = 0.4962 ms, Total = 0.5214 ms
+  Lan 4 - V1 (Second) [actual/requested threads: 1/12]: Init = 0.0174 ms, Compute = 1.7594 ms, Total = 1.778 ms
+  Lan 5 - V1 (First) [actual/requested threads: 1/12]: Init = 0.0092 ms, Compute = 1.7686 ms, Total = 1.7783 ms
+  Lan 5 - V2-Domain (Second) [actual/requested threads: 12/12]: Init = 0.0156 ms, Compute = 0.3912 ms, Total = 0.4078 ms
+  Lan 6 - V2-Domain (First) [actual/requested threads: 12/12]: Init = 0.0232 ms, Compute = 0.3202 ms, Total = 0.3451 ms
+  Lan 6 - V1 (Second) [actual/requested threads: 1/12]: Init = 0.0194 ms, Compute = 1.8277 ms, Total = 1.8477 ms
+  Lan 7 - V1 (First) [actual/requested threads: 1/12]: Init = 0.0094 ms, Compute = 1.7812 ms, Total = 1.7912 ms
+  Lan 7 - V2-Domain (Second) [actual/requested threads: 12/12]: Init = 0.0165 ms, Compute = 0.3313 ms, Total = 0.3488 ms
+  Lan 8 - V2-Domain (First) [actual/requested threads: 12/12]: Init = 0.0286 ms, Compute = 0.3351 ms, Total = 0.3672 ms
+  Lan 8 - V1 (Second) [actual/requested threads: 1/12]: Init = 0.0364 ms, Compute = 2.405 ms, Total = 2.443 ms
+  Lan 9 - V1 (First) [actual/requested threads: 1/12]: Init = 0.0179 ms, Compute = 1.7858 ms, Total = 1.8044 ms
+  Lan 9 - V2-Domain (Second) [actual/requested threads: 12/12]: Init = 0.0149 ms, Compute = 0.3499 ms, Total = 0.3659 ms
+  Lan 10 - V2-Domain (First) [actual/requested threads: 12/12]: Init = 0.0216 ms, Compute = 0.3897 ms, Total = 0.4122 ms
+  Lan 10 - V1 (Second) [actual/requested threads: 1/12]: Init = 0.0215 ms, Compute = 1.8036 ms, Total = 1.8266 ms
+  Lan 11 - V1 (First) [actual/requested threads: 1/12]: Init = 0.0095 ms, Compute = 2.0451 ms, Total = 2.0558 ms
+  Lan 11 - V2-Domain (Second) [actual/requested threads: 12/12]: Init = 0.0151 ms, Compute = 0.4118 ms, Total = 0.4283 ms
+  Lan 12 - V2-Domain (First) [actual/requested threads: 12/12]: Init = 0.0216 ms, Compute = 0.3748 ms, Total = 0.4028 ms
+  Lan 12 - V1 (Second) [actual/requested threads: 1/12]: Init = 0.0586 ms, Compute = 2.6999 ms, Total = 2.7615 ms
+  Lan 13 - V1 (First) [actual/requested threads: 1/12]: Init = 0.0118 ms, Compute = 1.7401 ms, Total = 1.7532 ms
+  Lan 13 - V2-Domain (Second) [actual/requested threads: 12/12]: Init = 0.0163 ms, Compute = 0.4075 ms, Total = 0.4255 ms
+  Lan 14 - V2-Domain (First) [actual/requested threads: 12/12]: Init = 0.03 ms, Compute = 0.327 ms, Total = 0.3577 ms
+  Lan 14 - V1 (Second) [actual/requested threads: 1/12]: Init = 0.0188 ms, Compute = 1.8623 ms, Total = 1.8826 ms
+  Lan 15 - V1 (First) [actual/requested threads: 1/12]: Init = 0.0099 ms, Compute = 1.7299 ms, Total = 1.7407 ms
+  Lan 15 - V2-Domain (Second) [actual/requested threads: 12/12]: Init = 0.0148 ms, Compute = 0.4254 ms, Total = 0.442 ms
+
+Cap so sanh: V2 vs V2-Domain
+  V2 <-> V2-Domain
+  Lan 1 - V2 (First) [actual/requested threads: 12/12]: Init = 0.0279 ms, Compute = 27.5961 ms, Total = 27.6271 ms
+  Lan 1 - V2-Domain (Second) [actual/requested threads: 12/12]: Init = 0.0268 ms, Compute = 0.4421 ms, Total = 0.4767 ms
+  Lan 2 - V2-Domain (First) [actual/requested threads: 12/12]: Init = 0.0775 ms, Compute = 0.6428 ms, Total = 0.7268 ms
+  Lan 2 - V2 (Second) [actual/requested threads: 12/12]: Init = 0.0649 ms, Compute = 21.5608 ms, Total = 21.6289 ms
+  Lan 3 - V2 (First) [actual/requested threads: 12/12]: Init = 0.0209 ms, Compute = 18.5542 ms, Total = 18.5774 ms
+  Lan 3 - V2-Domain (Second) [actual/requested threads: 12/12]: Init = 0.1291 ms, Compute = 0.3574 ms, Total = 0.49 ms
+  Lan 4 - V2-Domain (First) [actual/requested threads: 12/12]: Init = 0.0368 ms, Compute = 0.3287 ms, Total = 0.367 ms
+  Lan 4 - V2 (Second) [actual/requested threads: 12/12]: Init = 0.0292 ms, Compute = 16.5934 ms, Total = 16.624 ms
+  Lan 5 - V2 (First) [actual/requested threads: 12/12]: Init = 0.0241 ms, Compute = 17.1923 ms, Total = 17.219 ms
+  Lan 5 - V2-Domain (Second) [actual/requested threads: 12/12]: Init = 0.0278 ms, Compute = 0.337 ms, Total = 0.3703 ms
+  Lan 6 - V2-Domain (First) [actual/requested threads: 12/12]: Init = 0.038 ms, Compute = 0.3473 ms, Total = 0.3868 ms
+  Lan 6 - V2 (Second) [actual/requested threads: 12/12]: Init = 0.0233 ms, Compute = 16.1258 ms, Total = 16.1523 ms
+  Lan 7 - V2 (First) [actual/requested threads: 12/12]: Init = 0.0332 ms, Compute = 16.6739 ms, Total = 16.7115 ms
+  Lan 7 - V2-Domain (Second) [actual/requested threads: 12/12]: Init = 0.0343 ms, Compute = 0.3467 ms, Total = 0.3852 ms
+  Lan 8 - V2-Domain (First) [actual/requested threads: 12/12]: Init = 0.0359 ms, Compute = 0.4225 ms, Total = 0.4611 ms
+  Lan 8 - V2 (Second) [actual/requested threads: 12/12]: Init = 0.0369 ms, Compute = 15.6743 ms, Total = 15.7136 ms
+  Lan 9 - V2 (First) [actual/requested threads: 12/12]: Init = 0.024 ms, Compute = 16.3435 ms, Total = 16.3705 ms
+  Lan 9 - V2-Domain (Second) [actual/requested threads: 12/12]: Init = 0.0346 ms, Compute = 0.3559 ms, Total = 0.3954 ms
+  Lan 10 - V2-Domain (First) [actual/requested threads: 12/12]: Init = 0.0375 ms, Compute = 0.3638 ms, Total = 0.4052 ms
+  Lan 10 - V2 (Second) [actual/requested threads: 12/12]: Init = 0.0351 ms, Compute = 16.6336 ms, Total = 16.6728 ms
+  Lan 11 - V2 (First) [actual/requested threads: 12/12]: Init = 0.0381 ms, Compute = 16.0731 ms, Total = 16.1141 ms
+  Lan 11 - V2-Domain (Second) [actual/requested threads: 12/12]: Init = 0.0334 ms, Compute = 0.3005 ms, Total = 0.3367 ms
+  Lan 12 - V2-Domain (First) [actual/requested threads: 12/12]: Init = 0.0243 ms, Compute = 0.3968 ms, Total = 0.4226 ms
+  Lan 12 - V2 (Second) [actual/requested threads: 12/12]: Init = 0.0238 ms, Compute = 16.2858 ms, Total = 16.3146 ms
+  Lan 13 - V2 (First) [actual/requested threads: 12/12]: Init = 0.0331 ms, Compute = 16.1512 ms, Total = 16.1878 ms
+  Lan 13 - V2-Domain (Second) [actual/requested threads: 12/12]: Init = 0.0342 ms, Compute = 0.294 ms, Total = 0.3327 ms
+  Lan 14 - V2-Domain (First) [actual/requested threads: 12/12]: Init = 0.0354 ms, Compute = 0.4226 ms, Total = 0.462 ms
+  Lan 14 - V2 (Second) [actual/requested threads: 12/12]: Init = 0.0367 ms, Compute = 17.9657 ms, Total = 18.0064 ms
+  Lan 15 - V2 (First) [actual/requested threads: 12/12]: Init = 0.0335 ms, Compute = 18.869 ms, Total = 18.9066 ms
+  Lan 15 - V2-Domain (Second) [actual/requested threads: 12/12]: Init = 0.0434 ms, Compute = 0.4421 ms, Total = 0.4891 ms
+
+Cap so sanh: V1 vs V3-S
+  V1 <-> V3-S
+  Lan 1 - V1 (First) [actual/requested threads: 1/12]: Init = 0.0277 ms, Compute = 2.3982 ms, Total = 2.4296 ms
+  Lan 1 - V3-S (Second) [actual/requested threads: 1/12]: Init = 0.0058 ms, Compute = 0.7643 ms, Total = 0.7714 ms
+  Lan 2 - V3-S (First) [actual/requested threads: 1/12]: Init = 0.0037 ms, Compute = 0.7263 ms, Total = 0.7305 ms
+  Lan 2 - V1 (Second) [actual/requested threads: 1/12]: Init = 0.1314 ms, Compute = 1.9181 ms, Total = 2.0506 ms
+  Lan 3 - V1 (First) [actual/requested threads: 1/12]: Init = 0.0141 ms, Compute = 1.9192 ms, Total = 1.9344 ms
+  Lan 3 - V3-S (Second) [actual/requested threads: 1/12]: Init = 0.004 ms, Compute = 0.7723 ms, Total = 0.7771 ms
+  Lan 4 - V3-S (First) [actual/requested threads: 1/12]: Init = 0.0026 ms, Compute = 0.7349 ms, Total = 0.7381 ms
+  Lan 4 - V1 (Second) [actual/requested threads: 1/12]: Init = 0.1347 ms, Compute = 1.9221 ms, Total = 2.0578 ms
+  Lan 5 - V1 (First) [actual/requested threads: 1/12]: Init = 0.0102 ms, Compute = 1.9201 ms, Total = 1.931 ms
+  Lan 5 - V3-S (Second) [actual/requested threads: 1/12]: Init = 0.0029 ms, Compute = 0.765 ms, Total = 0.7684 ms
+  Lan 6 - V3-S (First) [actual/requested threads: 1/12]: Init = 0.0033 ms, Compute = 0.6837 ms, Total = 0.6873 ms
+  Lan 6 - V1 (Second) [actual/requested threads: 1/12]: Init = 0.1231 ms, Compute = 1.8929 ms, Total = 2.0165 ms
+  Lan 7 - V1 (First) [actual/requested threads: 1/12]: Init = 0.0098 ms, Compute = 1.8476 ms, Total = 1.8579 ms
+  Lan 7 - V3-S (Second) [actual/requested threads: 1/12]: Init = 0.0026 ms, Compute = 0.7462 ms, Total = 0.7494 ms
+  Lan 8 - V3-S (First) [actual/requested threads: 1/12]: Init = 0.0026 ms, Compute = 0.6901 ms, Total = 0.6931 ms
+  Lan 8 - V1 (Second) [actual/requested threads: 1/12]: Init = 0.1261 ms, Compute = 1.879 ms, Total = 2.0056 ms
+  Lan 9 - V1 (First) [actual/requested threads: 1/12]: Init = 0.0098 ms, Compute = 1.8524 ms, Total = 1.8626 ms
+  Lan 9 - V3-S (Second) [actual/requested threads: 1/12]: Init = 0.0026 ms, Compute = 0.7625 ms, Total = 0.7655 ms
+  Lan 10 - V3-S (First) [actual/requested threads: 1/12]: Init = 0.0024 ms, Compute = 0.738 ms, Total = 0.7408 ms
+  Lan 10 - V1 (Second) [actual/requested threads: 1/12]: Init = 0.1553 ms, Compute = 1.8521 ms, Total = 2.0079 ms
+  Lan 11 - V1 (First) [actual/requested threads: 1/12]: Init = 0.0097 ms, Compute = 1.8473 ms, Total = 1.8575 ms
+  Lan 11 - V3-S (Second) [actual/requested threads: 1/12]: Init = 0.0027 ms, Compute = 0.7415 ms, Total = 0.7446 ms
+  Lan 12 - V3-S (First) [actual/requested threads: 1/12]: Init = 0.0023 ms, Compute = 0.6982 ms, Total = 0.7009 ms
+  Lan 12 - V1 (Second) [actual/requested threads: 1/12]: Init = 0.1332 ms, Compute = 1.8455 ms, Total = 1.9791 ms
+  Lan 13 - V1 (First) [actual/requested threads: 1/12]: Init = 0.0098 ms, Compute = 1.8216 ms, Total = 1.8318 ms
+  Lan 13 - V3-S (Second) [actual/requested threads: 1/12]: Init = 0.0022 ms, Compute = 0.7442 ms, Total = 0.747 ms
+  Lan 14 - V3-S (First) [actual/requested threads: 1/12]: Init = 0.0022 ms, Compute = 0.7099 ms, Total = 0.7125 ms
+  Lan 14 - V1 (Second) [actual/requested threads: 1/12]: Init = 0.1325 ms, Compute = 1.8498 ms, Total = 1.9833 ms
+  Lan 15 - V1 (First) [actual/requested threads: 1/12]: Init = 0.0098 ms, Compute = 1.7679 ms, Total = 1.7781 ms
+  Lan 15 - V3-S (Second) [actual/requested threads: 1/12]: Init = 0.0021 ms, Compute = 0.7487 ms, Total = 0.7512 ms
+
+Cap so sanh: V3-S vs V3-P
+  V3-S <-> V3-P
+  Lan 1 - V3-S (First) [actual/requested threads: 1/12]: Init = 0.0022 ms, Compute = 0.7229 ms, Total = 0.7254 ms
+  Lan 1 - V3-P (Second) [actual/requested threads: 12/12]: Init = 0.002 ms, Compute = 0.6884 ms, Total = 0.6914 ms
+  Lan 2 - V3-P (First) [actual/requested threads: 12/12]: Init = 0.0029 ms, Compute = 0.5837 ms, Total = 0.5883 ms
+  Lan 2 - V3-S (Second) [actual/requested threads: 1/12]: Init = 0.0055 ms, Compute = 0.7157 ms, Total = 0.7217 ms
+  Lan 3 - V3-S (First) [actual/requested threads: 1/12]: Init = 0.0031 ms, Compute = 0.7267 ms, Total = 0.7303 ms
+  Lan 3 - V3-P (Second) [actual/requested threads: 12/12]: Init = 0.0026 ms, Compute = 0.579 ms, Total = 0.5825 ms
+  Lan 4 - V3-P (First) [actual/requested threads: 12/12]: Init = 0.003 ms, Compute = 0.5201 ms, Total = 0.5256 ms
+  Lan 4 - V3-S (Second) [actual/requested threads: 1/12]: Init = 0.006 ms, Compute = 1.1827 ms, Total = 1.1897 ms
+  Lan 5 - V3-S (First) [actual/requested threads: 1/12]: Init = 0.005 ms, Compute = 0.9534 ms, Total = 0.9592 ms
+  Lan 5 - V3-P (Second) [actual/requested threads: 12/12]: Init = 0.0038 ms, Compute = 0.7267 ms, Total = 0.7313 ms
+  Lan 6 - V3-P (First) [actual/requested threads: 12/12]: Init = 0.0028 ms, Compute = 0.6385 ms, Total = 0.6422 ms
+  Lan 6 - V3-S (Second) [actual/requested threads: 1/12]: Init = 0.0032 ms, Compute = 0.7068 ms, Total = 0.7105 ms
+  Lan 7 - V3-S (First) [actual/requested threads: 1/12]: Init = 0.0028 ms, Compute = 0.7078 ms, Total = 0.7113 ms
+  Lan 7 - V3-P (Second) [actual/requested threads: 12/12]: Init = 0.0023 ms, Compute = 0.5188 ms, Total = 0.5221 ms
+  Lan 8 - V3-P (First) [actual/requested threads: 12/12]: Init = 0.0025 ms, Compute = 0.4361 ms, Total = 0.4394 ms
+  Lan 8 - V3-S (Second) [actual/requested threads: 1/12]: Init = 0.0025 ms, Compute = 0.6789 ms, Total = 0.6818 ms
+  Lan 9 - V3-S (First) [actual/requested threads: 1/12]: Init = 0.0021 ms, Compute = 0.6641 ms, Total = 0.6668 ms
+  Lan 9 - V3-P (Second) [actual/requested threads: 12/12]: Init = 0.0021 ms, Compute = 0.5049 ms, Total = 0.5079 ms
+  Lan 10 - V3-P (First) [actual/requested threads: 12/12]: Init = 0.0038 ms, Compute = 0.6572 ms, Total = 0.662 ms
+  Lan 10 - V3-S (Second) [actual/requested threads: 1/12]: Init = 0.0029 ms, Compute = 0.6747 ms, Total = 0.6782 ms
+  Lan 11 - V3-S (First) [actual/requested threads: 1/12]: Init = 0.002 ms, Compute = 0.659 ms, Total = 0.6614 ms
+  Lan 11 - V3-P (Second) [actual/requested threads: 12/12]: Init = 0.0019 ms, Compute = 0.5379 ms, Total = 0.5405 ms
+  Lan 12 - V3-P (First) [actual/requested threads: 12/12]: Init = 0.002 ms, Compute = 0.5419 ms, Total = 0.5449 ms
+  Lan 12 - V3-S (Second) [actual/requested threads: 1/12]: Init = 0.0034 ms, Compute = 0.6733 ms, Total = 0.6772 ms
+  Lan 13 - V3-S (First) [actual/requested threads: 1/12]: Init = 0.0028 ms, Compute = 0.6823 ms, Total = 0.6854 ms
+  Lan 13 - V3-P (Second) [actual/requested threads: 12/12]: Init = 0.0022 ms, Compute = 0.4571 ms, Total = 0.46 ms
+  Lan 14 - V3-P (First) [actual/requested threads: 12/12]: Init = 0.0024 ms, Compute = 0.4148 ms, Total = 0.4193 ms
+  Lan 14 - V3-S (Second) [actual/requested threads: 1/12]: Init = 0.0058 ms, Compute = 1.0932 ms, Total = 1.0998 ms
+  Lan 15 - V3-S (First) [actual/requested threads: 1/12]: Init = 0.0044 ms, Compute = 0.9618 ms, Total = 0.9672 ms
+  Lan 15 - V3-P (Second) [actual/requested threads: 12/12]: Init = 0.0035 ms, Compute = 0.4822 ms, Total = 0.4865 ms
+
+Cap so sanh: V1 vs V3-P
+  V1 <-> V3-P
+  Lan 1 - V1 (First) [actual/requested threads: 1/12]: Init = 0.1323 ms, Compute = 1.7897 ms, Total = 1.9228 ms
+  Lan 1 - V3-P (Second) [actual/requested threads: 12/12]: Init = 0.0025 ms, Compute = 0.6382 ms, Total = 0.6418 ms
+  Lan 2 - V3-P (First) [actual/requested threads: 12/12]: Init = 0.0042 ms, Compute = 0.4652 ms, Total = 0.4703 ms
+  Lan 2 - V1 (Second) [actual/requested threads: 1/12]: Init = 0.1292 ms, Compute = 1.7916 ms, Total = 1.9213 ms
+  Lan 3 - V1 (First) [actual/requested threads: 1/12]: Init = 0.0095 ms, Compute = 1.7832 ms, Total = 1.793 ms
+  Lan 3 - V3-P (Second) [actual/requested threads: 12/12]: Init = 0.0037 ms, Compute = 0.5414 ms, Total = 0.546 ms
+  Lan 4 - V3-P (First) [actual/requested threads: 12/12]: Init = 0.0027 ms, Compute = 0.4638 ms, Total = 0.4684 ms
+  Lan 4 - V1 (Second) [actual/requested threads: 1/12]: Init = 0.1618 ms, Compute = 2.3513 ms, Total = 2.5147 ms
+  Lan 5 - V1 (First) [actual/requested threads: 1/12]: Init = 0.0524 ms, Compute = 1.7872 ms, Total = 1.8401 ms
+  Lan 5 - V3-P (Second) [actual/requested threads: 12/12]: Init = 0.0027 ms, Compute = 0.5607 ms, Total = 0.5645 ms
+  Lan 6 - V3-P (First) [actual/requested threads: 12/12]: Init = 0.0034 ms, Compute = 0.5449 ms, Total = 0.5491 ms
+  Lan 6 - V1 (Second) [actual/requested threads: 1/12]: Init = 0.1456 ms, Compute = 1.8013 ms, Total = 1.9476 ms
+  Lan 7 - V1 (First) [actual/requested threads: 1/12]: Init = 0.0096 ms, Compute = 1.8204 ms, Total = 1.8807 ms
+  Lan 7 - V3-P (Second) [actual/requested threads: 12/12]: Init = 0.0041 ms, Compute = 0.6195 ms, Total = 0.6256 ms
+  Lan 8 - V3-P (First) [actual/requested threads: 12/12]: Init = 0.0055 ms, Compute = 0.4829 ms, Total = 0.4896 ms
+  Lan 8 - V1 (Second) [actual/requested threads: 1/12]: Init = 0.1339 ms, Compute = 1.7277 ms, Total = 1.8621 ms
+  Lan 9 - V1 (First) [actual/requested threads: 1/12]: Init = 0.0092 ms, Compute = 1.7041 ms, Total = 1.7137 ms
+  Lan 9 - V3-P (Second) [actual/requested threads: 12/12]: Init = 0.0038 ms, Compute = 0.5166 ms, Total = 0.5214 ms
+  Lan 10 - V3-P (First) [actual/requested threads: 12/12]: Init = 0.0027 ms, Compute = 0.397 ms, Total = 0.4005 ms
+  Lan 10 - V1 (Second) [actual/requested threads: 1/12]: Init = 0.1239 ms, Compute = 1.8021 ms, Total = 1.9264 ms
+  Lan 11 - V1 (First) [actual/requested threads: 1/12]: Init = 0.0097 ms, Compute = 1.7592 ms, Total = 1.7694 ms
+  Lan 11 - V3-P (Second) [actual/requested threads: 12/12]: Init = 0.0033 ms, Compute = 0.564 ms, Total = 0.5683 ms
+  Lan 12 - V3-P (First) [actual/requested threads: 12/12]: Init = 0.0025 ms, Compute = 0.4837 ms, Total = 0.4872 ms
+  Lan 12 - V1 (Second) [actual/requested threads: 1/12]: Init = 0.1282 ms, Compute = 1.8346 ms, Total = 1.9641 ms
+  Lan 13 - V1 (First) [actual/requested threads: 1/12]: Init = 0.0113 ms, Compute = 1.7366 ms, Total = 1.8065 ms
+  Lan 13 - V3-P (Second) [actual/requested threads: 12/12]: Init = 0.0037 ms, Compute = 0.658 ms, Total = 0.6705 ms
+  Lan 14 - V3-P (First) [actual/requested threads: 12/12]: Init = 0.0031 ms, Compute = 0.6364 ms, Total = 0.6405 ms
+  Lan 14 - V1 (Second) [actual/requested threads: 1/12]: Init = 0.1295 ms, Compute = 1.7332 ms, Total = 1.8633 ms
+  Lan 15 - V1 (First) [actual/requested threads: 1/12]: Init = 0.0094 ms, Compute = 1.7257 ms, Total = 1.7356 ms
+  Lan 15 - V3-P (Second) [actual/requested threads: 12/12]: Init = 0.0029 ms, Compute = 0.7416 ms, Total = 0.7454 ms
+
+Cap so sanh: Cache-S vs Cache-P
+  Cache-S <-> Cache-P
+  Lan 1 - Cache-S (First) [actual/requested threads: 1/12]: Init = 0.0024 ms, Compute = 0.4969 ms, Total = 0.5 ms
+  Lan 1 - Cache-P (Second) [actual/requested threads: 12/12]: Init = 0.0025 ms, Compute = 0.4756 ms, Total = 0.5576 ms
+  Lan 2 - Cache-P (First) [actual/requested threads: 12/12]: Init = 0.0025 ms, Compute = 0.5939 ms, Total = 0.6713 ms
+  Lan 2 - Cache-S (Second) [actual/requested threads: 1/12]: Init = 0.0026 ms, Compute = 0.4992 ms, Total = 0.5024 ms
+  Lan 3 - Cache-S (First) [actual/requested threads: 1/12]: Init = 0.0019 ms, Compute = 0.481 ms, Total = 0.4832 ms
+  Lan 3 - Cache-P (Second) [actual/requested threads: 12/12]: Init = 0.002 ms, Compute = 0.48 ms, Total = 0.5654 ms
+  Lan 4 - Cache-P (First) [actual/requested threads: 12/12]: Init = 0.0021 ms, Compute = 0.5036 ms, Total = 0.5713 ms
+  Lan 4 - Cache-S (Second) [actual/requested threads: 1/12]: Init = 0.0019 ms, Compute = 0.4924 ms, Total = 0.4948 ms
+  Lan 5 - Cache-S (First) [actual/requested threads: 1/12]: Init = 0.0017 ms, Compute = 0.4779 ms, Total = 0.48 ms
+  Lan 5 - Cache-P (Second) [actual/requested threads: 12/12]: Init = 0.002 ms, Compute = 0.5089 ms, Total = 0.5756 ms
+  Lan 6 - Cache-P (First) [actual/requested threads: 12/12]: Init = 0.0018 ms, Compute = 0.4887 ms, Total = 0.5713 ms
+  Lan 6 - Cache-S (Second) [actual/requested threads: 1/12]: Init = 0.0017 ms, Compute = 0.491 ms, Total = 0.4932 ms
+  Lan 7 - Cache-S (First) [actual/requested threads: 1/12]: Init = 0.0015 ms, Compute = 0.4778 ms, Total = 0.4797 ms
+  Lan 7 - Cache-P (Second) [actual/requested threads: 12/12]: Init = 0.0018 ms, Compute = 0.4795 ms, Total = 0.582 ms
+  Lan 8 - Cache-P (First) [actual/requested threads: 12/12]: Init = 0.0045 ms, Compute = 0.5274 ms, Total = 0.6145 ms
+  Lan 8 - Cache-S (Second) [actual/requested threads: 1/12]: Init = 0.0035 ms, Compute = 0.756 ms, Total = 0.7603 ms
+  Lan 9 - Cache-S (First) [actual/requested threads: 1/12]: Init = 0.0028 ms, Compute = 0.7179 ms, Total = 0.7212 ms
+  Lan 9 - Cache-P (Second) [actual/requested threads: 12/12]: Init = 0.0025 ms, Compute = 0.5057 ms, Total = 0.5772 ms
+  Lan 10 - Cache-P (First) [actual/requested threads: 12/12]: Init = 0.0027 ms, Compute = 0.5116 ms, Total = 0.5807 ms
+  Lan 10 - Cache-S (Second) [actual/requested threads: 1/12]: Init = 0.0021 ms, Compute = 0.4896 ms, Total = 0.4921 ms
+  Lan 11 - Cache-S (First) [actual/requested threads: 1/12]: Init = 0.0018 ms, Compute = 0.4828 ms, Total = 0.485 ms
+  Lan 11 - Cache-P (Second) [actual/requested threads: 12/12]: Init = 0.002 ms, Compute = 0.5035 ms, Total = 0.5858 ms
+  Lan 12 - Cache-P (First) [actual/requested threads: 12/12]: Init = 0.0025 ms, Compute = 0.486 ms, Total = 0.5655 ms
+  Lan 12 - Cache-S (Second) [actual/requested threads: 1/12]: Init = 0.0019 ms, Compute = 0.493 ms, Total = 0.4953 ms
+  Lan 13 - Cache-S (First) [actual/requested threads: 1/12]: Init = 0.0016 ms, Compute = 0.481 ms, Total = 0.4832 ms
+  Lan 13 - Cache-P (Second) [actual/requested threads: 12/12]: Init = 0.0016 ms, Compute = 0.502 ms, Total = 0.5841 ms
+  Lan 14 - Cache-P (First) [actual/requested threads: 12/12]: Init = 0.003 ms, Compute = 0.4545 ms, Total = 0.5324 ms
+  Lan 14 - Cache-S (Second) [actual/requested threads: 1/12]: Init = 0.0023 ms, Compute = 0.4909 ms, Total = 0.4938 ms
+  Lan 15 - Cache-S (First) [actual/requested threads: 1/12]: Init = 0.0019 ms, Compute = 0.4795 ms, Total = 0.4818 ms
+  Lan 15 - Cache-P (Second) [actual/requested threads: 12/12]: Init = 0.0022 ms, Compute = 0.4826 ms, Total = 0.5538 ms
+
+Cap so sanh: V3-S vs Cache-S
+  V3-S <-> Cache-S
+  Lan 1 - V3-S (First) [actual/requested threads: 1/12]: Init = 0.0023 ms, Compute = 0.5294 ms, Total = 0.5323 ms
+  Lan 1 - Cache-S (Second) [actual/requested threads: 1/12]: Init = 0.0017 ms, Compute = 0.488 ms, Total = 0.4989 ms
+  Lan 2 - Cache-S (First) [actual/requested threads: 1/12]: Init = 0.0018 ms, Compute = 0.5118 ms, Total = 0.514 ms
+  Lan 2 - V3-S (Second) [actual/requested threads: 1/12]: Init = 0.0019 ms, Compute = 0.5255 ms, Total = 0.5278 ms
+  Lan 3 - V3-S (First) [actual/requested threads: 1/12]: Init = 0.0018 ms, Compute = 0.5348 ms, Total = 0.5368 ms
+  Lan 3 - Cache-S (Second) [actual/requested threads: 1/12]: Init = 0.0016 ms, Compute = 0.5033 ms, Total = 0.5052 ms
+  Lan 4 - Cache-S (First) [actual/requested threads: 1/12]: Init = 0.0014 ms, Compute = 0.5012 ms, Total = 0.503 ms
+  Lan 4 - V3-S (Second) [actual/requested threads: 1/12]: Init = 0.0016 ms, Compute = 0.526 ms, Total = 0.528 ms
+  Lan 5 - V3-S (First) [actual/requested threads: 1/12]: Init = 0.0017 ms, Compute = 0.5213 ms, Total = 0.5233 ms
+  Lan 5 - Cache-S (Second) [actual/requested threads: 1/12]: Init = 0.0016 ms, Compute = 0.4819 ms, Total = 0.4839 ms
+  Lan 6 - Cache-S (First) [actual/requested threads: 1/12]: Init = 0.0015 ms, Compute = 0.4835 ms, Total = 0.4938 ms
+  Lan 6 - V3-S (Second) [actual/requested threads: 1/12]: Init = 0.0018 ms, Compute = 0.53 ms, Total = 0.5323 ms
+  Lan 7 - V3-S (First) [actual/requested threads: 1/12]: Init = 0.0016 ms, Compute = 0.5063 ms, Total = 0.5083 ms
+  Lan 7 - Cache-S (Second) [actual/requested threads: 1/12]: Init = 0.0016 ms, Compute = 0.5084 ms, Total = 0.5163 ms
+  Lan 8 - Cache-S (First) [actual/requested threads: 1/12]: Init = 0.0016 ms, Compute = 0.5185 ms, Total = 0.5207 ms
+  Lan 8 - V3-S (Second) [actual/requested threads: 1/12]: Init = 0.0019 ms, Compute = 0.5126 ms, Total = 0.515 ms
+  Lan 9 - V3-S (First) [actual/requested threads: 1/12]: Init = 0.0016 ms, Compute = 0.5355 ms, Total = 0.5377 ms
+  Lan 9 - Cache-S (Second) [actual/requested threads: 1/12]: Init = 0.0019 ms, Compute = 0.4792 ms, Total = 0.482 ms
+  Lan 10 - Cache-S (First) [actual/requested threads: 1/12]: Init = 0.0016 ms, Compute = 0.4867 ms, Total = 0.4895 ms
+  Lan 10 - V3-S (Second) [actual/requested threads: 1/12]: Init = 0.0018 ms, Compute = 0.5219 ms, Total = 0.5242 ms
+  Lan 11 - V3-S (First) [actual/requested threads: 1/12]: Init = 0.002 ms, Compute = 0.5186 ms, Total = 0.521 ms
+  Lan 11 - Cache-S (Second) [actual/requested threads: 1/12]: Init = 0.0016 ms, Compute = 0.4784 ms, Total = 0.4804 ms
+  Lan 12 - Cache-S (First) [actual/requested threads: 1/12]: Init = 0.0014 ms, Compute = 0.4844 ms, Total = 0.4919 ms
+  Lan 12 - V3-S (Second) [actual/requested threads: 1/12]: Init = 0.0017 ms, Compute = 0.5301 ms, Total = 0.5321 ms
+  Lan 13 - V3-S (First) [actual/requested threads: 1/12]: Init = 0.0017 ms, Compute = 0.5049 ms, Total = 0.507 ms
+  Lan 13 - Cache-S (Second) [actual/requested threads: 1/12]: Init = 0.0014 ms, Compute = 0.5149 ms, Total = 0.5225 ms
+  Lan 14 - Cache-S (First) [actual/requested threads: 1/12]: Init = 0.0015 ms, Compute = 0.4952 ms, Total = 0.4974 ms
+  Lan 14 - V3-S (Second) [actual/requested threads: 1/12]: Init = 0.0022 ms, Compute = 0.5039 ms, Total = 0.5065 ms
+  Lan 15 - V3-S (First) [actual/requested threads: 1/12]: Init = 0.0017 ms, Compute = 0.5319 ms, Total = 0.534 ms
+  Lan 15 - Cache-S (Second) [actual/requested threads: 1/12]: Init = 0.0017 ms, Compute = 0.5336 ms, Total = 0.5356 ms
+
+Cap so sanh: V3-P vs Cache-P
+  V3-P <-> Cache-P
+  Lan 1 - V3-P (First) [actual/requested threads: 12/12]: Init = 0.0017 ms, Compute = 0.6491 ms, Total = 0.6532 ms
+  Lan 1 - Cache-P (Second) [actual/requested threads: 12/12]: Init = 0.0053 ms, Compute = 0.5178 ms, Total = 0.6097 ms
+  Lan 2 - Cache-P (First) [actual/requested threads: 12/12]: Init = 0.0033 ms, Compute = 0.5396 ms, Total = 0.6189 ms
+  Lan 2 - V3-P (Second) [actual/requested threads: 12/12]: Init = 0.0039 ms, Compute = 0.4789 ms, Total = 0.4851 ms
+  Lan 3 - V3-P (First) [actual/requested threads: 12/12]: Init = 0.0058 ms, Compute = 0.4579 ms, Total = 0.4646 ms
+  Lan 3 - Cache-P (Second) [actual/requested threads: 12/12]: Init = 0.0032 ms, Compute = 0.4736 ms, Total = 0.551 ms
+  Lan 4 - Cache-P (First) [actual/requested threads: 12/12]: Init = 0.0025 ms, Compute = 0.7078 ms, Total = 0.7756 ms
+  Lan 4 - V3-P (Second) [actual/requested threads: 12/12]: Init = 0.0038 ms, Compute = 0.5611 ms, Total = 0.5666 ms
+  Lan 5 - V3-P (First) [actual/requested threads: 12/12]: Init = 0.0048 ms, Compute = 0.4704 ms, Total = 0.476 ms
+  Lan 5 - Cache-P (Second) [actual/requested threads: 12/12]: Init = 0.0025 ms, Compute = 0.4617 ms, Total = 0.5234 ms
+  Lan 6 - Cache-P (First) [actual/requested threads: 12/12]: Init = 0.0037 ms, Compute = 0.4887 ms, Total = 0.5486 ms
+  Lan 6 - V3-P (Second) [actual/requested threads: 12/12]: Init = 0.0027 ms, Compute = 0.4099 ms, Total = 0.4135 ms
+  Lan 7 - V3-P (First) [actual/requested threads: 12/12]: Init = 0.0029 ms, Compute = 0.4983 ms, Total = 0.5018 ms
+  Lan 7 - Cache-P (Second) [actual/requested threads: 12/12]: Init = 0.0023 ms, Compute = 0.4928 ms, Total = 0.5805 ms
+  Lan 8 - Cache-P (First) [actual/requested threads: 12/12]: Init = 0.0045 ms, Compute = 0.6042 ms, Total = 0.6539 ms
+  Lan 8 - V3-P (Second) [actual/requested threads: 12/12]: Init = 0.0026 ms, Compute = 0.3947 ms, Total = 0.3981 ms
+  Lan 9 - V3-P (First) [actual/requested threads: 12/12]: Init = 0.0026 ms, Compute = 0.492 ms, Total = 0.4967 ms
+  Lan 9 - Cache-P (Second) [actual/requested threads: 12/12]: Init = 0.0061 ms, Compute = 0.5375 ms, Total = 0.6104 ms
+  Lan 10 - Cache-P (First) [actual/requested threads: 12/12]: Init = 0.0055 ms, Compute = 0.6033 ms, Total = 0.6475 ms
+  Lan 10 - V3-P (Second) [actual/requested threads: 12/12]: Init = 0.0031 ms, Compute = 0.4472 ms, Total = 0.4512 ms
+  Lan 11 - V3-P (First) [actual/requested threads: 12/12]: Init = 0.0026 ms, Compute = 0.4055 ms, Total = 0.409 ms
+  Lan 11 - Cache-P (Second) [actual/requested threads: 12/12]: Init = 0.0025 ms, Compute = 0.4795 ms, Total = 0.529 ms
+  Lan 12 - Cache-P (First) [actual/requested threads: 12/12]: Init = 0.0024 ms, Compute = 0.4859 ms, Total = 0.5357 ms
+  Lan 12 - V3-P (Second) [actual/requested threads: 12/12]: Init = 0.0023 ms, Compute = 0.4789 ms, Total = 0.482 ms
+  Lan 13 - V3-P (First) [actual/requested threads: 12/12]: Init = 0.002 ms, Compute = 0.4149 ms, Total = 0.4185 ms
+  Lan 13 - Cache-P (Second) [actual/requested threads: 12/12]: Init = 0.0053 ms, Compute = 0.5824 ms, Total = 0.6458 ms
+  Lan 14 - Cache-P (First) [actual/requested threads: 12/12]: Init = 0.0038 ms, Compute = 0.623 ms, Total = 0.6794 ms
+  Lan 14 - V3-P (Second) [actual/requested threads: 12/12]: Init = 0.003 ms, Compute = 0.4433 ms, Total = 0.4474 ms
+  Lan 15 - V3-P (First) [actual/requested threads: 12/12]: Init = 0.0028 ms, Compute = 0.3948 ms, Total = 0.3984 ms
+  Lan 15 - Cache-P (Second) [actual/requested threads: 12/12]: Init = 0.0026 ms, Compute = 0.4497 ms, Total = 0.5127 ms
+
+====================================
+Benchmark voi N = 10000000
+====================================
+So luong prime tham chieu: 664579
+
+Cap so sanh: V1 vs V2
+  V1 <-> V2
+  Lan 1 - V1 (First) [actual/requested threads: 1/12]: Init = 1.0353 ms, Compute = 22.6516 ms, Total = 23.9163 ms
+  Lan 1 - V2 (Second) [actual/requested threads: 12/12]: Init = 1.0291 ms, Compute = 55.8512 ms, Total = 57.1412 ms
+  Lan 2 - V2 (First) [actual/requested threads: 12/12]: Init = 1.1543 ms, Compute = 55.7446 ms, Total = 57.1437 ms
+  Lan 2 - V1 (Second) [actual/requested threads: 1/12]: Init = 1.1348 ms, Compute = 24.397 ms, Total = 25.7657 ms
+  Lan 3 - V1 (First) [actual/requested threads: 1/12]: Init = 1.1154 ms, Compute = 24.3525 ms, Total = 25.7077 ms
+  Lan 3 - V2 (Second) [actual/requested threads: 12/12]: Init = 1.1602 ms, Compute = 53.9148 ms, Total = 55.3269 ms
+  Lan 4 - V2 (First) [actual/requested threads: 12/12]: Init = 1.111 ms, Compute = 52.6594 ms, Total = 54.0486 ms
+  Lan 4 - V1 (Second) [actual/requested threads: 1/12]: Init = 1.211 ms, Compute = 25.8625 ms, Total = 27.3243 ms
+  Lan 5 - V1 (First) [actual/requested threads: 1/12]: Init = 1.2352 ms, Compute = 25.0141 ms, Total = 26.4819 ms
+  Lan 5 - V2 (Second) [actual/requested threads: 12/12]: Init = 1.282 ms, Compute = 54.9582 ms, Total = 56.5871 ms
+  Lan 6 - V2 (First) [actual/requested threads: 12/12]: Init = 1.1594 ms, Compute = 56.3276 ms, Total = 57.7536 ms
+  Lan 6 - V1 (Second) [actual/requested threads: 1/12]: Init = 1.1806 ms, Compute = 26.5852 ms, Total = 28.0041 ms
+  Lan 7 - V1 (First) [actual/requested threads: 1/12]: Init = 1.1097 ms, Compute = 25.6378 ms, Total = 26.9837 ms
+  Lan 7 - V2 (Second) [actual/requested threads: 12/12]: Init = 1.1733 ms, Compute = 53.7012 ms, Total = 55.1764 ms
+  Lan 8 - V2 (First) [actual/requested threads: 12/12]: Init = 1.2666 ms, Compute = 54.9285 ms, Total = 56.4823 ms
+  Lan 8 - V1 (Second) [actual/requested threads: 1/12]: Init = 1.2248 ms, Compute = 29.8788 ms, Total = 31.3674 ms
+  Lan 9 - V1 (First) [actual/requested threads: 1/12]: Init = 1.2905 ms, Compute = 26.0056 ms, Total = 27.5383 ms
+  Lan 9 - V2 (Second) [actual/requested threads: 12/12]: Init = 1.2307 ms, Compute = 58.8166 ms, Total = 60.3932 ms
+  Lan 10 - V2 (First) [actual/requested threads: 12/12]: Init = 1.1106 ms, Compute = 62.4841 ms, Total = 63.9782 ms
+  Lan 10 - V1 (Second) [actual/requested threads: 1/12]: Init = 1.3392 ms, Compute = 27.4561 ms, Total = 29.061 ms
+  Lan 11 - V1 (First) [actual/requested threads: 1/12]: Init = 1.125 ms, Compute = 26.1155 ms, Total = 27.4649 ms
+  Lan 11 - V2 (Second) [actual/requested threads: 12/12]: Init = 1.2013 ms, Compute = 80.9265 ms, Total = 82.3715 ms
+  Lan 12 - V2 (First) [actual/requested threads: 12/12]: Init = 1.1655 ms, Compute = 59.2868 ms, Total = 60.6842 ms
+  Lan 12 - V1 (Second) [actual/requested threads: 1/12]: Init = 1.0669 ms, Compute = 24.4304 ms, Total = 25.7142 ms
+  Lan 13 - V1 (First) [actual/requested threads: 1/12]: Init = 1.1888 ms, Compute = 24.0669 ms, Total = 25.519 ms
+  Lan 13 - V2 (Second) [actual/requested threads: 12/12]: Init = 1.147 ms, Compute = 67.89 ms, Total = 69.2793 ms
+  Lan 14 - V2 (First) [actual/requested threads: 12/12]: Init = 1.2185 ms, Compute = 62.1243 ms, Total = 63.5946 ms
+  Lan 14 - V1 (Second) [actual/requested threads: 1/12]: Init = 1.2191 ms, Compute = 24.0992 ms, Total = 25.5557 ms
+  Lan 15 - V1 (First) [actual/requested threads: 1/12]: Init = 1.1367 ms, Compute = 23.7187 ms, Total = 25.1034 ms
+  Lan 15 - V2 (Second) [actual/requested threads: 12/12]: Init = 1.2448 ms, Compute = 58.0409 ms, Total = 59.6584 ms
+
+Cap so sanh: V1 vs V2-Domain
+  V1 <-> V2-Domain
+  Lan 1 - V1 (First) [actual/requested threads: 1/12]: Init = 1.0151 ms, Compute = 24.0574 ms, Total = 25.2826 ms
+  Lan 1 - V2-Domain (Second) [actual/requested threads: 12/12]: Init = 1.0312 ms, Compute = 3.204 ms, Total = 4.4471 ms
+  Lan 2 - V2-Domain (First) [actual/requested threads: 12/12]: Init = 1.027 ms, Compute = 2.995 ms, Total = 4.2168 ms
+  Lan 2 - V1 (Second) [actual/requested threads: 1/12]: Init = 1.0447 ms, Compute = 22.9859 ms, Total = 24.2315 ms
+  Lan 3 - V1 (First) [actual/requested threads: 1/12]: Init = 1.0526 ms, Compute = 22.5321 ms, Total = 23.7857 ms
+  Lan 3 - V2-Domain (Second) [actual/requested threads: 12/12]: Init = 1.0834 ms, Compute = 4.7844 ms, Total = 6.106 ms
+  Lan 4 - V2-Domain (First) [actual/requested threads: 12/12]: Init = 1.1433 ms, Compute = 4.5352 ms, Total = 5.8947 ms
+  Lan 4 - V1 (Second) [actual/requested threads: 1/12]: Init = 1.088 ms, Compute = 21.9173 ms, Total = 23.2392 ms
+  Lan 5 - V1 (First) [actual/requested threads: 1/12]: Init = 1.2242 ms, Compute = 21.4174 ms, Total = 22.8368 ms
+  Lan 5 - V2-Domain (Second) [actual/requested threads: 12/12]: Init = 1.1539 ms, Compute = 3.5261 ms, Total = 4.8623 ms
+  Lan 6 - V2-Domain (First) [actual/requested threads: 12/12]: Init = 0.9875 ms, Compute = 3.2722 ms, Total = 4.4603 ms
+  Lan 6 - V1 (Second) [actual/requested threads: 1/12]: Init = 1.0626 ms, Compute = 21.1548 ms, Total = 22.3971 ms
+  Lan 7 - V1 (First) [actual/requested threads: 1/12]: Init = 1.0352 ms, Compute = 20.6032 ms, Total = 21.8114 ms
+  Lan 7 - V2-Domain (Second) [actual/requested threads: 12/12]: Init = 0.9549 ms, Compute = 3.7079 ms, Total = 4.8945 ms
+  Lan 8 - V2-Domain (First) [actual/requested threads: 12/12]: Init = 0.9913 ms, Compute = 3.6604 ms, Total = 4.8613 ms
+  Lan 8 - V1 (Second) [actual/requested threads: 1/12]: Init = 1.1191 ms, Compute = 20.5171 ms, Total = 21.8279 ms
+  Lan 9 - V1 (First) [actual/requested threads: 1/12]: Init = 1.048 ms, Compute = 20.4353 ms, Total = 21.6771 ms
+  Lan 9 - V2-Domain (Second) [actual/requested threads: 12/12]: Init = 1.0232 ms, Compute = 3.7339 ms, Total = 4.9668 ms
+  Lan 10 - V2-Domain (First) [actual/requested threads: 12/12]: Init = 1.0217 ms, Compute = 3.1201 ms, Total = 4.3439 ms
+  Lan 10 - V1 (Second) [actual/requested threads: 1/12]: Init = 1.0699 ms, Compute = 20.2134 ms, Total = 21.5106 ms
+  Lan 11 - V1 (First) [actual/requested threads: 1/12]: Init = 1.2505 ms, Compute = 19.8943 ms, Total = 21.3327 ms
+  Lan 11 - V2-Domain (Second) [actual/requested threads: 12/12]: Init = 1.124 ms, Compute = 2.9751 ms, Total = 4.274 ms
+  Lan 12 - V2-Domain (First) [actual/requested threads: 12/12]: Init = 1.0116 ms, Compute = 2.9812 ms, Total = 4.163 ms
+  Lan 12 - V1 (Second) [actual/requested threads: 1/12]: Init = 1.124 ms, Compute = 19.5662 ms, Total = 20.8732 ms
+  Lan 13 - V1 (First) [actual/requested threads: 1/12]: Init = 0.9754 ms, Compute = 19.476 ms, Total = 20.635 ms
+  Lan 13 - V2-Domain (Second) [actual/requested threads: 12/12]: Init = 0.9477 ms, Compute = 2.9089 ms, Total = 4.0242 ms
+  Lan 14 - V2-Domain (First) [actual/requested threads: 12/12]: Init = 1.0296 ms, Compute = 3.1698 ms, Total = 4.3847 ms
+  Lan 14 - V1 (Second) [actual/requested threads: 1/12]: Init = 1.0502 ms, Compute = 19.3942 ms, Total = 20.623 ms
+  Lan 15 - V1 (First) [actual/requested threads: 1/12]: Init = 0.9332 ms, Compute = 19.1393 ms, Total = 20.2543 ms
+  Lan 15 - V2-Domain (Second) [actual/requested threads: 12/12]: Init = 0.972 ms, Compute = 2.9542 ms, Total = 4.1154 ms
+
+Cap so sanh: V2 vs V2-Domain
+  V2 <-> V2-Domain
+  Lan 1 - V2 (First) [actual/requested threads: 12/12]: Init = 1.1724 ms, Compute = 47.8398 ms, Total = 49.2083 ms
+  Lan 1 - V2-Domain (Second) [actual/requested threads: 12/12]: Init = 0.9816 ms, Compute = 2.8575 ms, Total = 4.0154 ms
+  Lan 2 - V2-Domain (First) [actual/requested threads: 12/12]: Init = 0.9676 ms, Compute = 2.9266 ms, Total = 4.0968 ms
+  Lan 2 - V2 (Second) [actual/requested threads: 12/12]: Init = 0.9802 ms, Compute = 48.3197 ms, Total = 49.5826 ms
+  Lan 3 - V2 (First) [actual/requested threads: 12/12]: Init = 1.0117 ms, Compute = 52.6491 ms, Total = 53.917 ms
+  Lan 3 - V2-Domain (Second) [actual/requested threads: 12/12]: Init = 1.1459 ms, Compute = 3.0104 ms, Total = 4.3707 ms
+  Lan 4 - V2-Domain (First) [actual/requested threads: 12/12]: Init = 1.0592 ms, Compute = 2.7612 ms, Total = 4.0246 ms
+  Lan 4 - V2 (Second) [actual/requested threads: 12/12]: Init = 1.0444 ms, Compute = 48.8851 ms, Total = 50.1672 ms
+  Lan 5 - V2 (First) [actual/requested threads: 12/12]: Init = 1.1366 ms, Compute = 50.2401 ms, Total = 51.7322 ms
+  Lan 5 - V2-Domain (Second) [actual/requested threads: 12/12]: Init = 1.1306 ms, Compute = 2.911 ms, Total = 4.2805 ms
+  Lan 6 - V2-Domain (First) [actual/requested threads: 12/12]: Init = 1.1273 ms, Compute = 2.8429 ms, Total = 4.207 ms
+  Lan 6 - V2 (Second) [actual/requested threads: 12/12]: Init = 1.1279 ms, Compute = 53.4593 ms, Total = 54.8408 ms
+  Lan 7 - V2 (First) [actual/requested threads: 12/12]: Init = 1.1763 ms, Compute = 55.9314 ms, Total = 57.5201 ms
+  Lan 7 - V2-Domain (Second) [actual/requested threads: 12/12]: Init = 1.3558 ms, Compute = 3.7549 ms, Total = 5.3884 ms
+  Lan 8 - V2-Domain (First) [actual/requested threads: 12/12]: Init = 1.3287 ms, Compute = 3.3954 ms, Total = 5.0289 ms
+  Lan 8 - V2 (Second) [actual/requested threads: 12/12]: Init = 1.325 ms, Compute = 65.2452 ms, Total = 66.9312 ms
+  Lan 9 - V2 (First) [actual/requested threads: 12/12]: Init = 1.5132 ms, Compute = 76.8965 ms, Total = 78.776 ms
+  Lan 9 - V2-Domain (Second) [actual/requested threads: 12/12]: Init = 1.1606 ms, Compute = 3.5865 ms, Total = 5.1 ms
+  Lan 10 - V2-Domain (First) [actual/requested threads: 12/12]: Init = 1.4304 ms, Compute = 3.6155 ms, Total = 5.351 ms
+  Lan 10 - V2 (Second) [actual/requested threads: 12/12]: Init = 1.3342 ms, Compute = 70.0915 ms, Total = 71.7272 ms
+  Lan 11 - V2 (First) [actual/requested threads: 12/12]: Init = 1.3035 ms, Compute = 63.8396 ms, Total = 65.4528 ms
+  Lan 11 - V2-Domain (Second) [actual/requested threads: 12/12]: Init = 1.338 ms, Compute = 3.6935 ms, Total = 5.3211 ms
+  Lan 12 - V2-Domain (First) [actual/requested threads: 12/12]: Init = 1.3144 ms, Compute = 3.6135 ms, Total = 5.2305 ms
+  Lan 12 - V2 (Second) [actual/requested threads: 12/12]: Init = 1.301 ms, Compute = 64.0825 ms, Total = 65.6717 ms
+  Lan 13 - V2 (First) [actual/requested threads: 12/12]: Init = 1.3213 ms, Compute = 68.2898 ms, Total = 69.9004 ms
+  Lan 13 - V2-Domain (Second) [actual/requested threads: 12/12]: Init = 1.293 ms, Compute = 3.3482 ms, Total = 4.9215 ms
+  Lan 14 - V2-Domain (First) [actual/requested threads: 12/12]: Init = 1.2722 ms, Compute = 3.3212 ms, Total = 4.8643 ms
+  Lan 14 - V2 (Second) [actual/requested threads: 12/12]: Init = 1.2438 ms, Compute = 61.8132 ms, Total = 63.3511 ms
+  Lan 15 - V2 (First) [actual/requested threads: 12/12]: Init = 1.4467 ms, Compute = 60.4655 ms, Total = 62.2101 ms
+  Lan 15 - V2-Domain (Second) [actual/requested threads: 12/12]: Init = 1.4997 ms, Compute = 4.0286 ms, Total = 5.8078 ms
+
+Cap so sanh: V1 vs V3-S
+  V1 <-> V3-S
+  Lan 1 - V1 (First) [actual/requested threads: 1/12]: Init = 1.2559 ms, Compute = 29.0791 ms, Total = 30.5919 ms
+  Lan 1 - V3-S (Second) [actual/requested threads: 1/12]: Init = 0.0196 ms, Compute = 6.054 ms, Total = 6.0895 ms
+  Lan 2 - V3-S (First) [actual/requested threads: 1/12]: Init = 0.011 ms, Compute = 5.8004 ms, Total = 5.8181 ms
+  Lan 2 - V1 (Second) [actual/requested threads: 1/12]: Init = 1.2017 ms, Compute = 26.9143 ms, Total = 28.3651 ms
+  Lan 3 - V1 (First) [actual/requested threads: 1/12]: Init = 1.4016 ms, Compute = 25.7389 ms, Total = 27.3579 ms
+  Lan 3 - V3-S (Second) [actual/requested threads: 1/12]: Init = 0.0139 ms, Compute = 5.2534 ms, Total = 5.2797 ms
+  Lan 4 - V3-S (First) [actual/requested threads: 1/12]: Init = 0.0097 ms, Compute = 5.4768 ms, Total = 5.5045 ms
+  Lan 4 - V1 (Second) [actual/requested threads: 1/12]: Init = 1.1707 ms, Compute = 24.8732 ms, Total = 26.2801 ms
+  Lan 5 - V1 (First) [actual/requested threads: 1/12]: Init = 1.0962 ms, Compute = 24.6639 ms, Total = 25.9869 ms
+  Lan 5 - V3-S (Second) [actual/requested threads: 1/12]: Init = 0.017 ms, Compute = 5.0376 ms, Total = 5.0644 ms
+  Lan 6 - V3-S (First) [actual/requested threads: 1/12]: Init = 0.0095 ms, Compute = 4.9652 ms, Total = 4.9818 ms
+  Lan 6 - V1 (Second) [actual/requested threads: 1/12]: Init = 1.1631 ms, Compute = 23.7124 ms, Total = 25.0917 ms
+  Lan 7 - V1 (First) [actual/requested threads: 1/12]: Init = 1.0608 ms, Compute = 24.5768 ms, Total = 25.851 ms
+  Lan 7 - V3-S (Second) [actual/requested threads: 1/12]: Init = 0.0158 ms, Compute = 4.9188 ms, Total = 4.9489 ms
+  Lan 8 - V3-S (First) [actual/requested threads: 1/12]: Init = 0.0095 ms, Compute = 4.8949 ms, Total = 4.922 ms
+  Lan 8 - V1 (Second) [actual/requested threads: 1/12]: Init = 1.2424 ms, Compute = 22.5154 ms, Total = 23.9628 ms
+  Lan 9 - V1 (First) [actual/requested threads: 1/12]: Init = 1.0021 ms, Compute = 21.9849 ms, Total = 23.1692 ms
+  Lan 9 - V3-S (Second) [actual/requested threads: 1/12]: Init = 0.0123 ms, Compute = 4.6265 ms, Total = 4.65 ms
+  Lan 10 - V3-S (First) [actual/requested threads: 1/12]: Init = 0.0079 ms, Compute = 4.6071 ms, Total = 4.6226 ms
+  Lan 10 - V1 (Second) [actual/requested threads: 1/12]: Init = 0.9985 ms, Compute = 21.5494 ms, Total = 22.7426 ms
+  Lan 11 - V1 (First) [actual/requested threads: 1/12]: Init = 1.0079 ms, Compute = 21.419 ms, Total = 22.6721 ms
+  Lan 11 - V3-S (Second) [actual/requested threads: 1/12]: Init = 0.0165 ms, Compute = 4.6496 ms, Total = 4.6844 ms
+  Lan 12 - V3-S (First) [actual/requested threads: 1/12]: Init = 0.0126 ms, Compute = 4.3832 ms, Total = 4.4047 ms
+  Lan 12 - V1 (Second) [actual/requested threads: 1/12]: Init = 0.9988 ms, Compute = 20.7802 ms, Total = 21.9746 ms
+  Lan 13 - V1 (First) [actual/requested threads: 1/12]: Init = 0.9886 ms, Compute = 20.2033 ms, Total = 21.3785 ms
+  Lan 13 - V3-S (Second) [actual/requested threads: 1/12]: Init = 0.013 ms, Compute = 4.6396 ms, Total = 4.6807 ms
+  Lan 14 - V3-S (First) [actual/requested threads: 1/12]: Init = 0.0154 ms, Compute = 4.3059 ms, Total = 4.3406 ms
+  Lan 14 - V1 (Second) [actual/requested threads: 1/12]: Init = 1.1117 ms, Compute = 20.4885 ms, Total = 21.8273 ms
+  Lan 15 - V1 (First) [actual/requested threads: 1/12]: Init = 1.1325 ms, Compute = 20.5731 ms, Total = 21.9012 ms
+  Lan 15 - V3-S (Second) [actual/requested threads: 1/12]: Init = 0.015 ms, Compute = 4.5733 ms, Total = 4.6175 ms
+
+Cap so sanh: V3-S vs V3-P
+  V3-S <-> V3-P
+  Lan 1 - V3-S (First) [actual/requested threads: 1/12]: Init = 0.0142 ms, Compute = 4.2551 ms, Total = 4.2863 ms
+  Lan 1 - V3-P (Second) [actual/requested threads: 12/12]: Init = 0.0097 ms, Compute = 2.0893 ms, Total = 2.1216 ms
+  Lan 2 - V3-P (First) [actual/requested threads: 12/12]: Init = 0.0124 ms, Compute = 2.0329 ms, Total = 2.0496 ms
+  Lan 2 - V3-S (Second) [actual/requested threads: 1/12]: Init = 0.0081 ms, Compute = 4.2515 ms, Total = 4.2671 ms
+  Lan 3 - V3-S (First) [actual/requested threads: 1/12]: Init = 0.0082 ms, Compute = 4.2619 ms, Total = 4.2745 ms
+  Lan 3 - V3-P (Second) [actual/requested threads: 12/12]: Init = 0.0066 ms, Compute = 1.9393 ms, Total = 1.9688 ms
+  Lan 4 - V3-P (First) [actual/requested threads: 12/12]: Init = 0.0125 ms, Compute = 2.0058 ms, Total = 2.0192 ms
+  Lan 4 - V3-S (Second) [actual/requested threads: 1/12]: Init = 0.008 ms, Compute = 4.2496 ms, Total = 4.2634 ms
+  Lan 5 - V3-S (First) [actual/requested threads: 1/12]: Init = 0.0085 ms, Compute = 4.324 ms, Total = 4.3418 ms
+  Lan 5 - V3-P (Second) [actual/requested threads: 12/12]: Init = 0.0114 ms, Compute = 2.0177 ms, Total = 2.0387 ms
+  Lan 6 - V3-P (First) [actual/requested threads: 12/12]: Init = 0.0099 ms, Compute = 1.5822 ms, Total = 1.5936 ms
+  Lan 6 - V3-S (Second) [actual/requested threads: 1/12]: Init = 0.0075 ms, Compute = 4.2423 ms, Total = 4.2552 ms
+  Lan 7 - V3-S (First) [actual/requested threads: 1/12]: Init = 0.0083 ms, Compute = 4.2541 ms, Total = 4.2673 ms
+  Lan 7 - V3-P (Second) [actual/requested threads: 12/12]: Init = 0.007 ms, Compute = 1.9411 ms, Total = 1.9489 ms
+  Lan 8 - V3-P (First) [actual/requested threads: 12/12]: Init = 0.0078 ms, Compute = 1.8408 ms, Total = 1.8641 ms
+  Lan 8 - V3-S (Second) [actual/requested threads: 1/12]: Init = 0.0102 ms, Compute = 4.2886 ms, Total = 4.3037 ms
+  Lan 9 - V3-S (First) [actual/requested threads: 1/12]: Init = 0.0083 ms, Compute = 4.193 ms, Total = 4.206 ms
+  Lan 9 - V3-P (Second) [actual/requested threads: 12/12]: Init = 0.0074 ms, Compute = 2.7912 ms, Total = 2.7994 ms
+  Lan 10 - V3-P (First) [actual/requested threads: 12/12]: Init = 0.0073 ms, Compute = 2.4508 ms, Total = 2.4803 ms
+  Lan 10 - V3-S (Second) [actual/requested threads: 1/12]: Init = 0.0126 ms, Compute = 4.146 ms, Total = 4.1637 ms
+  Lan 11 - V3-S (First) [actual/requested threads: 1/12]: Init = 0.0076 ms, Compute = 4.1265 ms, Total = 4.1388 ms
+  Lan 11 - V3-P (Second) [actual/requested threads: 12/12]: Init = 0.0068 ms, Compute = 2.2283 ms, Total = 2.2359 ms
+  Lan 12 - V3-P (First) [actual/requested threads: 12/12]: Init = 0.0074 ms, Compute = 2.2451 ms, Total = 2.2532 ms
+  Lan 12 - V3-S (Second) [actual/requested threads: 1/12]: Init = 0.0066 ms, Compute = 4.1504 ms, Total = 4.1628 ms
+  Lan 13 - V3-S (First) [actual/requested threads: 1/12]: Init = 0.0077 ms, Compute = 4.1844 ms, Total = 4.197 ms
+  Lan 13 - V3-P (Second) [actual/requested threads: 12/12]: Init = 0.0091 ms, Compute = 2.4826 ms, Total = 2.5026 ms
+  Lan 14 - V3-P (First) [actual/requested threads: 12/12]: Init = 0.0092 ms, Compute = 2.0783 ms, Total = 2.102 ms
+  Lan 14 - V3-S (Second) [actual/requested threads: 1/12]: Init = 0.0121 ms, Compute = 4.1566 ms, Total = 4.1733 ms
+  Lan 15 - V3-S (First) [actual/requested threads: 1/12]: Init = 0.0081 ms, Compute = 4.287 ms, Total = 4.2998 ms
+  Lan 15 - V3-P (Second) [actual/requested threads: 12/12]: Init = 0.0071 ms, Compute = 2.2121 ms, Total = 2.2206 ms
+
+Cap so sanh: V1 vs V3-P
+  V1 <-> V3-P
+  Lan 1 - V1 (First) [actual/requested threads: 1/12]: Init = 0.9348 ms, Compute = 19.6979 ms, Total = 20.829 ms
+  Lan 1 - V3-P (Second) [actual/requested threads: 12/12]: Init = 0.0074 ms, Compute = 1.7972 ms, Total = 1.8057 ms
+  Lan 2 - V3-P (First) [actual/requested threads: 12/12]: Init = 0.0073 ms, Compute = 1.6247 ms, Total = 1.6326 ms
+  Lan 2 - V1 (Second) [actual/requested threads: 1/12]: Init = 0.89 ms, Compute = 19.4208 ms, Total = 20.4733 ms
+  Lan 3 - V1 (First) [actual/requested threads: 1/12]: Init = 0.9615 ms, Compute = 19.2201 ms, Total = 20.388 ms
+  Lan 3 - V3-P (Second) [actual/requested threads: 12/12]: Init = 0.0093 ms, Compute = 2.3184 ms, Total = 2.3297 ms
+  Lan 4 - V3-P (First) [actual/requested threads: 12/12]: Init = 0.0088 ms, Compute = 1.8606 ms, Total = 1.8701 ms
+  Lan 4 - V1 (Second) [actual/requested threads: 1/12]: Init = 0.9331 ms, Compute = 19.1855 ms, Total = 20.3189 ms
+  Lan 5 - V1 (First) [actual/requested threads: 1/12]: Init = 1.0125 ms, Compute = 19.2812 ms, Total = 20.491 ms
+  Lan 5 - V3-P (Second) [actual/requested threads: 12/12]: Init = 0.0098 ms, Compute = 2.6059 ms, Total = 2.6376 ms
+  Lan 6 - V3-P (First) [actual/requested threads: 12/12]: Init = 0.0087 ms, Compute = 1.9036 ms, Total = 1.913 ms
+  Lan 6 - V1 (Second) [actual/requested threads: 1/12]: Init = 0.947 ms, Compute = 18.7492 ms, Total = 19.8976 ms
+  Lan 7 - V1 (First) [actual/requested threads: 1/12]: Init = 0.9617 ms, Compute = 19.3397 ms, Total = 20.4837 ms
+  Lan 7 - V3-P (Second) [actual/requested threads: 12/12]: Init = 0.009 ms, Compute = 1.9276 ms, Total = 1.9603 ms
+  Lan 8 - V3-P (First) [actual/requested threads: 12/12]: Init = 0.0088 ms, Compute = 2.2181 ms, Total = 2.2546 ms
+  Lan 8 - V1 (Second) [actual/requested threads: 1/12]: Init = 1.1111 ms, Compute = 18.8359 ms, Total = 20.1475 ms
+  Lan 9 - V1 (First) [actual/requested threads: 1/12]: Init = 1.2263 ms, Compute = 19.1472 ms, Total = 20.5448 ms
+  Lan 9 - V3-P (Second) [actual/requested threads: 12/12]: Init = 0.0126 ms, Compute = 1.9835 ms, Total = 1.9973 ms
+  Lan 10 - V3-P (First) [actual/requested threads: 12/12]: Init = 0.0077 ms, Compute = 1.9871 ms, Total = 1.9956 ms
+  Lan 10 - V1 (Second) [actual/requested threads: 1/12]: Init = 0.9001 ms, Compute = 18.8125 ms, Total = 19.9102 ms
+  Lan 11 - V1 (First) [actual/requested threads: 1/12]: Init = 0.8995 ms, Compute = 18.7992 ms, Total = 19.8961 ms
+  Lan 11 - V3-P (Second) [actual/requested threads: 12/12]: Init = 0.0104 ms, Compute = 1.9555 ms, Total = 1.9667 ms
+  Lan 12 - V3-P (First) [actual/requested threads: 12/12]: Init = 0.0064 ms, Compute = 2.1068 ms, Total = 2.1342 ms
+  Lan 12 - V1 (Second) [actual/requested threads: 1/12]: Init = 0.9977 ms, Compute = 18.7944 ms, Total = 19.986 ms
+  Lan 13 - V1 (First) [actual/requested threads: 1/12]: Init = 0.9404 ms, Compute = 18.6727 ms, Total = 19.8029 ms
+  Lan 13 - V3-P (Second) [actual/requested threads: 12/12]: Init = 0.0117 ms, Compute = 1.9798 ms, Total = 1.9927 ms
+  Lan 14 - V3-P (First) [actual/requested threads: 12/12]: Init = 0.0066 ms, Compute = 1.6957 ms, Total = 1.704 ms
+  Lan 14 - V1 (Second) [actual/requested threads: 1/12]: Init = 1.057 ms, Compute = 18.8831 ms, Total = 20.1479 ms
+  Lan 15 - V1 (First) [actual/requested threads: 1/12]: Init = 1.2246 ms, Compute = 19.2001 ms, Total = 20.63 ms
+  Lan 15 - V3-P (Second) [actual/requested threads: 12/12]: Init = 0.0099 ms, Compute = 2.3564 ms, Total = 2.3674 ms
+
+Cap so sanh: Cache-S vs Cache-P
+  Cache-S <-> Cache-P
+  Lan 1 - Cache-S (First) [actual/requested threads: 1/12]: Init = 0.0073 ms, Compute = 4.3099 ms, Total = 4.3179 ms
+  Lan 1 - Cache-P (Second) [actual/requested threads: 12/12]: Init = 0.0064 ms, Compute = 2.5373 ms, Total = 2.5462 ms
+  Lan 2 - Cache-P (First) [actual/requested threads: 12/12]: Init = 0.0057 ms, Compute = 2.4071 ms, Total = 2.4806 ms
+  Lan 2 - Cache-S (Second) [actual/requested threads: 1/12]: Init = 0.0056 ms, Compute = 4.4392 ms, Total = 4.4479 ms
+  Lan 3 - Cache-S (First) [actual/requested threads: 1/12]: Init = 0.0078 ms, Compute = 4.3252 ms, Total = 4.3337 ms
+  Lan 3 - Cache-P (Second) [actual/requested threads: 12/12]: Init = 0.0063 ms, Compute = 2.5325 ms, Total = 2.5415 ms
+  Lan 4 - Cache-P (First) [actual/requested threads: 12/12]: Init = 0.0068 ms, Compute = 2.3817 ms, Total = 2.3904 ms
+  Lan 4 - Cache-S (Second) [actual/requested threads: 1/12]: Init = 0.005 ms, Compute = 4.3456 ms, Total = 4.3511 ms
+  Lan 5 - Cache-S (First) [actual/requested threads: 1/12]: Init = 0.0052 ms, Compute = 4.3133 ms, Total = 4.3206 ms
+  Lan 5 - Cache-P (Second) [actual/requested threads: 12/12]: Init = 0.0077 ms, Compute = 2.4787 ms, Total = 2.4884 ms
+  Lan 6 - Cache-P (First) [actual/requested threads: 12/12]: Init = 0.0055 ms, Compute = 2.3762 ms, Total = 2.3833 ms
+  Lan 6 - Cache-S (Second) [actual/requested threads: 1/12]: Init = 0.0044 ms, Compute = 4.2755 ms, Total = 4.2805 ms
+  Lan 7 - Cache-S (First) [actual/requested threads: 1/12]: Init = 0.0041 ms, Compute = 4.2726 ms, Total = 4.2771 ms
+  Lan 7 - Cache-P (Second) [actual/requested threads: 12/12]: Init = 0.0041 ms, Compute = 2.5993 ms, Total = 2.6054 ms
+  Lan 8 - Cache-P (First) [actual/requested threads: 12/12]: Init = 0.0045 ms, Compute = 2.4081 ms, Total = 2.4142 ms
+  Lan 8 - Cache-S (Second) [actual/requested threads: 1/12]: Init = 0.0043 ms, Compute = 4.2971 ms, Total = 4.3019 ms
+  Lan 9 - Cache-S (First) [actual/requested threads: 1/12]: Init = 0.0039 ms, Compute = 4.3072 ms, Total = 4.3115 ms
+  Lan 9 - Cache-P (Second) [actual/requested threads: 12/12]: Init = 0.0045 ms, Compute = 2.451 ms, Total = 2.4574 ms
+  Lan 10 - Cache-P (First) [actual/requested threads: 12/12]: Init = 0.0046 ms, Compute = 2.5801 ms, Total = 2.5871 ms
+  Lan 10 - Cache-S (Second) [actual/requested threads: 1/12]: Init = 0.0046 ms, Compute = 4.3 ms, Total = 4.3051 ms
+  Lan 11 - Cache-S (First) [actual/requested threads: 1/12]: Init = 0.0041 ms, Compute = 4.2766 ms, Total = 4.281 ms
+  Lan 11 - Cache-P (Second) [actual/requested threads: 12/12]: Init = 0.004 ms, Compute = 2.4801 ms, Total = 2.4859 ms
+  Lan 12 - Cache-P (First) [actual/requested threads: 12/12]: Init = 0.0044 ms, Compute = 2.3622 ms, Total = 2.3685 ms
+  Lan 12 - Cache-S (Second) [actual/requested threads: 1/12]: Init = 0.0041 ms, Compute = 4.3096 ms, Total = 4.3161 ms
+  Lan 13 - Cache-S (First) [actual/requested threads: 1/12]: Init = 0.0078 ms, Compute = 4.2755 ms, Total = 4.2838 ms
+  Lan 13 - Cache-P (Second) [actual/requested threads: 12/12]: Init = 0.0065 ms, Compute = 2.4699 ms, Total = 2.5556 ms
+  Lan 14 - Cache-P (First) [actual/requested threads: 12/12]: Init = 0.0045 ms, Compute = 4.5587 ms, Total = 4.5659 ms
+  Lan 14 - Cache-S (Second) [actual/requested threads: 1/12]: Init = 0.0057 ms, Compute = 4.5473 ms, Total = 4.555 ms
+  Lan 15 - Cache-S (First) [actual/requested threads: 1/12]: Init = 0.0068 ms, Compute = 4.5043 ms, Total = 4.5117 ms
+  Lan 15 - Cache-P (Second) [actual/requested threads: 12/12]: Init = 0.006 ms, Compute = 2.4579 ms, Total = 2.4661 ms
+
+Cap so sanh: V3-S vs Cache-S
+  V3-S <-> Cache-S
+  Lan 1 - V3-S (First) [actual/requested threads: 1/12]: Init = 0.0058 ms, Compute = 4.1008 ms, Total = 4.1512 ms
+  Lan 1 - Cache-S (Second) [actual/requested threads: 1/12]: Init = 0.0056 ms, Compute = 4.571 ms, Total = 4.5788 ms
+  Lan 2 - Cache-S (First) [actual/requested threads: 1/12]: Init = 0.0078 ms, Compute = 4.515 ms, Total = 4.5233 ms
+  Lan 2 - V3-S (Second) [actual/requested threads: 1/12]: Init = 0.0063 ms, Compute = 3.9813 ms, Total = 4.0059 ms
+  Lan 3 - V3-S (First) [actual/requested threads: 1/12]: Init = 0.0083 ms, Compute = 3.9476 ms, Total = 3.9661 ms
+  Lan 3 - Cache-S (Second) [actual/requested threads: 1/12]: Init = 0.0041 ms, Compute = 4.3643 ms, Total = 4.3703 ms
+  Lan 4 - Cache-S (First) [actual/requested threads: 1/12]: Init = 0.0078 ms, Compute = 4.2865 ms, Total = 4.2949 ms
+  Lan 4 - V3-S (Second) [actual/requested threads: 1/12]: Init = 0.0058 ms, Compute = 3.9745 ms, Total = 3.9921 ms
+  Lan 5 - V3-S (First) [actual/requested threads: 1/12]: Init = 0.0077 ms, Compute = 3.9627 ms, Total = 3.9827 ms
+  Lan 5 - Cache-S (Second) [actual/requested threads: 1/12]: Init = 0.0044 ms, Compute = 4.4063 ms, Total = 4.4119 ms
+  Lan 6 - Cache-S (First) [actual/requested threads: 1/12]: Init = 0.0058 ms, Compute = 4.7419 ms, Total = 4.751 ms
+  Lan 6 - V3-S (Second) [actual/requested threads: 1/12]: Init = 0.0066 ms, Compute = 3.9428 ms, Total = 3.9682 ms
+  Lan 7 - V3-S (First) [actual/requested threads: 1/12]: Init = 0.0071 ms, Compute = 3.9123 ms, Total = 3.9298 ms
+  Lan 7 - Cache-S (Second) [actual/requested threads: 1/12]: Init = 0.0039 ms, Compute = 4.6365 ms, Total = 4.6464 ms
+  Lan 8 - Cache-S (First) [actual/requested threads: 1/12]: Init = 0.0087 ms, Compute = 4.5233 ms, Total = 4.5328 ms
+  Lan 8 - V3-S (Second) [actual/requested threads: 1/12]: Init = 0.0065 ms, Compute = 3.9885 ms, Total = 4.0192 ms
+  Lan 9 - V3-S (First) [actual/requested threads: 1/12]: Init = 0.0077 ms, Compute = 3.9496 ms, Total = 3.9575 ms
+  Lan 9 - Cache-S (Second) [actual/requested threads: 1/12]: Init = 0.004 ms, Compute = 4.3891 ms, Total = 4.3953 ms
+  Lan 10 - Cache-S (First) [actual/requested threads: 1/12]: Init = 0.0064 ms, Compute = 4.3916 ms, Total = 4.3985 ms
+  Lan 10 - V3-S (Second) [actual/requested threads: 1/12]: Init = 0.0053 ms, Compute = 3.9499 ms, Total = 3.9645 ms
+  Lan 11 - V3-S (First) [actual/requested threads: 1/12]: Init = 0.0078 ms, Compute = 3.9035 ms, Total = 3.9115 ms
+  Lan 11 - Cache-S (Second) [actual/requested threads: 1/12]: Init = 0.0036 ms, Compute = 4.5367 ms, Total = 4.5406 ms
+  Lan 12 - Cache-S (First) [actual/requested threads: 1/12]: Init = 0.0043 ms, Compute = 4.5306 ms, Total = 4.5354 ms
+  Lan 12 - V3-S (Second) [actual/requested threads: 1/12]: Init = 0.0043 ms, Compute = 3.9063 ms, Total = 3.9108 ms
+  Lan 13 - V3-S (First) [actual/requested threads: 1/12]: Init = 0.0037 ms, Compute = 3.8994 ms, Total = 3.9072 ms
+  Lan 13 - Cache-S (Second) [actual/requested threads: 1/12]: Init = 0.0034 ms, Compute = 4.5346 ms, Total = 4.5384 ms
+  Lan 14 - Cache-S (First) [actual/requested threads: 1/12]: Init = 0.0043 ms, Compute = 4.5668 ms, Total = 4.5731 ms
+  Lan 14 - V3-S (Second) [actual/requested threads: 1/12]: Init = 0.0062 ms, Compute = 3.9321 ms, Total = 3.9388 ms
+  Lan 15 - V3-S (First) [actual/requested threads: 1/12]: Init = 0.0046 ms, Compute = 3.9097 ms, Total = 3.9216 ms
+  Lan 15 - Cache-S (Second) [actual/requested threads: 1/12]: Init = 0.0036 ms, Compute = 4.3216 ms, Total = 4.3257 ms
+
+Cap so sanh: V3-P vs Cache-P
+  V3-P <-> Cache-P
+  Lan 1 - V3-P (First) [actual/requested threads: 12/12]: Init = 0.0048 ms, Compute = 2.005 ms, Total = 2.0291 ms
+  Lan 1 - Cache-P (Second) [actual/requested threads: 12/12]: Init = 0.0069 ms, Compute = 1.7628 ms, Total = 1.7726 ms
+  Lan 2 - Cache-P (First) [actual/requested threads: 12/12]: Init = 0.0076 ms, Compute = 2.0573 ms, Total = 2.0674 ms
+  Lan 2 - V3-P (Second) [actual/requested threads: 12/12]: Init = 0.0059 ms, Compute = 2.0605 ms, Total = 2.0669 ms
+  Lan 3 - V3-P (First) [actual/requested threads: 12/12]: Init = 0.0055 ms, Compute = 1.8698 ms, Total = 1.876 ms
+  Lan 3 - Cache-P (Second) [actual/requested threads: 12/12]: Init = 0.0053 ms, Compute = 2.1136 ms, Total = 2.1211 ms
+  Lan 4 - Cache-P (First) [actual/requested threads: 12/12]: Init = 0.0067 ms, Compute = 1.9475 ms, Total = 1.9561 ms
+  Lan 4 - V3-P (Second) [actual/requested threads: 12/12]: Init = 0.0051 ms, Compute = 1.8465 ms, Total = 1.8524 ms
+  Lan 5 - V3-P (First) [actual/requested threads: 12/12]: Init = 0.006 ms, Compute = 1.607 ms, Total = 1.6136 ms
+  Lan 5 - Cache-P (Second) [actual/requested threads: 12/12]: Init = 0.0068 ms, Compute = 1.6153 ms, Total = 1.6249 ms
+  Lan 6 - Cache-P (First) [actual/requested threads: 12/12]: Init = 0.0064 ms, Compute = 1.3778 ms, Total = 1.387 ms
+  Lan 6 - V3-P (Second) [actual/requested threads: 12/12]: Init = 0.0071 ms, Compute = 1.257 ms, Total = 1.2652 ms
+  Lan 7 - V3-P (First) [actual/requested threads: 12/12]: Init = 0.006 ms, Compute = 2.0055 ms, Total = 2.0123 ms
+  Lan 7 - Cache-P (Second) [actual/requested threads: 12/12]: Init = 0.0065 ms, Compute = 1.7253 ms, Total = 1.7348 ms
+  Lan 8 - Cache-P (First) [actual/requested threads: 12/12]: Init = 0.0061 ms, Compute = 2.0253 ms, Total = 2.0337 ms
+  Lan 8 - V3-P (Second) [actual/requested threads: 12/12]: Init = 0.0053 ms, Compute = 2.1064 ms, Total = 2.1125 ms
+  Lan 9 - V3-P (First) [actual/requested threads: 12/12]: Init = 0.0059 ms, Compute = 1.9501 ms, Total = 1.9566 ms
+  Lan 9 - Cache-P (Second) [actual/requested threads: 12/12]: Init = 0.0054 ms, Compute = 1.9348 ms, Total = 1.9435 ms
+  Lan 10 - Cache-P (First) [actual/requested threads: 12/12]: Init = 0.0065 ms, Compute = 1.3961 ms, Total = 1.4056 ms
+  Lan 10 - V3-P (Second) [actual/requested threads: 12/12]: Init = 0.0077 ms, Compute = 1.28 ms, Total = 1.2885 ms
+  Lan 11 - V3-P (First) [actual/requested threads: 12/12]: Init = 0.0051 ms, Compute = 1.4723 ms, Total = 1.4792 ms
+  Lan 11 - Cache-P (Second) [actual/requested threads: 12/12]: Init = 0.0061 ms, Compute = 1.4683 ms, Total = 1.4767 ms
+  Lan 12 - Cache-P (First) [actual/requested threads: 12/12]: Init = 0.0057 ms, Compute = 1.4245 ms, Total = 1.4323 ms
+  Lan 12 - V3-P (Second) [actual/requested threads: 12/12]: Init = 0.0064 ms, Compute = 1.309 ms, Total = 1.3161 ms
+  Lan 13 - V3-P (First) [actual/requested threads: 12/12]: Init = 0.0054 ms, Compute = 1.3386 ms, Total = 1.3447 ms
+  Lan 13 - Cache-P (Second) [actual/requested threads: 12/12]: Init = 0.0049 ms, Compute = 1.4545 ms, Total = 1.4613 ms
+  Lan 14 - Cache-P (First) [actual/requested threads: 12/12]: Init = 0.0047 ms, Compute = 1.3484 ms, Total = 1.3551 ms
+  Lan 14 - V3-P (Second) [actual/requested threads: 12/12]: Init = 0.005 ms, Compute = 1.3151 ms, Total = 1.325 ms
+  Lan 15 - V3-P (First) [actual/requested threads: 12/12]: Init = 0.009 ms, Compute = 1.4242 ms, Total = 1.4347 ms
+  Lan 15 - Cache-P (Second) [actual/requested threads: 12/12]: Init = 0.0066 ms, Compute = 1.6663 ms, Total = 1.6752 ms
+
+====================================
+Benchmark voi N = 100000000
+====================================
+So luong prime tham chieu: 5761455
+
+Cap so sanh: V1 vs V2
+  V1 <-> V2
+  Lan 1 - V1 (First) [actual/requested threads: 1/12]: Init = 28.3327 ms, Compute = 805.675 ms, Total = 840.375 ms
+  Lan 1 - V2 (Second) [actual/requested threads: 12/12]: Init = 22.0836 ms, Compute = 792.636 ms, Total = 819.7 ms
+  Lan 2 - V2 (First) [actual/requested threads: 12/12]: Init = 17.4733 ms, Compute = 643.025 ms, Total = 665.475 ms
+  Lan 2 - V1 (Second) [actual/requested threads: 1/12]: Init = 18.228 ms, Compute = 677.471 ms, Total = 699.101 ms
+  Lan 3 - V1 (First) [actual/requested threads: 1/12]: Init = 10.387 ms, Compute = 556.09 ms, Total = 569.333 ms
+  Lan 3 - V2 (Second) [actual/requested threads: 12/12]: Init = 11.2952 ms, Compute = 597.335 ms, Total = 611.319 ms
+  Lan 4 - V2 (First) [actual/requested threads: 12/12]: Init = 11.1316 ms, Compute = 645.485 ms, Total = 661.007 ms
+  Lan 4 - V1 (Second) [actual/requested threads: 1/12]: Init = 12.169 ms, Compute = 609.658 ms, Total = 624.406 ms
+  Lan 5 - V1 (First) [actual/requested threads: 1/12]: Init = 9.3021 ms, Compute = 523.802 ms, Total = 535.186 ms
+  Lan 5 - V2 (Second) [actual/requested threads: 12/12]: Init = 9.7858 ms, Compute = 602.587 ms, Total = 614.79 ms
+  Lan 6 - V2 (First) [actual/requested threads: 12/12]: Init = 9.621 ms, Compute = 549.633 ms, Total = 561.614 ms
+  Lan 6 - V1 (Second) [actual/requested threads: 1/12]: Init = 10.1362 ms, Compute = 658.287 ms, Total = 671.813 ms
+  Lan 7 - V1 (First) [actual/requested threads: 1/12]: Init = 16.857 ms, Compute = 550.968 ms, Total = 570.069 ms
+  Lan 7 - V2 (Second) [actual/requested threads: 12/12]: Init = 9.7482 ms, Compute = 566.525 ms, Total = 578.41 ms
+  Lan 8 - V2 (First) [actual/requested threads: 12/12]: Init = 8.7111 ms, Compute = 592.103 ms, Total = 603.53 ms
+  Lan 8 - V1 (Second) [actual/requested threads: 1/12]: Init = 9.0531 ms, Compute = 500.119 ms, Total = 512.749 ms
+  Lan 9 - V1 (First) [actual/requested threads: 1/12]: Init = 13.8374 ms, Compute = 542.148 ms, Total = 558.064 ms
+  Lan 9 - V2 (Second) [actual/requested threads: 12/12]: Init = 10.6978 ms, Compute = 570.073 ms, Total = 583.388 ms
+  Lan 10 - V2 (First) [actual/requested threads: 12/12]: Init = 9.1825 ms, Compute = 569.76 ms, Total = 581.563 ms
+  Lan 10 - V1 (Second) [actual/requested threads: 1/12]: Init = 9.8816 ms, Compute = 568.776 ms, Total = 581.096 ms
+  Lan 11 - V1 (First) [actual/requested threads: 1/12]: Init = 8.6818 ms, Compute = 686.088 ms, Total = 697.125 ms
+  Lan 11 - V2 (Second) [actual/requested threads: 12/12]: Init = 11.3175 ms, Compute = 643.535 ms, Total = 657.956 ms
+  Lan 12 - V2 (First) [actual/requested threads: 12/12]: Init = 10.0814 ms, Compute = 609.242 ms, Total = 622.072 ms
+  Lan 12 - V1 (Second) [actual/requested threads: 1/12]: Init = 11.6111 ms, Compute = 564.773 ms, Total = 578.516 ms
+  Lan 13 - V1 (First) [actual/requested threads: 1/12]: Init = 9.2078 ms, Compute = 578.332 ms, Total = 589.674 ms
+  Lan 13 - V2 (Second) [actual/requested threads: 12/12]: Init = 9.2514 ms, Compute = 591.462 ms, Total = 603.418 ms
+  Lan 14 - V2 (First) [actual/requested threads: 12/12]: Init = 10.3829 ms, Compute = 612.912 ms, Total = 626.157 ms
+  Lan 14 - V1 (Second) [actual/requested threads: 1/12]: Init = 10.5022 ms, Compute = 546.35 ms, Total = 558.963 ms
+  Lan 15 - V1 (First) [actual/requested threads: 1/12]: Init = 8.3234 ms, Compute = 508.998 ms, Total = 519.505 ms
+  Lan 15 - V2 (Second) [actual/requested threads: 12/12]: Init = 9.3263 ms, Compute = 538.098 ms, Total = 550.063 ms
+
+Cap so sanh: V1 vs V2-Domain
+  V1 <-> V2-Domain
+  Lan 1 - V1 (First) [actual/requested threads: 1/12]: Init = 9.1017 ms, Compute = 501.15 ms, Total = 512.595 ms
+  Lan 1 - V2-Domain (Second) [actual/requested threads: 12/12]: Init = 12.4589 ms, Compute = 255.834 ms, Total = 270.542 ms
+  Lan 2 - V2-Domain (First) [actual/requested threads: 12/12]: Init = 11.0233 ms, Compute = 260.454 ms, Total = 274.016 ms
+  Lan 2 - V1 (Second) [actual/requested threads: 1/12]: Init = 10.7495 ms, Compute = 576.383 ms, Total = 589.652 ms
+  Lan 3 - V1 (First) [actual/requested threads: 1/12]: Init = 9.1357 ms, Compute = 549.026 ms, Total = 561.242 ms
+  Lan 3 - V2-Domain (Second) [actual/requested threads: 12/12]: Init = 12.6956 ms, Compute = 257.689 ms, Total = 272.507 ms
+  Lan 4 - V2-Domain (First) [actual/requested threads: 12/12]: Init = 10.5025 ms, Compute = 255.292 ms, Total = 268.07 ms
+  Lan 4 - V1 (Second) [actual/requested threads: 1/12]: Init = 8.2922 ms, Compute = 595.205 ms, Total = 605.553 ms
+  Lan 5 - V1 (First) [actual/requested threads: 1/12]: Init = 11.4231 ms, Compute = 668.803 ms, Total = 682.899 ms
+  Lan 5 - V2-Domain (Second) [actual/requested threads: 12/12]: Init = 9.5043 ms, Compute = 244.423 ms, Total = 256.298 ms
+  Lan 6 - V2-Domain (First) [actual/requested threads: 12/12]: Init = 8.287 ms, Compute = 254.494 ms, Total = 265.354 ms
+  Lan 6 - V1 (Second) [actual/requested threads: 1/12]: Init = 8.3753 ms, Compute = 570.028 ms, Total = 580.491 ms
+  Lan 7 - V1 (First) [actual/requested threads: 1/12]: Init = 8.3181 ms, Compute = 526.496 ms, Total = 537.999 ms
+  Lan 7 - V2-Domain (Second) [actual/requested threads: 12/12]: Init = 13.2135 ms, Compute = 307.839 ms, Total = 323.395 ms
+  Lan 8 - V2-Domain (First) [actual/requested threads: 12/12]: Init = 14.9103 ms, Compute = 274.128 ms, Total = 291.253 ms
+  Lan 8 - V1 (Second) [actual/requested threads: 1/12]: Init = 10.7116 ms, Compute = 570.357 ms, Total = 584.039 ms
+  Lan 9 - V1 (First) [actual/requested threads: 1/12]: Init = 10.9627 ms, Compute = 557.335 ms, Total = 571.488 ms
+  Lan 9 - V2-Domain (Second) [actual/requested threads: 12/12]: Init = 11.0541 ms, Compute = 254.046 ms, Total = 267.43 ms
+  Lan 10 - V2-Domain (First) [actual/requested threads: 12/12]: Init = 7.9382 ms, Compute = 253.987 ms, Total = 264.117 ms
+  Lan 10 - V1 (Second) [actual/requested threads: 1/12]: Init = 9.0282 ms, Compute = 551.143 ms, Total = 562.295 ms
+  Lan 11 - V1 (First) [actual/requested threads: 1/12]: Init = 8.9235 ms, Compute = 553.884 ms, Total = 564.989 ms
+  Lan 11 - V2-Domain (Second) [actual/requested threads: 12/12]: Init = 8.8592 ms, Compute = 276.482 ms, Total = 287.8 ms
+  Lan 12 - V2-Domain (First) [actual/requested threads: 12/12]: Init = 10.5086 ms, Compute = 270.54 ms, Total = 283.369 ms
+  Lan 12 - V1 (Second) [actual/requested threads: 1/12]: Init = 8.7267 ms, Compute = 637.455 ms, Total = 650.229 ms
+  Lan 13 - V1 (First) [actual/requested threads: 1/12]: Init = 16.2858 ms, Compute = 834.604 ms, Total = 856.226 ms
+  Lan 13 - V2-Domain (Second) [actual/requested threads: 12/12]: Init = 22.3658 ms, Compute = 272.746 ms, Total = 297.665 ms
+  Lan 14 - V2-Domain (First) [actual/requested threads: 12/12]: Init = 7.9444 ms, Compute = 269.351 ms, Total = 280.152 ms
+  Lan 14 - V1 (Second) [actual/requested threads: 1/12]: Init = 11.8326 ms, Compute = 738.313 ms, Total = 753.943 ms
+  Lan 15 - V1 (First) [actual/requested threads: 1/12]: Init = 14.6195 ms, Compute = 635.018 ms, Total = 652.348 ms
+  Lan 15 - V2-Domain (Second) [actual/requested threads: 12/12]: Init = 13.8711 ms, Compute = 282.716 ms, Total = 299.554 ms
+
+Cap so sanh: V2 vs V2-Domain
+  V2 <-> V2-Domain
+  Lan 1 - V2 (First) [actual/requested threads: 12/12]: Init = 11.622 ms, Compute = 599.9 ms, Total = 614.185 ms
+  Lan 1 - V2-Domain (Second) [actual/requested threads: 12/12]: Init = 12.338 ms, Compute = 258.422 ms, Total = 273.784 ms
+  Lan 2 - V2-Domain (First) [actual/requested threads: 12/12]: Init = 10.075 ms, Compute = 262.986 ms, Total = 275.657 ms
+  Lan 2 - V2 (Second) [actual/requested threads: 12/12]: Init = 11.0153 ms, Compute = 652.655 ms, Total = 669.511 ms
+  Lan 3 - V2 (First) [actual/requested threads: 12/12]: Init = 18.2037 ms, Compute = 739.725 ms, Total = 763.499 ms
+  Lan 3 - V2-Domain (Second) [actual/requested threads: 12/12]: Init = 11.4344 ms, Compute = 270.809 ms, Total = 285.222 ms
+  Lan 4 - V2-Domain (First) [actual/requested threads: 12/12]: Init = 11.1018 ms, Compute = 267.647 ms, Total = 281.744 ms
+  Lan 4 - V2 (Second) [actual/requested threads: 12/12]: Init = 10.3696 ms, Compute = 654.733 ms, Total = 667.939 ms
+  Lan 5 - V2 (First) [actual/requested threads: 12/12]: Init = 11.0781 ms, Compute = 676.493 ms, Total = 690.479 ms
+  Lan 5 - V2-Domain (Second) [actual/requested threads: 12/12]: Init = 15.2754 ms, Compute = 254.721 ms, Total = 273.7 ms
+  Lan 6 - V2-Domain (First) [actual/requested threads: 12/12]: Init = 15.4236 ms, Compute = 288.479 ms, Total = 308.023 ms
+  Lan 6 - V2 (Second) [actual/requested threads: 12/12]: Init = 18.6532 ms, Compute = 619.699 ms, Total = 641.319 ms
+  Lan 7 - V2 (First) [actual/requested threads: 12/12]: Init = 14.5728 ms, Compute = 617.774 ms, Total = 635.142 ms
+  Lan 7 - V2-Domain (Second) [actual/requested threads: 12/12]: Init = 15.3416 ms, Compute = 231.369 ms, Total = 249.568 ms
+  Lan 8 - V2-Domain (First) [actual/requested threads: 12/12]: Init = 15.5177 ms, Compute = 234.039 ms, Total = 252.381 ms
+  Lan 8 - V2 (Second) [actual/requested threads: 12/12]: Init = 13.7844 ms, Compute = 704.16 ms, Total = 721.044 ms
+  Lan 9 - V2 (First) [actual/requested threads: 12/12]: Init = 14.834 ms, Compute = 643.671 ms, Total = 661.46 ms
+  Lan 9 - V2-Domain (Second) [actual/requested threads: 12/12]: Init = 15.6415 ms, Compute = 249.26 ms, Total = 268.68 ms
+  Lan 10 - V2-Domain (First) [actual/requested threads: 12/12]: Init = 15.3994 ms, Compute = 244.49 ms, Total = 262.56 ms
+  Lan 10 - V2 (Second) [actual/requested threads: 12/12]: Init = 13.8299 ms, Compute = 596.302 ms, Total = 613.447 ms
+  Lan 11 - V2 (First) [actual/requested threads: 12/12]: Init = 18.9566 ms, Compute = 666.515 ms, Total = 688.846 ms
+  Lan 11 - V2-Domain (Second) [actual/requested threads: 12/12]: Init = 16.457 ms, Compute = 242.487 ms, Total = 262.603 ms
+  Lan 12 - V2-Domain (First) [actual/requested threads: 12/12]: Init = 14.2122 ms, Compute = 244.301 ms, Total = 261.656 ms
+  Lan 12 - V2 (Second) [actual/requested threads: 12/12]: Init = 13.216 ms, Compute = 496.239 ms, Total = 512.524 ms
+  Lan 13 - V2 (First) [actual/requested threads: 12/12]: Init = 14.49 ms, Compute = 566.557 ms, Total = 584.314 ms
+  Lan 13 - V2-Domain (Second) [actual/requested threads: 12/12]: Init = 13.0203 ms, Compute = 236.472 ms, Total = 252.283 ms
+  Lan 14 - V2-Domain (First) [actual/requested threads: 12/12]: Init = 12.5243 ms, Compute = 238.958 ms, Total = 255.111 ms
+  Lan 14 - V2 (Second) [actual/requested threads: 12/12]: Init = 13.314 ms, Compute = 521.818 ms, Total = 538.34 ms
+  Lan 15 - V2 (First) [actual/requested threads: 12/12]: Init = 15.0932 ms, Compute = 452.594 ms, Total = 470.528 ms
+  Lan 15 - V2-Domain (Second) [actual/requested threads: 12/12]: Init = 12.7811 ms, Compute = 242.123 ms, Total = 257.914 ms
+
+Cap so sanh: V1 vs V3-S
+  V1 <-> V3-S
+  Lan 1 - V1 (First) [actual/requested threads: 1/12]: Init = 16.5756 ms, Compute = 465.728 ms, Total = 483.961 ms
+  Lan 1 - V3-S (Second) [actual/requested threads: 1/12]: Init = 0.0282 ms, Compute = 46.6023 ms, Total = 46.6705 ms
+  Lan 2 - V3-S (First) [actual/requested threads: 1/12]: Init = 0.0453 ms, Compute = 47.0427 ms, Total = 47.1097 ms
+  Lan 2 - V1 (Second) [actual/requested threads: 1/12]: Init = 9.73 ms, Compute = 440.018 ms, Total = 452.253 ms
+  Lan 3 - V1 (First) [actual/requested threads: 1/12]: Init = 10.2468 ms, Compute = 425.587 ms, Total = 437.362 ms
+  Lan 3 - V3-S (Second) [actual/requested threads: 1/12]: Init = 0.0558 ms, Compute = 47.0795 ms, Total = 47.155 ms
+  Lan 4 - V3-S (First) [actual/requested threads: 1/12]: Init = 0.045 ms, Compute = 43.817 ms, Total = 43.8774 ms
+  Lan 4 - V1 (Second) [actual/requested threads: 1/12]: Init = 8.8559 ms, Compute = 487.634 ms, Total = 498.272 ms
+  Lan 5 - V1 (First) [actual/requested threads: 1/12]: Init = 10.297 ms, Compute = 518.707 ms, Total = 530.768 ms
+  Lan 5 - V3-S (Second) [actual/requested threads: 1/12]: Init = 0.0672 ms, Compute = 55.1271 ms, Total = 55.2214 ms
+  Lan 6 - V3-S (First) [actual/requested threads: 1/12]: Init = 0.0536 ms, Compute = 53.6428 ms, Total = 53.7353 ms
+  Lan 6 - V1 (Second) [actual/requested threads: 1/12]: Init = 10.3421 ms, Compute = 529.295 ms, Total = 541.885 ms
+  Lan 7 - V1 (First) [actual/requested threads: 1/12]: Init = 13.0304 ms, Compute = 504.734 ms, Total = 519.448 ms
+  Lan 7 - V3-S (Second) [actual/requested threads: 1/12]: Init = 0.0603 ms, Compute = 49.4957 ms, Total = 49.5795 ms
+  Lan 8 - V3-S (First) [actual/requested threads: 1/12]: Init = 0.0557 ms, Compute = 50.4196 ms, Total = 50.5001 ms
+  Lan 8 - V1 (Second) [actual/requested threads: 1/12]: Init = 10.8451 ms, Compute = 482.447 ms, Total = 495.458 ms
+  Lan 9 - V1 (First) [actual/requested threads: 1/12]: Init = 12.3415 ms, Compute = 452.61 ms, Total = 466.487 ms
+  Lan 9 - V3-S (Second) [actual/requested threads: 1/12]: Init = 0.0605 ms, Compute = 46.8746 ms, Total = 46.9564 ms
+  Lan 10 - V3-S (First) [actual/requested threads: 1/12]: Init = 0.0509 ms, Compute = 47.034 ms, Total = 47.1052 ms
+  Lan 10 - V1 (Second) [actual/requested threads: 1/12]: Init = 9.4425 ms, Compute = 465.133 ms, Total = 476.304 ms
+  Lan 11 - V1 (First) [actual/requested threads: 1/12]: Init = 10.5752 ms, Compute = 470.822 ms, Total = 483.199 ms
+  Lan 11 - V3-S (Second) [actual/requested threads: 1/12]: Init = 0.059 ms, Compute = 50.553 ms, Total = 50.643 ms
+  Lan 12 - V3-S (First) [actual/requested threads: 1/12]: Init = 0.065 ms, Compute = 50.9503 ms, Total = 51.0482 ms
+  Lan 12 - V1 (Second) [actual/requested threads: 1/12]: Init = 11.9173 ms, Compute = 454.205 ms, Total = 467.759 ms
+  Lan 13 - V1 (First) [actual/requested threads: 1/12]: Init = 14.5621 ms, Compute = 456.597 ms, Total = 472.888 ms
+  Lan 13 - V3-S (Second) [actual/requested threads: 1/12]: Init = 0.0625 ms, Compute = 50.3213 ms, Total = 50.4083 ms
+  Lan 14 - V3-S (First) [actual/requested threads: 1/12]: Init = 0.0521 ms, Compute = 50.3922 ms, Total = 50.4729 ms
+  Lan 14 - V1 (Second) [actual/requested threads: 1/12]: Init = 10.8911 ms, Compute = 478.37 ms, Total = 491.095 ms
+  Lan 15 - V1 (First) [actual/requested threads: 1/12]: Init = 11.0958 ms, Compute = 454.981 ms, Total = 467.718 ms
+  Lan 15 - V3-S (Second) [actual/requested threads: 1/12]: Init = 0.0652 ms, Compute = 47.3875 ms, Total = 47.4794 ms
+
+Cap so sanh: V3-S vs V3-P
+  V3-S <-> V3-P
+  Lan 1 - V3-S (First) [actual/requested threads: 1/12]: Init = 0.0521 ms, Compute = 49.0356 ms, Total = 49.1192 ms
+  Lan 1 - V3-P (Second) [actual/requested threads: 12/12]: Init = 0.0535 ms, Compute = 12.0629 ms, Total = 12.136 ms
+  Lan 2 - V3-P (First) [actual/requested threads: 12/12]: Init = 0.048 ms, Compute = 12.7571 ms, Total = 12.8437 ms
+  Lan 2 - V3-S (Second) [actual/requested threads: 1/12]: Init = 0.0619 ms, Compute = 51.3014 ms, Total = 51.3922 ms
+  Lan 3 - V3-S (First) [actual/requested threads: 1/12]: Init = 0.0538 ms, Compute = 45.6018 ms, Total = 45.6879 ms
+  Lan 3 - V3-P (Second) [actual/requested threads: 12/12]: Init = 0.0752 ms, Compute = 10.8167 ms, Total = 10.9153 ms
+  Lan 4 - V3-P (First) [actual/requested threads: 12/12]: Init = 0.0545 ms, Compute = 12.6652 ms, Total = 12.7502 ms
+  Lan 4 - V3-S (Second) [actual/requested threads: 1/12]: Init = 0.0501 ms, Compute = 48.4465 ms, Total = 48.5253 ms
+  Lan 5 - V3-S (First) [actual/requested threads: 1/12]: Init = 0.0519 ms, Compute = 48.1612 ms, Total = 48.2148 ms
+  Lan 5 - V3-P (Second) [actual/requested threads: 12/12]: Init = 0.0197 ms, Compute = 16.946 ms, Total = 17.013 ms
+  Lan 6 - V3-P (First) [actual/requested threads: 12/12]: Init = 0.0578 ms, Compute = 12.7634 ms, Total = 12.8505 ms
+  Lan 6 - V3-S (Second) [actual/requested threads: 1/12]: Init = 0.0562 ms, Compute = 47.4175 ms, Total = 47.4949 ms
+  Lan 7 - V3-S (First) [actual/requested threads: 1/12]: Init = 0.0545 ms, Compute = 47.7311 ms, Total = 47.7869 ms
+  Lan 7 - V3-P (Second) [actual/requested threads: 12/12]: Init = 0.0198 ms, Compute = 13.755 ms, Total = 13.7912 ms
+  Lan 8 - V3-P (First) [actual/requested threads: 12/12]: Init = 0.0518 ms, Compute = 12.8706 ms, Total = 12.9418 ms
+  Lan 8 - V3-S (Second) [actual/requested threads: 1/12]: Init = 0.0514 ms, Compute = 46.9874 ms, Total = 47.0516 ms
+  Lan 9 - V3-S (First) [actual/requested threads: 1/12]: Init = 0.0428 ms, Compute = 43.5438 ms, Total = 43.587 ms
+  Lan 9 - V3-P (Second) [actual/requested threads: 12/12]: Init = 0.0151 ms, Compute = 9.4422 ms, Total = 9.4591 ms
+  Lan 10 - V3-P (First) [actual/requested threads: 12/12]: Init = 0.0186 ms, Compute = 10.4885 ms, Total = 10.5199 ms
+  Lan 10 - V3-S (Second) [actual/requested threads: 1/12]: Init = 0.0514 ms, Compute = 42.9986 ms, Total = 43.0504 ms
+  Lan 11 - V3-S (First) [actual/requested threads: 1/12]: Init = 0.0159 ms, Compute = 46.0838 ms, Total = 46.1014 ms
+  Lan 11 - V3-P (Second) [actual/requested threads: 12/12]: Init = 0.0191 ms, Compute = 20.0133 ms, Total = 20.0341 ms
+  Lan 12 - V3-P (First) [actual/requested threads: 12/12]: Init = 0.0199 ms, Compute = 14.8747 ms, Total = 14.8961 ms
+  Lan 12 - V3-S (Second) [actual/requested threads: 1/12]: Init = 0.0209 ms, Compute = 47.2737 ms, Total = 47.3475 ms
+  Lan 13 - V3-S (First) [actual/requested threads: 1/12]: Init = 0.0541 ms, Compute = 47.2803 ms, Total = 47.3354 ms
+  Lan 13 - V3-P (Second) [actual/requested threads: 12/12]: Init = 0.0167 ms, Compute = 12.0491 ms, Total = 12.0666 ms
+  Lan 14 - V3-P (First) [actual/requested threads: 12/12]: Init = 0.0179 ms, Compute = 11.5116 ms, Total = 11.5301 ms
+  Lan 14 - V3-S (Second) [actual/requested threads: 1/12]: Init = 0.0207 ms, Compute = 46.6266 ms, Total = 46.6481 ms
+  Lan 15 - V3-S (First) [actual/requested threads: 1/12]: Init = 0.0152 ms, Compute = 44.1394 ms, Total = 44.156 ms
+  Lan 15 - V3-P (Second) [actual/requested threads: 12/12]: Init = 0.0216 ms, Compute = 11.6042 ms, Total = 11.6417 ms
+
+Cap so sanh: V1 vs V3-P
+  V1 <-> V3-P
+  Lan 1 - V1 (First) [actual/requested threads: 1/12]: Init = 10.4438 ms, Compute = 437.403 ms, Total = 449.649 ms
+  Lan 1 - V3-P (Second) [actual/requested threads: 12/12]: Init = 0.0584 ms, Compute = 13.9629 ms, Total = 14.0225 ms
+  Lan 2 - V3-P (First) [actual/requested threads: 12/12]: Init = 0.0192 ms, Compute = 14.0997 ms, Total = 14.1199 ms
+  Lan 2 - V1 (Second) [actual/requested threads: 1/12]: Init = 9.6842 ms, Compute = 419.727 ms, Total = 431.567 ms
+  Lan 3 - V1 (First) [actual/requested threads: 1/12]: Init = 9.7404 ms, Compute = 424.096 ms, Total = 436.09 ms
+  Lan 3 - V3-P (Second) [actual/requested threads: 12/12]: Init = 0.0343 ms, Compute = 14.194 ms, Total = 14.2298 ms
+  Lan 4 - V3-P (First) [actual/requested threads: 12/12]: Init = 0.0194 ms, Compute = 11.5737 ms, Total = 11.5949 ms
+  Lan 4 - V1 (Second) [actual/requested threads: 1/12]: Init = 11.1849 ms, Compute = 413.555 ms, Total = 426.693 ms
+  Lan 5 - V1 (First) [actual/requested threads: 1/12]: Init = 10.7717 ms, Compute = 428.371 ms, Total = 441.427 ms
+  Lan 5 - V3-P (Second) [actual/requested threads: 12/12]: Init = 0.0261 ms, Compute = 13.7665 ms, Total = 13.8183 ms
+  Lan 6 - V3-P (First) [actual/requested threads: 12/12]: Init = 0.0608 ms, Compute = 11.3009 ms, Total = 11.363 ms
+  Lan 6 - V1 (Second) [actual/requested threads: 1/12]: Init = 15.5893 ms, Compute = 426.19 ms, Total = 444.089 ms
+  Lan 7 - V1 (First) [actual/requested threads: 1/12]: Init = 10.3053 ms, Compute = 413.985 ms, Total = 426.38 ms
+  Lan 7 - V3-P (Second) [actual/requested threads: 12/12]: Init = 0.0278 ms, Compute = 13.0325 ms, Total = 13.0628 ms
+  Lan 8 - V3-P (First) [actual/requested threads: 12/12]: Init = 0.0199 ms, Compute = 12.891 ms, Total = 12.913 ms
+  Lan 8 - V1 (Second) [actual/requested threads: 1/12]: Init = 11.4563 ms, Compute = 463.197 ms, Total = 477.367 ms
+  Lan 9 - V1 (First) [actual/requested threads: 1/12]: Init = 9.3429 ms, Compute = 418.303 ms, Total = 429.616 ms
+  Lan 9 - V3-P (Second) [actual/requested threads: 12/12]: Init = 0.0302 ms, Compute = 12.591 ms, Total = 12.6233 ms
+  Lan 10 - V3-P (First) [actual/requested threads: 12/12]: Init = 0.0238 ms, Compute = 13.0908 ms, Total = 13.1165 ms
+  Lan 10 - V1 (Second) [actual/requested threads: 1/12]: Init = 9.1272 ms, Compute = 439.458 ms, Total = 450.84 ms
+  Lan 11 - V1 (First) [actual/requested threads: 1/12]: Init = 10.7836 ms, Compute = 407.562 ms, Total = 419.998 ms
+  Lan 11 - V3-P (Second) [actual/requested threads: 12/12]: Init = 0.0269 ms, Compute = 15.2445 ms, Total = 15.2861 ms
+  Lan 12 - V3-P (First) [actual/requested threads: 12/12]: Init = 0.0615 ms, Compute = 9.9362 ms, Total = 9.9985 ms
+  Lan 12 - V1 (Second) [actual/requested threads: 1/12]: Init = 9.2933 ms, Compute = 433.247 ms, Total = 444.787 ms
+  Lan 13 - V1 (First) [actual/requested threads: 1/12]: Init = 10.8552 ms, Compute = 409.297 ms, Total = 422.006 ms
+  Lan 13 - V3-P (Second) [actual/requested threads: 12/12]: Init = 0.0277 ms, Compute = 16.6143 ms, Total = 16.6443 ms
+  Lan 14 - V3-P (First) [actual/requested threads: 12/12]: Init = 0.0201 ms, Compute = 12.5732 ms, Total = 12.5944 ms
+  Lan 14 - V1 (Second) [actual/requested threads: 1/12]: Init = 9.4013 ms, Compute = 434.991 ms, Total = 446.314 ms
+  Lan 15 - V1 (First) [actual/requested threads: 1/12]: Init = 10.3141 ms, Compute = 410.542 ms, Total = 422.775 ms
+  Lan 15 - V3-P (Second) [actual/requested threads: 12/12]: Init = 0.0251 ms, Compute = 19.7815 ms, Total = 19.8082 ms
+
+Cap so sanh: Cache-S vs Cache-P
+  Cache-S <-> Cache-P
+  Lan 1 - Cache-S (First) [actual/requested threads: 1/12]: Init = 0.0171 ms, Compute = 48.5547 ms, Total = 48.5737 ms
+  Lan 1 - Cache-P (Second) [actual/requested threads: 12/12]: Init = 0.0152 ms, Compute = 22.4095 ms, Total = 22.4306 ms
+  Lan 2 - Cache-P (First) [actual/requested threads: 12/12]: Init = 0.034 ms, Compute = 15.8889 ms, Total = 15.9261 ms
+  Lan 2 - Cache-S (Second) [actual/requested threads: 1/12]: Init = 0.0167 ms, Compute = 49.9693 ms, Total = 49.99 ms
+  Lan 3 - Cache-S (First) [actual/requested threads: 1/12]: Init = 0.0178 ms, Compute = 48.7883 ms, Total = 48.808 ms
+  Lan 3 - Cache-P (Second) [actual/requested threads: 12/12]: Init = 0.016 ms, Compute = 18.0455 ms, Total = 18.0659 ms
+  Lan 4 - Cache-P (First) [actual/requested threads: 12/12]: Init = 0.0175 ms, Compute = 13.9031 ms, Total = 13.9238 ms
+  Lan 4 - Cache-S (Second) [actual/requested threads: 1/12]: Init = 0.0158 ms, Compute = 48.6273 ms, Total = 48.6437 ms
+  Lan 5 - Cache-S (First) [actual/requested threads: 1/12]: Init = 0.0142 ms, Compute = 49.1608 ms, Total = 49.1779 ms
+  Lan 5 - Cache-P (Second) [actual/requested threads: 12/12]: Init = 0.0171 ms, Compute = 20.3418 ms, Total = 20.362 ms
+  Lan 6 - Cache-P (First) [actual/requested threads: 12/12]: Init = 0.0157 ms, Compute = 21.0974 ms, Total = 21.1152 ms
+  Lan 6 - Cache-S (Second) [actual/requested threads: 1/12]: Init = 0.0163 ms, Compute = 53.342 ms, Total = 53.364 ms
+  Lan 7 - Cache-S (First) [actual/requested threads: 1/12]: Init = 0.0177 ms, Compute = 52.817 ms, Total = 52.8399 ms
+  Lan 7 - Cache-P (Second) [actual/requested threads: 12/12]: Init = 0.0189 ms, Compute = 13.2771 ms, Total = 13.313 ms
+  Lan 8 - Cache-P (First) [actual/requested threads: 12/12]: Init = 0.0172 ms, Compute = 13.507 ms, Total = 13.5274 ms
+  Lan 8 - Cache-S (Second) [actual/requested threads: 1/12]: Init = 0.0173 ms, Compute = 55.0426 ms, Total = 55.0793 ms
+  Lan 9 - Cache-S (First) [actual/requested threads: 1/12]: Init = 0.0194 ms, Compute = 50.7995 ms, Total = 50.8238 ms
+  Lan 9 - Cache-P (Second) [actual/requested threads: 12/12]: Init = 0.0193 ms, Compute = 13.7485 ms, Total = 13.7706 ms
+  Lan 10 - Cache-P (First) [actual/requested threads: 12/12]: Init = 0.0279 ms, Compute = 12.2567 ms, Total = 12.2874 ms
+  Lan 10 - Cache-S (Second) [actual/requested threads: 1/12]: Init = 0.0151 ms, Compute = 51.5401 ms, Total = 51.5569 ms
+  Lan 11 - Cache-S (First) [actual/requested threads: 1/12]: Init = 0.0157 ms, Compute = 48.6395 ms, Total = 48.6566 ms
+  Lan 11 - Cache-P (Second) [actual/requested threads: 12/12]: Init = 0.0141 ms, Compute = 20.4453 ms, Total = 20.4655 ms
+  Lan 12 - Cache-P (First) [actual/requested threads: 12/12]: Init = 0.021 ms, Compute = 16.9103 ms, Total = 16.9376 ms
+  Lan 12 - Cache-S (Second) [actual/requested threads: 1/12]: Init = 0.0259 ms, Compute = 48.7144 ms, Total = 48.7429 ms
+  Lan 13 - Cache-S (First) [actual/requested threads: 1/12]: Init = 0.0154 ms, Compute = 48.8636 ms, Total = 48.883 ms
+  Lan 13 - Cache-P (Second) [actual/requested threads: 12/12]: Init = 0.0178 ms, Compute = 17.8338 ms, Total = 17.857 ms
+  Lan 14 - Cache-P (First) [actual/requested threads: 12/12]: Init = 0.0177 ms, Compute = 11.9601 ms, Total = 11.9807 ms
+  Lan 14 - Cache-S (Second) [actual/requested threads: 1/12]: Init = 0.0197 ms, Compute = 48.7267 ms, Total = 48.7472 ms
+  Lan 15 - Cache-S (First) [actual/requested threads: 1/12]: Init = 0.0145 ms, Compute = 48.6409 ms, Total = 48.6581 ms
+  Lan 15 - Cache-P (Second) [actual/requested threads: 12/12]: Init = 0.0164 ms, Compute = 11.7932 ms, Total = 11.8121 ms
+
+Cap so sanh: V3-S vs Cache-S
+  V3-S <-> Cache-S
+  Lan 1 - V3-S (First) [actual/requested threads: 1/12]: Init = 0.0184 ms, Compute = 43.3785 ms, Total = 43.4574 ms
+  Lan 1 - Cache-S (Second) [actual/requested threads: 1/12]: Init = 0.0175 ms, Compute = 46.8985 ms, Total = 46.9172 ms
+  Lan 2 - Cache-S (First) [actual/requested threads: 1/12]: Init = 0.0144 ms, Compute = 47.5012 ms, Total = 47.5189 ms
+  Lan 2 - V3-S (Second) [actual/requested threads: 1/12]: Init = 0.0507 ms, Compute = 48.4609 ms, Total = 48.513 ms
+  Lan 3 - V3-S (First) [actual/requested threads: 1/12]: Init = 0.0219 ms, Compute = 47.1788 ms, Total = 47.2019 ms
+  Lan 3 - Cache-S (Second) [actual/requested threads: 1/12]: Init = 0.0194 ms, Compute = 49.6869 ms, Total = 49.7083 ms
+  Lan 4 - Cache-S (First) [actual/requested threads: 1/12]: Init = 0.0165 ms, Compute = 48.1942 ms, Total = 48.2142 ms
+  Lan 4 - V3-S (Second) [actual/requested threads: 1/12]: Init = 0.0247 ms, Compute = 44.3288 ms, Total = 44.3548 ms
+  Lan 5 - V3-S (First) [actual/requested threads: 1/12]: Init = 0.0186 ms, Compute = 47.8784 ms, Total = 47.8984 ms
+  Lan 5 - Cache-S (Second) [actual/requested threads: 1/12]: Init = 0.0161 ms, Compute = 47.5846 ms, Total = 47.619 ms
+  Lan 6 - Cache-S (First) [actual/requested threads: 1/12]: Init = 0.0187 ms, Compute = 50.2135 ms, Total = 50.238 ms
+  Lan 6 - V3-S (Second) [actual/requested threads: 1/12]: Init = 0.024 ms, Compute = 47.717 ms, Total = 47.7646 ms
+  Lan 7 - V3-S (First) [actual/requested threads: 1/12]: Init = 0.0498 ms, Compute = 45.5831 ms, Total = 45.6341 ms
+  Lan 7 - Cache-S (Second) [actual/requested threads: 1/12]: Init = 0.0184 ms, Compute = 49.5545 ms, Total = 49.5753 ms
+  Lan 8 - Cache-S (First) [actual/requested threads: 1/12]: Init = 0.0178 ms, Compute = 49.6268 ms, Total = 49.6468 ms
+  Lan 8 - V3-S (Second) [actual/requested threads: 1/12]: Init = 0.0209 ms, Compute = 43.817 ms, Total = 43.839 ms
+  Lan 9 - V3-S (First) [actual/requested threads: 1/12]: Init = 0.0159 ms, Compute = 46.2116 ms, Total = 46.2288 ms
+  Lan 9 - Cache-S (Second) [actual/requested threads: 1/12]: Init = 0.015 ms, Compute = 54.5836 ms, Total = 54.6035 ms
+  Lan 10 - Cache-S (First) [actual/requested threads: 1/12]: Init = 0.0172 ms, Compute = 49.4733 ms, Total = 49.4936 ms
+  Lan 10 - V3-S (Second) [actual/requested threads: 1/12]: Init = 0.0257 ms, Compute = 43.9387 ms, Total = 43.9657 ms
+  Lan 11 - V3-S (First) [actual/requested threads: 1/12]: Init = 0.0172 ms, Compute = 44.5342 ms, Total = 44.5767 ms
+  Lan 11 - Cache-S (Second) [actual/requested threads: 1/12]: Init = 0.022 ms, Compute = 48.6732 ms, Total = 48.6985 ms
+  Lan 12 - Cache-S (First) [actual/requested threads: 1/12]: Init = 0.0211 ms, Compute = 48.628 ms, Total = 48.6514 ms
+  Lan 12 - V3-S (Second) [actual/requested threads: 1/12]: Init = 0.0463 ms, Compute = 44.8436 ms, Total = 44.8914 ms
+  Lan 13 - V3-S (First) [actual/requested threads: 1/12]: Init = 0.0193 ms, Compute = 48.1498 ms, Total = 48.1705 ms
+  Lan 13 - Cache-S (Second) [actual/requested threads: 1/12]: Init = 0.0203 ms, Compute = 47.3257 ms, Total = 47.3479 ms
+  Lan 14 - Cache-S (First) [actual/requested threads: 1/12]: Init = 0.0157 ms, Compute = 46.7255 ms, Total = 46.7438 ms
+  Lan 14 - V3-S (Second) [actual/requested threads: 1/12]: Init = 0.0223 ms, Compute = 45.5414 ms, Total = 45.5647 ms
+  Lan 15 - V3-S (First) [actual/requested threads: 1/12]: Init = 0.0215 ms, Compute = 46.4808 ms, Total = 46.5033 ms
+  Lan 15 - Cache-S (Second) [actual/requested threads: 1/12]: Init = 0.0173 ms, Compute = 49.9768 ms, Total = 50.0002 ms
+
+Cap so sanh: V3-P vs Cache-P
+  V3-P <-> Cache-P
+  Lan 1 - V3-P (First) [actual/requested threads: 12/12]: Init = 0.0256 ms, Compute = 13.2641 ms, Total = 13.2918 ms
+  Lan 1 - Cache-P (Second) [actual/requested threads: 12/12]: Init = 0.0187 ms, Compute = 13.4737 ms, Total = 13.4972 ms
+  Lan 2 - Cache-P (First) [actual/requested threads: 12/12]: Init = 0.0213 ms, Compute = 10.0559 ms, Total = 10.081 ms
+  Lan 2 - V3-P (Second) [actual/requested threads: 12/12]: Init = 0.019 ms, Compute = 8.454 ms, Total = 8.502 ms
+  Lan 3 - V3-P (First) [actual/requested threads: 12/12]: Init = 0.0502 ms, Compute = 9.9931 ms, Total = 10.0445 ms
+  Lan 3 - Cache-P (Second) [actual/requested threads: 12/12]: Init = 0.0162 ms, Compute = 10.6371 ms, Total = 10.6622 ms
+  Lan 4 - Cache-P (First) [actual/requested threads: 12/12]: Init = 0.0181 ms, Compute = 10.9508 ms, Total = 10.9773 ms
+  Lan 4 - V3-P (Second) [actual/requested threads: 12/12]: Init = 0.0393 ms, Compute = 10.719 ms, Total = 10.7613 ms
+  Lan 5 - V3-P (First) [actual/requested threads: 12/12]: Init = 0.0202 ms, Compute = 8.9509 ms, Total = 8.9735 ms
+  Lan 5 - Cache-P (Second) [actual/requested threads: 12/12]: Init = 0.0198 ms, Compute = 9.8363 ms, Total = 9.8626 ms
+  Lan 6 - Cache-P (First) [actual/requested threads: 12/12]: Init = 0.0183 ms, Compute = 11.5494 ms, Total = 11.576 ms
+  Lan 6 - V3-P (Second) [actual/requested threads: 12/12]: Init = 0.0231 ms, Compute = 11.9891 ms, Total = 12.0158 ms
+  Lan 7 - V3-P (First) [actual/requested threads: 12/12]: Init = 0.0207 ms, Compute = 10.0838 ms, Total = 10.1074 ms
+  Lan 7 - Cache-P (Second) [actual/requested threads: 12/12]: Init = 0.0213 ms, Compute = 8.0495 ms, Total = 8.0751 ms
+  Lan 8 - Cache-P (First) [actual/requested threads: 12/12]: Init = 0.0185 ms, Compute = 10.7957 ms, Total = 10.8181 ms
+  Lan 8 - V3-P (Second) [actual/requested threads: 12/12]: Init = 0.0203 ms, Compute = 8.3547 ms, Total = 8.3762 ms
+  Lan 9 - V3-P (First) [actual/requested threads: 12/12]: Init = 0.0171 ms, Compute = 6.7977 ms, Total = 6.8165 ms
+  Lan 9 - Cache-P (Second) [actual/requested threads: 12/12]: Init = 0.0167 ms, Compute = 11.0533 ms, Total = 11.0729 ms
+  Lan 10 - Cache-P (First) [actual/requested threads: 12/12]: Init = 0.0162 ms, Compute = 7.584 ms, Total = 7.604 ms
+  Lan 10 - V3-P (Second) [actual/requested threads: 12/12]: Init = 0.0196 ms, Compute = 7.4019 ms, Total = 7.4225 ms
+  Lan 11 - V3-P (First) [actual/requested threads: 12/12]: Init = 0.0178 ms, Compute = 6.204 ms, Total = 6.2224 ms
+  Lan 11 - Cache-P (Second) [actual/requested threads: 12/12]: Init = 0.0163 ms, Compute = 7.8183 ms, Total = 7.8382 ms
+  Lan 12 - Cache-P (First) [actual/requested threads: 12/12]: Init = 0.0194 ms, Compute = 8.7312 ms, Total = 8.7543 ms
+  Lan 12 - V3-P (Second) [actual/requested threads: 12/12]: Init = 0.0205 ms, Compute = 6.8548 ms, Total = 6.912 ms
+  Lan 13 - V3-P (First) [actual/requested threads: 12/12]: Init = 0.0682 ms, Compute = 6.3194 ms, Total = 6.3892 ms
+  Lan 13 - Cache-P (Second) [actual/requested threads: 12/12]: Init = 0.017 ms, Compute = 7.8276 ms, Total = 7.8476 ms
+  Lan 14 - Cache-P (First) [actual/requested threads: 12/12]: Init = 0.0185 ms, Compute = 8.5349 ms, Total = 8.5559 ms
+  Lan 14 - V3-P (Second) [actual/requested threads: 12/12]: Init = 0.0207 ms, Compute = 6.5872 ms, Total = 6.6092 ms
+  Lan 15 - V3-P (First) [actual/requested threads: 12/12]: Init = 0.0195 ms, Compute = 6.0444 ms, Total = 6.065 ms
+  Lan 15 - Cache-P (Second) [actual/requested threads: 12/12]: Init = 0.0163 ms, Compute = 7.3662 ms, Total = 7.3972 ms
+
+Benchmark hoan tat.
+So ban ghi: 810
+Tep ket qua: benchmark_tmp_e01c575334c542df963ac737f52e6032.csv
+
+STDERR:

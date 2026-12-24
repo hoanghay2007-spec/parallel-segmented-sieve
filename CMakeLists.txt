@@ -197,3 +197,12 @@ add_test(
         --executable $<TARGET_FILE:sieve_benchmark>
         --analyzer ${PROJECT_SOURCE_DIR}/benchmarks/analyze_benchmark.py
 )
+
+add_test(
+    NAME AnalyzerRejectsMalformedMetadata
+    COMMAND ${Python3_EXECUTABLE}
+        ${PROJECT_SOURCE_DIR}/tests/run_benchmark_smoke.py
+        --mode metadata-invalid
+        --executable $<TARGET_FILE:sieve_benchmark>
+        --analyzer ${PROJECT_SOURCE_DIR}/benchmarks/analyze_benchmark.py
+)
