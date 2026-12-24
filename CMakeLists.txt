@@ -83,6 +83,14 @@ add_executable(test_v1_v2
 
 target_link_libraries(test_v1_v2 PRIVATE sieve_headers sieve_openmp)
 
+add_executable(test_v2_domain
+    tests/test_v2_domain.cpp
+    src/sequential/sequential_sieve.cpp
+    src/openmp/openmp_sieve_domain.cpp
+    src/common/scheduling.cpp
+)
+target_link_libraries(test_v2_domain PRIVATE sieve_headers sieve_openmp)
+
 # The same test executable validates both versions against an independent reference.
 
 add_executable(test_base_primes
@@ -120,6 +128,7 @@ add_executable(sieve_benchmark
     benchmarks/benchmark.cpp
     src/sequential/sequential_sieve.cpp
     src/openmp/openmp_sieve.cpp
+    src/openmp/openmp_sieve_domain.cpp
     src/common/base_primes.cpp
     src/segmented/segmented_sieve.cpp
     src/segmented/cache_opt.cpp
@@ -134,6 +143,7 @@ target_link_libraries(sieve_benchmark
 
 enable_testing()
 add_test(NAME SequentialAndOpenMPSieve COMMAND test_v1_v2)
+add_test(NAME OpenMPDomainSieve COMMAND test_v2_domain)
 add_test(NAME BasePrimes COMMAND test_base_primes)
 add_test(NAME SegmentedSieve COMMAND test_segmented)
 add_test(NAME CacheSieve COMMAND test_cache_opt)
