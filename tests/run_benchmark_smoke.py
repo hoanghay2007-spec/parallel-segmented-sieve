@@ -59,8 +59,34 @@ def main() -> int:
                 "--min-repeats", "1", "--allow-missing-metadata",
                 "--output-dir", str(root / "analysis"),
             ], check=True)
-            if not (root / "analysis" / "speedup.csv").is_file():
+            speedup_path = root / "analysis" / "speedup.csv"
+            if not speedup_path.is_file():
                 raise RuntimeError("Analyzer did not produce speedup.csv.")
+            import pandas as pd
+
+            speedups = pd.read_csv(speedup_path)
+            v1_v2_domain = speedups[
+                speedups["pair"] == "V1 vs V2-Domain"
+            ]
+            if v1_v2_domain.empty:
+                raise RuntimeError("Analyzer omitted V1 vs V2-Domain.")
+            if v1_v2_domain[
+                ["compute_speedup", "total_speedup",
+                 "compute_efficiency", "total_efficiency"]
+            ].notna().any().any():
+                raise RuntimeError(
+                    "V1 vs V2-Domain must not report Parallel Speedup/Efficiency."
+                )
+            v1_v2 = speedups[speedups["pair"] == "V1 vs V2"]
+            if v1_v2.empty:
+                raise RuntimeError("Analyzer omitted V1 vs V2.")
+            if v1_v2[
+                ["compute_speedup", "total_speedup",
+                 "compute_efficiency", "total_efficiency"]
+            ].isna().any().any():
+                raise RuntimeError(
+                    "V1 vs V2 must report Parallel Speedup/Efficiency."
+                )
     return 0
 
 
