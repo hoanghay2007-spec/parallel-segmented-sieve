@@ -292,3 +292,15 @@ Nhóm chịu trách nhiệm về tính đúng đắn, bản quyền, số liệu
 - **Chỉnh sửa của nhóm:** Nhóm cần rà soát thay đổi analyzer, xác nhận phase contract từ source implementation và giữ nguyên raw benchmark CSV/metadata/log. Không sửa hoặc tái tạo số liệu benchmark thô.
 - **Kiểm chứng:** GitHub Actions Debug và Release build/CTest đều PASS trên HEAD PR `6dc7966ac880c3d647c3788a4a0cc968720dc1b5` (workflow runs `51574998576` và `51575031861`). Artifact validator và analyzer smoke được chạy trong CTest; chưa chạy lại analyzer trên sáu CSV chính thức trong môi trường này. Các `speedup.csv` đã lưu được cập nhật để xóa Compute ratio không hợp lệ; raw CSV/metadata/log không thay đổi. Không rerun C++ benchmark vì không thay đổi C++ source hoặc timing boundaries. Chưa chạy sanitizer hoặc Hardware Performance Counters.
 - **Commit/issue liên quan:** PR #19; merge commit `2fc73d35d79ae3d57233794500e6f0ec0cb77db8`.
+
+### 23. Dọn dẹp tài liệu review V2 cũ và analysis artifacts có thể tái tạo
+
+- **Thời gian:** 2026-12-24
+- **Người sử dụng:** Nguyễn Thị Minh Hằng
+- **Công cụ/mô hình:** ChatGPT – GPT-6
+- **Mục đích sử dụng:** Loại bỏ tài liệu review đã lỗi thời và file phân tích sinh tự động không cần lưu trong repository; giữ nguyên dữ liệu benchmark gốc.
+- **Tóm tắt Prompt:** Kiểm tra toàn bộ repository, xác định file thừa/không còn được tham chiếu, xóa hai tài liệu review V2 cũ và dọn các analysis artifacts có thể tái tạo.
+- **Phần kết quả tiếp nhận:** Xóa `docs/v2_algorithm_review.md`, `docs/v2_option2_implementation_review.md` và 150 file trong `benchmark_analysis/` (biểu đồ PNG, `speedup.csv`, `timing_statistics.csv`). Thêm `benchmark_analysis/` vào `.gitignore`; cập nhật `CONTRIBUTIONS.md` để phân biệt raw benchmark data với analysis output sinh lại bằng script. Giữ nguyên toàn bộ source code, tests, scripts, raw benchmark CSV, metadata JSON và log.
+- **Chỉnh sửa của nhóm:** Không thay đổi benchmark measurements hoặc source implementation. Khi cần biểu đồ/bảng phân tích, chạy lại `benchmarks/analyze_benchmark.py` từ CSV gốc trong `benchmarks/results/`.
+- **Kiểm chứng:** Đã kiểm tra trên branch cleanup: hai tài liệu V2 không còn, `benchmark_analysis/` không còn file được track; `benchmarks/results/` được giữ nguyên. PR #21 đang chờ CI Debug/Release + CTest; chưa merge vào main tại thời điểm ghi nhật ký.
+- **Commit/issue liên quan:** PR #21; cleanup commit `acdda573ec7adc643e2850a7e1de9fcb0ede2b5f`.
