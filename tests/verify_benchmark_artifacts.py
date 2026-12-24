@@ -123,6 +123,41 @@ def main() -> int:
                     f"{csv_path.name}: {pair}: expected 90 records, found {len(pair_rows)}"
                 )
 
+        # A valid row count is insufficient: reject duplicated/missing
+        # algorithm/configuration/repeat observations within the matrix.
+        identity_columns = [
+            "pair", "algorithm", "n", "requested_threads", "schedule",
+            "segment_bytes", "v2_chunk_size", "v3_chunk_size", "output_mode",
+        ]
+        if has_v2_domain:
+            identity_columns.extend([
+                "v2_domain_blocks_per_thread", "v2_domain_chunk_blocks",
+            ])
+        seen = set()
+        for row in rows:
+            identity = tuple(row[column] for column in identity_columns) + (row["repeat"],)
+            if identity in seen:
+                raise RuntimeError(
+                    f"{csv_path.name}: duplicate algorithm/configuration/repeat row: {identity}"
+                )
+            seen.add(identity)
+
+        for pair in expected_pairs:
+            for n in EXPECTED_N:
+                for algorithm in {row["algorithm"] for row in rows if row["pair"] == pair}:
+                    subset = [
+                        row for row in rows
+                        if row["pair"] == pair
+                        and int(row["n"]) == n
+                        and row["algorithm"] == algorithm
+                    ]
+                    repeats = [int(row["repeat"]) for row in subset]
+                    if len(repeats) != 15 or set(repeats) != set(range(1, 16)):
+                        raise RuntimeError(
+                            f"{csv_path.name}: {pair}/{algorithm}/N={n}: "
+                            "expected each repeat ID 1..15 exactly once"
+                        )
+
         known_counts = {
             1_000_000: 78_498,
             10_000_000: 664_579,
@@ -163,9 +198,12 @@ def main() -> int:
             raise RuntimeError(
                 f"{metadata_path.name}: executable_sha256 must be a 64-character lowercase SHA-256"
             )
-        if not isinstance(metadata["executable_size_bytes"], int):
+        if (
+            not isinstance(metadata["executable_size_bytes"], int)
+            or metadata["executable_size_bytes"] <= 0
+        ):
             raise RuntimeError(
-                f"{metadata_path.name}: executable_size_bytes must be an integer"
+                f"{metadata_path.name}: executable_size_bytes must be a positive integer"
             )
         observed_threads = sorted({int(row["actual_threads"]) for row in rows})
         if sorted(metadata["actual_threads_observed"]) != observed_threads:
