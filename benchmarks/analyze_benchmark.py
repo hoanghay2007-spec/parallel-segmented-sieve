@@ -14,6 +14,7 @@ directories are protected unless --overwrite is supplied.
 from __future__ import annotations
 
 import argparse
+from datetime import datetime
 import json
 import math
 from pathlib import Path
@@ -344,6 +345,43 @@ def validate_metadata(
     if missing:
         raise ValueError(
             f"Metadata JSON missing fields: {sorted(missing)}"
+        )
+
+    # Validate provenance strings before using them in reports. Unknown compiler
+    # and OpenMP details are permitted because older sidecars may not have
+    # captured them; they must remain visible as an explicit limitation.
+    string_fields = (
+        "timestamp_utc", "commit_hash", "git_branch", "os", "cpu_model",
+        "compiler", "compiler_flags", "cxx_standard", "build_type",
+        "openmp_runtime", "omp_num_threads_env", "omp_dynamic_env",
+    )
+    for field in string_fields:
+        value = metadata[field]
+        if not isinstance(value, str) or not value.strip():
+            raise ValueError(f"Metadata {field} must be a non-empty string.")
+        metadata[field] = value.strip()
+
+    try:
+        datetime.fromisoformat(metadata["timestamp_utc"].replace("Z", "+00:00"))
+    except ValueError as exc:
+        raise ValueError("Metadata timestamp_utc must be ISO-8601.") from exc
+    if not re.fullmatch(r"[0-9a-fA-F]{7,40}", metadata["commit_hash"]):
+        raise ValueError("Metadata commit_hash must be 7-40 hexadecimal characters.")
+    if metadata["cxx_standard"] != "unknown" and not re.fullmatch(
+        r"C\\+\\+\\d{2}", metadata["cxx_standard"]
+    ):
+        raise ValueError("Metadata cxx_standard must look like C++17 or be unknown.")
+    if metadata["build_type"] not in {"Debug", "Release", "RelWithDebInfo", "MinSizeRel", "unknown"}:
+        raise ValueError("Metadata build_type is not a recognized build configuration.")
+
+    unavailable = [
+        field for field in ("compiler", "compiler_flags", "openmp_runtime")
+        if metadata[field].lower() == "unknown"
+    ]
+    if unavailable:
+        print(
+            "WARNING: benchmark provenance incomplete; unknown metadata fields: "
+            + ", ".join(unavailable)
         )
 
     # Validate executable hash.
@@ -767,6 +805,18 @@ def main() -> None:
                     "n_values": sorted(df.n.unique().astype(int).tolist()),
                     "repeat_values": sorted(df.repeat.unique().astype(int).tolist()),
                     "config_columns": config_cols,
+                    "total_ms_semantics": (
+                        "End-to-end wall-clock around the complete algorithm call; "
+                        "not required to equal init_ms + compute_ms + io_ms."
+                    ),
+                    "provenance_complete": not any(
+                        str(metadata.get(field, "")).lower() == "unknown"
+                        for field in ("compiler", "compiler_flags", "openmp_runtime")
+                    ),
+                    "provenance_unknown_fields": [
+                        field for field in ("compiler", "compiler_flags", "openmp_runtime")
+                        if str(metadata.get(field, "")).lower() == "unknown"
+                    ],
                 },
                 indent=2,
             ),
