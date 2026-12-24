@@ -311,7 +311,10 @@ int main() {
         // Kiểm tra giá trị chuẩn đã biết (bao gồm N = 1,000,000 -> pi(10^6) = 78,498).
         const std::pair<Limit, std::uint64_t> known_answers[] = {
             {0, 0}, {1, 0}, {2, 1}, {3, 2}, {10, 4},
-            {97, 25}, {100, 25}, {1000000, 78498}
+            {97, 25}, {100, 25},
+            {1000000, 78498},
+            {10000000, 664579},
+            {100000000, 5761455}
         };
         for (const auto& item : known_answers) {
             SieveConfig cfg;

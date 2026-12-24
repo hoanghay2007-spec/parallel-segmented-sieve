@@ -23,4 +23,16 @@ void configure_openmp_schedule(SchedulePolicy policy, int chunk_size) {
     throw std::invalid_argument("unknown schedule policy");
 }
 
+OpenMpScheduleGuard::OpenMpScheduleGuard(
+    SchedulePolicy policy,
+    int chunk_size
+) {
+    omp_get_schedule(&previous_kind_, &previous_chunk_);
+    configure_openmp_schedule(policy, chunk_size);
+}
+
+OpenMpScheduleGuard::~OpenMpScheduleGuard() {
+    omp_set_schedule(previous_kind_, previous_chunk_);
+}
+
 } // namespace sieve

@@ -436,13 +436,6 @@ SieveResult openmp_sieve_domain(const SieveConfig& config) {
         block_primes.resize(blocks.size());
     }
 
-    if (use_parallel) {
-        configure_openmp_schedule(
-            config.schedule,
-            config.v2_domain_chunk_blocks
-        );
-    }
-
     const auto init_end = Clock::now();
     result.init_ms = elapsed_ms(init_start, init_end);
 
@@ -473,6 +466,10 @@ SieveResult openmp_sieve_domain(const SieveConfig& config) {
             }
         }
     } else {
+        OpenMpScheduleGuard schedule_guard(
+            config.schedule,
+            config.v2_domain_chunk_blocks
+        );
         const std::int64_t total_blocks = static_cast<std::int64_t>(blocks.size());
         std::exception_ptr worker_error = nullptr;
         std::atomic<bool> has_error{false};
