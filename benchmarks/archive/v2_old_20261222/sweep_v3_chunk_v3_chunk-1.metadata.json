@@ -1,0 +1,33 @@
+{
+  "timestamp_utc": "2026-12-21T18:23:58.957159+00:00",
+  "commit_hash": "310ca5198f0a71ca3194024680e10e105ca05d70",
+  "git_branch": "main",
+  "os": "Windows-11-10.0.26300-SP0",
+  "os_name": "Windows",
+  "os_version": "10.0.26300",
+  "cpu_model": "Intel64 Family 6 Model 154 Stepping 4, GenuineIntel",
+  "physical_cores": 10,
+  "logical_processors": 12,
+  "ram_bytes": 8242155520,
+  "compiler": "GCC 16.2.0 (MSYS2 UCRT64)",
+  "compiler_flags": "-O3 -DNDEBUG -std=c++17 -fopenmp -Wall -Wextra -Wpedantic",
+  "cxx_standard": "C++17",
+  "build_type": "Release",
+  "openmp_runtime": "unknown (not exposed by benchmark executable)",
+  "omp_num_threads_env": "unset",
+  "omp_dynamic_env": "FALSE",
+  "requested_threads": 12,
+  "actual_threads_observed": [
+    1,
+    12
+  ],
+  "warmup_count": 1,
+  "repeat_count": 15,
+  "schedule": "static",
+  "segment_bytes": 32768,
+  "v2_chunk_size": 1,
+  "v3_chunk_size": 1,
+  "output_mode": "CountOnly",
+  "csv_file": "D:\\20261\\tính toán song song\\parallel-segmented-sieve\\benchmarks\\results\\sweep_v3_chunk_v3_chunk-1.csv",
+  "metadata_completeness_note": "Unavailable fields are unknown; verify compiler flags and OpenMP runtime externally."
+}
