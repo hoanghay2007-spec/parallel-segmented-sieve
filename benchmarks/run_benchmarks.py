@@ -83,9 +83,6 @@ def total_ram_bytes() -> int | str:
 
 
 def cpu_model_name() -> str:
-    detected = platform.processor()
-    if detected:
-        return detected
     if sys.platform == "win32":
         try:
             import winreg
@@ -99,6 +96,9 @@ def cpu_model_name() -> str:
                     return str(value).strip()
         except Exception:
             pass
+    detected = platform.processor()
+    if detected:
+        return detected
     return "unknown"
 
 
