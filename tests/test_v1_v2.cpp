@@ -1,7 +1,9 @@
 #include "sieve/openmp.hpp"
 #include "sieve/sequential.hpp"
+#include "sieve/scheduling.hpp"
 
 #include <cstdint>
+#include <omp.h>
 #include <iostream>
 #include <stdexcept>
 #include <string>
@@ -95,6 +97,28 @@ void require_invalid_argument(Fn&& fn, const std::string& message) {
 
 int main() {
     try {
+        omp_set_schedule(omp_sched_static, 7);
+        {
+            sieve::OpenMpScheduleGuard guard(
+                SchedulePolicy::Dynamic,
+                3
+            );
+            omp_sched_t guard_kind = omp_sched_static;
+            int guard_chunk = 0;
+            omp_get_schedule(&guard_kind, &guard_chunk);
+            require(
+                guard_kind == omp_sched_dynamic && guard_chunk == 3,
+                "OpenMP scheduling guard did not set dynamic/3"
+            );
+        }
+        omp_sched_t restored_kind = omp_sched_static;
+        int restored_chunk = 0;
+        omp_get_schedule(&restored_kind, &restored_chunk);
+        require(
+            restored_kind == omp_sched_static && restored_chunk == 7,
+            "OpenMP scheduling guard did not restore static/7"
+        );
+
         const Limit cases[] = {
             0, 1, 2, 3, 4, 5, 8, 9, 10, 24, 25, 26,
             48, 49, 50, 100, 997, 10000, 99991, 100000, 1000000

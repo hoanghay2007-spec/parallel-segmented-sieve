@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -81,6 +82,34 @@ def total_ram_bytes() -> int | str:
         return "unknown"
 
 
+def cpu_model_name() -> str:
+    if sys.platform == "win32":
+        try:
+            import winreg
+
+            with winreg.OpenKey(
+                winreg.HKEY_LOCAL_MACHINE,
+                r"HARDWARE\DESCRIPTION\System\CentralProcessor\0",
+            ) as key:
+                value, _ = winreg.QueryValueEx(key, "ProcessorNameString")
+                if value:
+                    return str(value).strip()
+        except Exception:
+            pass
+    detected = platform.processor()
+    if detected:
+        return detected
+    return "unknown"
+
+
+def sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
 def parse_args():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--executable", type=Path, default=Path("build/sieve_benchmark"))
@@ -123,6 +152,8 @@ def parse_args():
     p.add_argument("--build-type", default="unknown")
     p.add_argument("--compiler", default="unknown")
     p.add_argument("--compiler-flags", default="unknown")
+    p.add_argument("--openmp-runtime", default="unknown")
+    p.add_argument("--openmp-runtime-version", default="unknown")
     p.add_argument("--warmup-count", type=int, default=1)
     p.add_argument("--repeat-count", type=int, default=15)
     p.add_argument("--dry-run", action="store_true")
@@ -353,10 +384,14 @@ def main():
             "timestamp_utc": datetime.now(timezone.utc).isoformat(),
             "commit_hash": commit,
             "git_branch": branch_name,
+            "executable_path": str(exe),
+            "executable_sha256": sha256_file(exe),
+            "executable_size_bytes": exe.stat().st_size,
             "os": platform.platform(),
             "os_name": platform.system(),
             "os_version": platform.version(),
-            "cpu_model": platform.processor() or "unknown",
+            "cpu_model": cpu_model_name(),
+            "cpu_model_source": "Windows registry" if sys.platform == "win32" else "platform.processor",
             "physical_cores": physical_cores(),
             "logical_processors": os.cpu_count() or "unknown",
             "ram_bytes": total_ram_bytes(),
@@ -364,7 +399,8 @@ def main():
             "compiler_flags": args.compiler_flags,
             "cxx_standard": "C++17",
             "build_type": args.build_type,
-            "openmp_runtime": "unknown (not exposed by benchmark executable)",
+            "openmp_runtime": args.openmp_runtime,
+            "openmp_runtime_version": args.openmp_runtime_version,
             "omp_num_threads_env": env.get("OMP_NUM_THREADS", "unset"),
             "omp_dynamic_env": env.get("OMP_DYNAMIC", "unset"),
             "requested_threads": config["threads"],
@@ -380,8 +416,8 @@ def main():
             "output_mode": "CountOnly",
             "csv_file": str(csv_path),
             "metadata_completeness_note": (
-                "Unavailable fields are unknown; verify compiler flags and "
-                "OpenMP runtime externally."
+                "Unavailable fields are unknown. Executable provenance and "
+                "OpenMP runtime should be verified from build configuration."
             ),
         }
         with metadata_path.open("x", encoding="utf-8") as handle:

@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import json
 from pathlib import Path
+import re
 import sys
 
 import matplotlib
@@ -78,15 +79,24 @@ MODES = {
     "Cache-P": "Parallel",
 }
 
-# Only these pairs compare a sequential implementation with its parallel
-# counterpart. V1 vs V3-P changes both algorithm and execution model;
-# V2 vs V2-Domain compares two parallel implementations. Neither is a
-# sequential-to-parallel speedup/efficiency measurement.
+# Only pairs that compare the same workload with a sequential baseline and
+# a parallel candidate are parallel-speedup measurements.
+# V1 vs V2 and V1 vs V2-Domain change algorithm/implementation semantics,
+# so neither is Parallel Speedup or Parallel Efficiency here.
 PARALLEL_SPEEDUP_PAIRS = {
-    "V1 vs V2",
-    "V1 vs V2-Domain",
     "V3-S vs V3-P",
     "Cache-S vs Cache-P",
+}
+
+# Compute ratios require matching phase boundaries. V1 performs candidate
+# discovery during Compute, while the other implementations generate base
+# primes during Init; therefore every V1-based Compute comparison is invalid.
+COMPUTE_RATIO_COMPATIBLE_PAIRS = {
+    "V2 vs V2-Domain",
+    "V3-S vs V3-P",
+    "Cache-S vs Cache-P",
+    "V3-S vs Cache-S",
+    "V3-P vs Cache-P",
 }
 
 
@@ -281,8 +291,12 @@ def speedups(df: pd.DataFrame, config_cols: list[str]) -> pd.DataFrame:
             raise ValueError(f"Missing side of comparison {key}")
         bc, cc = baseline.compute_ms.median(), candidate.compute_ms.median()
         bt, ct = baseline.total_ms.median(), candidate.total_ms.median()
-        if min(bc, cc, bt, ct) <= 0:
-            raise ValueError(f"Non-positive timing prevents ratio calculation: {key}")
+        if min(bt, ct) <= 0:
+            raise ValueError(f"Non-positive total timing prevents ratio calculation: {key}")
+        compute_ratio_valid = key[0] in COMPUTE_RATIO_COMPATIBLE_PAIRS
+        if compute_ratio_valid and min(bc, cc) <= 0:
+            raise ValueError(f"Non-positive Compute timing prevents ratio calculation: {key}")
+        compute_ratio = bc / cc if compute_ratio_valid else float("nan")
         threads = sorted(candidate.actual_threads.unique().tolist())
         actual_threads = threads[0] if len(threads) == 1 else None
         is_speedup = (
@@ -299,7 +313,7 @@ def speedups(df: pd.DataFrame, config_cols: list[str]) -> pd.DataFrame:
         candidate_by_repeat = candidate.set_index("repeat")
         paired_compute = (
             baseline_by_repeat.compute_ms / candidate_by_repeat.compute_ms
-        ).dropna()
+        ).dropna() if compute_ratio_valid else pd.Series(dtype=float)
         paired_total = (
             baseline_by_repeat.total_ms / candidate_by_repeat.total_ms
         ).dropna()
@@ -324,7 +338,7 @@ def speedups(df: pd.DataFrame, config_cols: list[str]) -> pd.DataFrame:
                 "candidate_actual_threads": actual_threads,
                 "baseline_compute_median_ms": bc,
                 "candidate_compute_median_ms": cc,
-                "compute_ratio": bc / cc,
+                "compute_ratio": compute_ratio,
                 "compute_speedup": (bc / cc) if is_speedup else float("nan"),
                 "compute_efficiency": eff_c,
                 "paired_compute_ratio_median": paired_compute.median(),
@@ -384,7 +398,10 @@ def plot_outputs(
             ("compute_speedup", "compute_ratio", "Compute"),
             ("total_speedup", "total_ratio", "End-to-end"),
         ]:
+            if scope == "Compute" and pair not in COMPUTE_RATIO_COMPATIBLE_PAIRS:
+                continue
             value_col = metric if true_speedup else ratio_metric
+            filename_kind = metric if true_speedup else ratio_metric
             label = (
                 f"{scope} Speedup"
                 if true_speedup
@@ -401,7 +418,7 @@ def plot_outputs(
             ax.grid(True)
             ax.legend()
             fig.tight_layout()
-            fig.savefig(out / f"{metric}_{pair.replace(' ', '_')}_{suffix}.png", dpi=180)
+            fig.savefig(out / f"{filename_kind}_{pair.replace(' ', '_')}_{suffix}.png", dpi=180)
             plt.close(fig)
 
 
@@ -440,12 +457,20 @@ def main():
             "actual_threads_observed",
             "warmup_count",
             "repeat_count",
+            "executable_sha256",
+            "executable_size_bytes",
         }
         if has_v2_domain_schema:
             required_metadata |= set(V2_DOMAIN_COLUMNS)
         missing_metadata = required_metadata - set(metadata)
         if missing_metadata:
             raise ValueError(f"Metadata JSON missing fields: {sorted(missing_metadata)}")
+        if not isinstance(metadata["executable_sha256"], str) or not re.fullmatch(
+            r"[0-9a-f]{64}", metadata["executable_sha256"]
+        ):
+            raise ValueError("Metadata executable_sha256 must be 64 lowercase hexadecimal characters.")
+        if not isinstance(metadata["executable_size_bytes"], int) or metadata["executable_size_bytes"] <= 0:
+            raise ValueError("Metadata executable_size_bytes must be a positive integer.")
         if metadata["requested_threads"] != int(df["requested_threads"].iloc[0]):
             raise ValueError("Metadata requested_threads does not match CSV.")
         observed = sorted({int(x) for x in df["actual_threads"].unique()})

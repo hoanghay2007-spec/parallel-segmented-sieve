@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - feature/minh-hang-v3-cache
+      - benchmark/v2-domain-official
   pull_request:
     branches:
       - main

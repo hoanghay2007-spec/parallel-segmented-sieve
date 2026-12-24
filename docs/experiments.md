@@ -2,21 +2,27 @@
 
 ## 1. Cặp thuật toán
 
-- V1 ↔ V2: tác động của OpenMP trên sàng cơ sở.
-- V1 ↔ V3-S: tác động của phân đoạn khi cả hai thuật toán chạy tuần tự.
+- V1 ↔ V2: so sánh end-to-end giữa sàng cơ sở tuần tự và implementation OpenMP.
+- V1 ↔ V3-S: so sánh end-to-end giữa sàng cơ sở và Segmented Sieve tuần tự.
 - V3-S ↔ V3-P: tác động riêng của song song hóa Segmented Sieve.
-- V1 ↔ V3-P: tỷ số tổng thể giữa baseline tuần tự và thuật toán phân đoạn song song; do thay đổi đồng thời thuật toán và execution model, không gọi là Parallel Speedup hoặc dùng để tính Parallel Efficiency.
+- V1 ↔ V3-P: tỷ số end-to-end giữa baseline tuần tự và thuật toán phân đoạn song song; không gọi là Parallel Speedup hoặc dùng để tính Parallel Efficiency.
+- V1 ↔ V2-Domain: tỷ số end-to-end giữa implementation V2-Domain và V1.
+- V2 ↔ V2-Domain: tỷ số hai implementation V2 trên cùng miền đánh dấu.
 - Cache-S ↔ Cache-P: so sánh hai biến thể cache-oriented.
 - V3-S ↔ Cache-S: so sánh hiệu ứng tái sử dụng buffer ở bản tuần tự.
 - V3-P ↔ Cache-P: so sánh hiệu ứng cache-oriented ở bản song song.
 
-V1/V3-S và V3-S/Cache-S là algorithmic ratio giữa hai phiên bản tuần tự. V3-P/Cache-P so sánh hai implementation song song. Các cặp này không được diễn giải thành parallel efficiency; efficiency chỉ có ý nghĩa với baseline tuần tự và candidate song song. Benchmark chính dùng CountOnly. Muốn đo CollectPrimes phải thay đổi đồng bộ mọi phiên bản trong cặp và ghi output_mode rõ ràng.
+**Phase compatibility:** V1 thực hiện việc tìm prime ứng viên và marking trong Compute, trong khi V2, V2-Domain, V3 và Cache sinh Base Primes trong Init. Vì vậy, mọi cặp có baseline V1 (`V1 vs V2`, `V1 vs V2-Domain`, `V1 vs V3-S`, `V1 vs V3-P`) chỉ được báo cáo `total_ratio`; `compute_ratio`, paired Compute ratio, Compute Speedup và Compute Efficiency phải để trống và không được vẽ. Total ratio vẫn hợp lệ như một phép so sánh end-to-end, nhưng không phải Parallel Speedup nếu đồng thời thay đổi thuật toán và execution model.
+
+`V2 vs V2-Domain`, `V3-S vs V3-P`, `Cache-S vs Cache-P`, `V3-S vs Cache-S` và `V3-P vs Cache-P` có phạm vi Compute tương ứng theo timing contract nên có thể báo cáo Compute ratio. Chỉ `V3-S vs V3-P` và `Cache-S vs Cache-P` là cặp sequential-baseline/parallel-candidate được dùng để tính Parallel Speedup và Efficiency. V1-based comparisons không được suy diễn thành Parallel Efficiency.
+
+Benchmark chính dùng CountOnly. Muốn đo CollectPrimes phải thay đổi đồng bộ mọi phiên bản trong cặp và ghi output_mode rõ ràng.
 
 ## 2. Ma trận mặc định
 
-Executable mặc định dùng N = 10^6, 10^7, 10^8; 15 repeats/algorithm/configuration; một warm-up cho mỗi thuật toán/N. Mỗi repeat chạy hai phía của cặp và đảo thứ tự First/Second luân phiên. Với 7 cặp, 3 N, 15 repeats và 2 thuật toán được ghi riêng cho mỗi cặp/repeat, CSV đầy đủ có 630 dòng. Runner kiểm tra số dòng, đủ 7 cặp, đúng 3 giá trị N và repeat IDs 1–15 trước khi ghi metadata sidecar. Smoke mode chỉ dành cho CI, N=10^4 và 1 repeat; không dùng số liệu smoke để báo cáo hiệu năng.
+Executable mặc định dùng N = 10^6, 10^7, 10^8; 15 repeats/algorithm/configuration; một warm-up cho mỗi thuật toán/N. Mỗi repeat chạy hai phía của cặp và đảo thứ tự First/Second luân phiên. Với schema hiện tại gồm 9 cặp, 3 N, 15 repeats và 2 thuật toán được ghi riêng cho mỗi cặp/repeat, CSV đầy đủ có 810 dòng. Runner kiểm tra số dòng, đủ 9 cặp, đúng 3 giá trị N và repeat IDs 1–15 trước khi ghi metadata sidecar. Smoke mode chỉ dành cho CI, N=10^4 và 1 repeat; không dùng số liệu smoke để báo cáo hiệu năng.
 
-Mỗi lần chạy giữ nguyên threads, segment_bytes, schedule, v2_chunk_size và v3_chunk_size. Khi khảo sát một tham số, chỉ thay đổi tham số đó và lưu mỗi cấu hình vào CSV riêng.
+Mỗi lần chạy giữ nguyên threads, segment_bytes, schedule, v2 chunk, V2-domain block/chunk và v3 chunk. Khi khảo sát một tham số, chỉ thay đổi tham số đó và lưu mỗi cấu hình vào CSV riêng.
 
 ## 3. Timing boundaries (đã chốt)
 
@@ -29,12 +35,12 @@ Tất cả timestamp dùng `std::chrono::steady_clock`.
 - **Total (`total_ms`)**: đo độc lập quanh lời gọi thuật toán. Không suy ra bằng Init + Compute + I/O.
 - Build không được tính vào bất kỳ runtime nào.
 
-Benchmark driver không in console trong lời gọi sieve. Output CSV được ghi sau toàn bộ lượt đo. Speedup phải so sánh Compute/Compute hoặc Total/Total.
+Benchmark driver không in console trong lời gọi sieve. Output CSV được ghi sau toàn bộ lượt đo. Speedup phải so sánh cùng phase và cùng workload. Analyzer chỉ tạo Compute ratio cho các cặp có phase boundary tương thích; các cặp baseline V1 chỉ có Total ratio. Không lấy việc đổi tên metric thành ratio làm lý do để so sánh hai phase không tương ứng.
 
 ## 4. CSV schema
 
 ```csv
-pair,algorithm,execution_mode,order,n,repeat,actual_threads,requested_threads,schedule,output_mode,segment_bytes,v2_chunk_size,v3_chunk_size,init_ms,compute_ms,io_ms,total_ms,prime_count,valid
+pair,algorithm,execution_mode,order,n,repeat,actual_threads,requested_threads,schedule,output_mode,segment_bytes,v2_chunk_size,v2_domain_blocks_per_thread,v2_domain_chunk_blocks,v3_chunk_size,init_ms,compute_ms,io_ms,total_ms,prime_count,valid
 ```
 
 `actual_threads` là OpenMP team size thực tế; serial luôn 1. `requested_threads` là số yêu cầu trong config. Không dùng cột `num_threads` mơ hồ. `schedule` và các chunk/segment parameters được ghi nhất quán ở cả hai phía của cặp để analyzer kiểm tra cùng điều kiện. Cấu hình khác nhau phải được group riêng.
@@ -58,7 +64,7 @@ ctest --test-dir build/release --output-on-failure
 Chạy một cấu hình và lưu metadata (ví dụ):
 
 ```bash
-python benchmarks/run_benchmarks.py --executable build/release/sieve_benchmark --output benchmarks/results/release_s32k_static.csv --threads 8 --segment-bytes 32768 --schedule static --v2-chunk 1 --v3-chunk 1 --build-type Release --compiler "GCC <version>" --compiler-flags "-O3 -DNDEBUG"
+python benchmarks/run_benchmarks.py --executable build/release/sieve_benchmark --output benchmarks/results/release_s32k_static.csv --threads 12 --segment-bytes 32768 --schedule static --v2-chunk 1 --v3-chunk 1 --v2-domain-blocks-per-thread 4 --v2-domain-chunk-blocks 1 --build-type Release --compiler "GCC <version>" --compiler-flags "-O3 -DNDEBUG"
 ```
 
 Runner từ chối ghi đè CSV hoặc metadata đã tồn tại. Để chạy cấu hình khác, dùng tên output mới. Script không tự chạy sweep lớn. Có thể chạy một one-factor sweep có kiểm soát (chỉ một tham số thay đổi mỗi lượt):
@@ -67,7 +73,10 @@ Runner từ chối ghi đè CSV hoặc metadata đã tồn tại. Để chạy c
 python benchmarks/run_benchmarks.py --executable build/release/sieve_benchmark --output benchmarks/results/segment.csv --sweep segment-bytes --values 16384 32768 65536 --threads 8 --schedule static
 ```
 
-Các sweep được hỗ trợ: `threads`, `segment-bytes`, `schedule`, `v2-chunk`, `v3-chunk`. Mỗi cấu hình sinh CSV, JSON metadata và log riêng; file tồn tại bị skip và được báo lỗi, không ghi đè. Sweep threads lọc cấu hình lớn hơn số logical processors được hệ điều hành báo.
+Các sweep được hỗ trợ: `threads`, `segment-bytes`, `schedule`, `v2-chunk`, `v3-chunk`,
+`v2-domain-blocks-per-thread`, `v2-domain-chunk-blocks`. Mỗi cấu hình sinh CSV,
+JSON metadata và log riêng; file tồn tại bị skip và được báo lỗi, không ghi đè.
+Sweep threads lọc cấu hình lớn hơn số logical processors được hệ điều hành báo.
 
 Phân tích:
 
@@ -112,44 +121,40 @@ Không giữ song song các CSV lịch sử ở thư mục gốc hoặc biểu �
 analyzer mới có thể tái tạo đúng điều kiện chạy. Không suy ra
 `actual_threads` từ `num_threads` của dữ liệu cũ.
 
-## 11. Kết quả tối ưu và sweep
+## 11. Kết quả chính và kết quả sweep
 
-Kết quả cấu hình cuối hợp nhất trên `N=10^8`, 12 thread:
+Bộ benchmark chính mới nhất phải được xác định bằng commit, timestamp và tên
+file trong `benchmarks/results/`. Không lấy kết quả cũ hoặc kết quả sweep
+để thay thế benchmark chính nếu môi trường/cấu hình không cùng điều kiện.
 
-- Cấu hình: 16 KiB segment, Dynamic, V2 chunk 8, V3 chunk 4.
-- `V3-S vs V3-P`: Compute speedup median khoảng 4.07x, efficiency khoảng
-  0.339.
-- Paired Compute ratio median khoảng 3.89.
-- Ước lượng serial fraction theo mô hình Amdahl khoảng 17.7%.
-- `Cache-S vs Cache-P`: Compute speedup median khoảng 4.70x.
-- `V1 vs V3-P`: chỉ báo cáo baseline/candidate ratio; không gọi là parallel
-  speedup hoặc efficiency vì implementation cũng thay đổi.
-- Sweep cho thấy 16 KiB tốt hơn 32/64 KiB trong điều kiện thử này;
-  Dynamic tốt hơn Static; V3 chunk 4 là tốt nhất trong mẫu chunk đã thử;
-  V2 chunk 8 cải thiện V2 so với chunk 1 nhưng V2 vẫn yếu hơn V1 trên CPU này.
+Với `N=10^8`, 12 thread và cấu hình chính 32 KiB segment/static:
 
-Các kết quả này chỉ mô tả máy và toolchain đã ghi trong metadata.
-Không suy ra kết luận cache miss/hit từ timing; hardware counters chưa được
-đo. Outlier được xác định bằng IQR fence 1.5×IQR nhưng không tự động loại
-khỏi dữ liệu thô.
+- `V2-Domain` là implementation V2 mới được benchmark trong cặp
+  `V1 vs V2-Domain` và `V2 vs V2-Domain`.
+- `V1 vs V2` phải được đọc từ implementation V2-legacy được ghi trong CSV.
+- Không ghép các số đo V2-legacy cũ 22/12 với bộ V2-domain mới.
+
+Các kết quả cụ thể lấy từ median trong `timing_statistics.csv` và các tỷ số
+trong `speedup.csv`; không ghi giá trị riêng trong tài liệu nếu chưa kiểm tra
+lại trực tiếp bộ dữ liệu tương ứng. Không suy ra kết luận cache miss/hit từ
+timing; hardware counters chưa được đo. Outlier được xác định bằng IQR fence
+1.5×IQR nhưng không tự động loại khỏi dữ liệu thô.
 
 ## 12. Bộ dữ liệu thô của từng cấu hình
 
 Mỗi cấu hình benchmark được lưu theo ba file cùng basename:
 
-- `.csv`: dữ liệu thô 630 record, 7 cặp, 3 N và 15 repeats.
+- `.csv`: dữ liệu thô 810 record đối với schema 9 cặp, 3 N và 15 repeats.
 - `.metadata.json`: commit, branch, OS, CPU, RAM, compiler/flags, build type,
   OpenMP environment, requested/actual threads và cấu hình benchmark.
 - `.log`: command đã chạy cùng toàn bộ stdout/stderr của benchmark executable.
 
 Các file nằm trong `benchmarks/results/`:
 
-- `final_optimized_20261222.*`: cấu hình cuối hợp nhất.
-- `sweep_segment_segment_bytes-{16384,32768,65536}.*`: sweep segment size.
-- `sweep_threads_threads-{1,2,4,8,12}.*`: sweep thread count.
-- `sweep_schedule_schedule-{static,dynamic}.*`: sweep schedule.
-- `sweep_v2_chunk_v2_chunk-{1,2,4,8}.*`: sweep V2 chunk size.
-- `sweep_v3_chunk_v3_chunk-{1,2,4,8}.*`: sweep V3 chunk size.
+- `v2_domain_official_bpt_v2_domain_blocks_per_thread-{1,2,4,8,16}.*`: sweep
+  blocks-per-thread dành cho V2-domain.
+- `v2_revised_official_20261224.*`: bộ benchmark chính của V2-domain sau
+  khi tích hợp implementation mới.
 
 Không bỏ `.log` khỏi repository: log là bằng chứng command và stderr của
 từng cấu hình. Mỗi CSV phải đi cùng metadata và log để dữ liệu có thể truy
