@@ -271,3 +271,12 @@ Nhóm chịu trách nhiệm về tính đúng đắn, bản quyền, số liệu
 - **Mục đích sử dụng:** Khắc phục sai phân loại speedup/efficiency và chạy lại các cấu hình V2-Domain trên source HEAD cuối.
 - **Phần kết quả tiếp nhận:** Chỉnh `V1 vs V2-Domain` thành baseline/candidate ratio không có Parallel Speedup/Efficiency; giữ `V1 vs V2` trong danh sách Parallel Speedup/Efficiency; bổ sung assertion trong benchmark smoke; đồng bộ ví dụ chạy và danh sách sweep; chạy lại sáu cấu hình V2-Domain (bpt = 1, 2, 4, 8, 16 và bộ chính 12-thread).
 - **Kiểm chứng cuối:** Đã sửa metadata CPU trên Windows để ưu tiên tên đầy đủ lấy từ registry; đã chạy lại 5 cấu hình sweep `bpt=1,2,4,8,16` và bộ chính 12-thread. Toàn bộ 6 CSV đều có 810 bản ghi. Bộ chính trỏ tới commit `4248e7d2b357c370faf9960e3c4d847c1c686358`, executable SHA-256 `07414996fe026a7e04233b0028e59ae91a11e3fc0499dbfcee04c0abe905fc00`, CPU `12th Gen Intel(R) Core(TM) i5-1235U`, GCC/libgomp OpenMP 5.2. Analyzer xác nhận `V1 vs V2-Domain` không có Speedup/Efficiency và `V1 vs V2` vẫn có các metric này. CTest Release cuối đạt 11/11 tests passed; artifact validator xác nhận toàn bộ triplet benchmark hiện có hợp lệ.
+
+### 21. Khắc phục finding metric, validator và tài liệu cuối
+
+- **Thời gian:** 2026-12-24
+- **Người sử dụng:** Nguyễn Thị Minh Hằng
+- **Công cụ/mô hình:** Copilot SDK trong VS Code
+- **Mục đích sử dụng:** Loại metric Speedup/Efficiency khỏi các cặp thay đổi implementation, bắt buộc executable provenance trong validator, đồng bộ danh sách artifact và đổi tên biểu đồ theo ratio/speedup.
+- **Phần kết quả tiếp nhận:** `V1 vs V2` và `V1 vs V2-Domain` đều dùng `compute_ratio/total_ratio` thay cho Parallel Speedup/Efficiency; `V3-S vs V3-P` và `Cache-S vs Cache-P` giữ speedup/efficiency; validator bắt buộc `executable_sha256` dạng 64 ký tự hex và `executable_size_bytes`; biểu đồ không-Speedup được lưu bằng tên `*_ratio_*`.
+- **Kiểm chứng:** Không rerun benchmark vì C++ source/timing không thay đổi. Chạy lại analyzer cho 6 CSV còn lại, Debug CTest 11/11, Release CTest 11/11 và artifact validator xác nhận 6 triplet hợp lệ.
