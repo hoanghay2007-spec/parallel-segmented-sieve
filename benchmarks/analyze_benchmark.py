@@ -353,7 +353,7 @@ def validate_metadata(
     string_fields = (
         "timestamp_utc", "commit_hash", "git_branch", "os", "cpu_model",
         "compiler", "compiler_flags", "cxx_standard", "build_type",
-        "openmp_runtime", "omp_num_threads_env", "omp_dynamic_env",
+        "openmp_runtime", "openmp_runtime_version", "omp_num_threads_env", "omp_dynamic_env",
     )
     for field in string_fields:
         value = metadata[field]
@@ -368,7 +368,7 @@ def validate_metadata(
     if not re.fullmatch(r"[0-9a-fA-F]{7,40}", metadata["commit_hash"]):
         raise ValueError("Metadata commit_hash must be 7-40 hexadecimal characters.")
     if metadata["cxx_standard"] != "unknown" and not re.fullmatch(
-        r"C\\+\\+\\d{2}", metadata["cxx_standard"]
+        r"C\+\+\d{2}", metadata["cxx_standard"]
     ):
         raise ValueError("Metadata cxx_standard must look like C++17 or be unknown.")
     if metadata["build_type"] not in {"Debug", "Release", "RelWithDebInfo", "MinSizeRel", "unknown"}:
