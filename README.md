@@ -104,7 +104,7 @@ Analyzer từ chối schema cũ/thiếu cột, dữ liệu không hợp lệ, c�
 - Total: đo độc lập quanh function call bằng `steady_clock`; không mặc định bằng tổng ba phase.
 - Không tính build; không in console trong vùng Compute/Total.
 
-Speedup chỉ so sánh cùng timing scope: Compute/Compute hoặc Total/Total. CSV ghi riêng requested_threads và actual_threads. Efficiency chỉ tính khi baseline tuần tự và candidate song song. V1/V3-S, V1/V3-P, V3-S/Cache-S (cả hai tuần tự) và V3-P/Cache-P (cả hai song song) chỉ được đọc như tỷ số thời gian giữa các thuật toán; không phải Parallel Speedup hoặc Parallel Efficiency.
+Speedup chỉ so sánh cùng workload và timing phase tương ứng. Do V1 thực hiện tìm prime ứng viên trong Compute còn V2/V2-Domain/V3/Cache sinh Base Primes trong Init, mọi cặp có baseline V1 chỉ xuất `total_ratio`; Compute ratio và paired Compute ratio để trống, không vẽ. Total ratio là so sánh end-to-end, không tự động được gọi là Parallel Speedup. Chỉ `V3-S vs V3-P` và `Cache-S vs Cache-P` được tính Parallel Speedup/Efficiency. `V2 vs V2-Domain`, `V3-S vs Cache-S` và `V3-P vs Cache-P` chỉ là implementation ratio, không phải Parallel Speedup/Efficiency. CSV ghi riêng requested_threads và actual_threads.
 
 ## Cấu trúc
 
