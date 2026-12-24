@@ -60,7 +60,7 @@ ctest --test-dir build/release --output-on-failure
 Chạy một cấu hình và lưu metadata (ví dụ):
 
 ```bash
-python benchmarks/run_benchmarks.py --executable build/release/sieve_benchmark --output benchmarks/results/release_s32k_static.csv --threads 8 --segment-bytes 32768 --schedule static --v2-chunk 1 --v3-chunk 1 --build-type Release --compiler "GCC <version>" --compiler-flags "-O3 -DNDEBUG"
+python benchmarks/run_benchmarks.py --executable build/release/sieve_benchmark --output benchmarks/results/release_s32k_static.csv --threads 12 --segment-bytes 32768 --schedule static --v2-chunk 1 --v3-chunk 1 --v2-domain-blocks-per-thread 4 --v2-domain-chunk-blocks 1 --build-type Release --compiler "GCC <version>" --compiler-flags "-O3 -DNDEBUG"
 ```
 
 Runner từ chối ghi đè CSV hoặc metadata đã tồn tại. Để chạy cấu hình khác, dùng tên output mới. Script không tự chạy sweep lớn. Có thể chạy một one-factor sweep có kiểm soát (chỉ một tham số thay đổi mỗi lượt):

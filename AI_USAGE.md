@@ -262,3 +262,12 @@ Nhóm chịu trách nhiệm về tính đúng đắn, bản quyền, số liệu
 - **Tóm tắt Prompt:** Kiểm tra 9-cặp/810-record benchmark, executable provenance, artifact validator, tài liệu schema, known-answer tests, lịch sử AI, contribution ownership, scheduling ICV và CI.
 - **Phần kết quả tiếp nhận:** Thêm executable SHA-256 cho runner; tăng cường validator kiểm tra ma trận, prime count, timing, repeat và metadata; bổ sung known-answer tests tại \(N=10^7,10^8\); đồng bộ README/docs/requirements; bổ sung guard khôi phục OpenMP scheduling ICV; bổ sung nhánh benchmark vào workflow.
 - **Kiểm chứng:** Sau thay đổi phải chạy lại CMake build, CTest đầy đủ và benchmark chính thức mới trước khi ghi nhận provenance cuối.
+
+### 20. Sửa metric V1/V2-Domain và benchmark trên HEAD mới
+
+- **Thời gian:** 2026-12-24
+- **Người sử dụng:** Nguyễn Thị Minh Hằng
+- **Công cụ/mô hình:** Copilot SDK trong VS Code
+- **Mục đích sử dụng:** Khắc phục sai phân loại speedup/efficiency và chạy lại các cấu hình V2-Domain trên source HEAD cuối.
+- **Phần kết quả tiếp nhận:** Chỉnh `V1 vs V2-Domain` thành baseline/candidate ratio không có Parallel Speedup/Efficiency; giữ `V1 vs V2` trong danh sách Parallel Speedup/Efficiency; bổ sung assertion trong benchmark smoke; đồng bộ ví dụ chạy và danh sách sweep; chạy lại sáu cấu hình V2-Domain (bpt = 1, 2, 4, 8, 16 và bộ chính 12-thread).
+- **Kiểm chứng:** Cần ghi lại commit HEAD, SHA-256 executable, kết quả CTest và validator sau khi chạy lại toàn bộ cấu hình.

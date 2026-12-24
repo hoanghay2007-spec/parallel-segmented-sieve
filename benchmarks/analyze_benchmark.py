@@ -78,13 +78,13 @@ MODES = {
     "Cache-P": "Parallel",
 }
 
-# Only these pairs compare a sequential implementation with its parallel
-# counterpart. V1 vs V3-P changes both algorithm and execution model;
-# V2 vs V2-Domain compares two parallel implementations. Neither is a
-# sequential-to-parallel speedup/efficiency measurement.
+# Only pairs that compare the same workload with a sequential baseline and
+# a parallel candidate are parallel-speedup measurements. V1 vs V2-Domain
+# changes the algorithm as well as execution mode and is therefore an
+# algorithmic/runtime ratio, not Parallel Speedup or Parallel Efficiency.
+# V2 vs V2-Domain is also not a sequential-to-parallel speedup measurement.
 PARALLEL_SPEEDUP_PAIRS = {
     "V1 vs V2",
-    "V1 vs V2-Domain",
     "V3-S vs V3-P",
     "Cache-S vs Cache-P",
 }
