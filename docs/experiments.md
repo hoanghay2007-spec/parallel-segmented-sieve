@@ -147,10 +147,6 @@ Mỗi cấu hình benchmark được lưu theo ba file cùng basename:
 
 Các file nằm trong `benchmarks/results/`:
 
-- `sweep_segment_segment_bytes-{16384,32768,65536}.*`: sweep segment size.
-- `sweep_threads_threads-{1,2,4,8,12}.*`: sweep thread count.
-- `sweep_schedule_schedule-{static,dynamic}.*`: sweep schedule.
-- `sweep_v3_chunk_v3_chunk-{1,2,4,8}.*`: sweep V3 chunk size.
 - `v2_domain_official_bpt_v2_domain_blocks_per_thread-{1,2,4,8,16}.*`: sweep
   blocks-per-thread dành cho V2-domain.
 - `v2_revised_official_20261224.*`: bộ benchmark chính của V2-domain sau

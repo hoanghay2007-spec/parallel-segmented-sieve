@@ -83,9 +83,9 @@ def main() -> int:
             if v1_v2[
                 ["compute_speedup", "total_speedup",
                  "compute_efficiency", "total_efficiency"]
-            ].isna().any().any():
+            ].notna().any().any():
                 raise RuntimeError(
-                    "V1 vs V2 must report Parallel Speedup/Efficiency."
+                    "V1 vs V2 must not report Parallel Speedup/Efficiency."
                 )
     return 0
 
