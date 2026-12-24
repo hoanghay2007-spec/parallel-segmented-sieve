@@ -154,11 +154,6 @@ SieveResult openmp_sieve(const SieveConfig& config) {
     const PrimeList odd_base_primes =
         generate_odd_base_primes(sqrt_n);
 
-    configure_openmp_schedule(
-        config.schedule,
-        config.v2_mark_chunk_size
-    );
-
     const auto init_end = Clock::now();
     result.init_ms = elapsed_ms(init_start, init_end);
 
@@ -216,6 +211,10 @@ SieveResult openmp_sieve(const SieveConfig& config) {
             }
         }
     } else {
+        OpenMpScheduleGuard schedule_guard(
+            config.schedule,
+            config.v2_mark_chunk_size
+        );
         #pragma omp parallel num_threads(num_threads)
         {
             #pragma omp single

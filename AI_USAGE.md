@@ -252,3 +252,13 @@ Nhóm chịu trách nhiệm về tính đúng đắn, bản quyền, số liệu
 - **Tóm tắt Prompt:** Đối chiếu PR #17 với bản review 7 MAJOR + 5 MINOR; kiểm tra ownership của block, first odd multiple, alignment, CountOnly/CollectPrimes, benchmark runner/analyzer và provenance của artifact.
 - **Phần kết quả tiếp nhận:** Tích hợp implementation V2-Domain và test vào nhánh sạch dựa trên `main`; bổ sung include chuẩn `<algorithm>` cho unit test; sửa README từ 7 thành 9 cặp benchmark; thêm kiểm tra working tree sạch trước khi runner ghi metadata.
 - **Lưu ý kiểm chứng:** Không đưa 16 bộ artifact i7-10750H từ PR #17 vào `main`, vì metadata của chúng ghi `git_branch=docs/v2-algorithm-review` và `commit_hash=c6ae1648dc11b6056efd9ab76c77e64a11960e27`, không phải commit implementation V2-Domain được benchmark. Các số liệu đó không được coi là artifact tái lập cho commit code hiện tại. Không có GitHub Actions run cho head commit PR #17; kết quả 11/11 Debug và Release là báo cáo local của thành viên, chưa được xác minh độc lập trong môi trường này. Cần chạy lại CTest và benchmark sau khi checkout commit sạch.
+
+### 19. Khắc phục audit artifact và provenance benchmark
+
+- **Thời gian:** 2026-12-24
+- **Người sử dụng:** Nguyễn Thị Minh Hằng
+- **Công cụ/mô hình:** Copilot SDK trong VS Code
+- **Mục đích sử dụng:** Đóng các finding M01–M07 và m01–m03 trong audit benchmark/repository.
+- **Tóm tắt Prompt:** Kiểm tra 9-cặp/810-record benchmark, executable provenance, artifact validator, tài liệu schema, known-answer tests, lịch sử AI, contribution ownership, scheduling ICV và CI.
+- **Phần kết quả tiếp nhận:** Thêm executable SHA-256 cho runner; tăng cường validator kiểm tra ma trận, prime count, timing, repeat và metadata; bổ sung known-answer tests tại \(N=10^7,10^8\); đồng bộ README/docs/requirements; bổ sung guard khôi phục OpenMP scheduling ICV; bổ sung nhánh benchmark vào workflow.
+- **Kiểm chứng:** Sau thay đổi phải chạy lại CMake build, CTest đầy đủ và benchmark chính thức mới trước khi ghi nhận provenance cuối.

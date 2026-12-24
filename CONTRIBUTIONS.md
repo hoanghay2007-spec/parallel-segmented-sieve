@@ -9,6 +9,7 @@
 | Interface và kiến trúc | `common.hpp`, `segmented.hpp`, `scheduling.hpp`         | Thiết kế, chuẩn hóa và đồng bộ interface giữa các module                 |
 | Build và CI            | `CMakeLists.txt`, `.github/workflows/ci.yml`            | Tích hợp build, CTest và CI; rà soát lỗi cấu hình                        |
 | Benchmark core         | `benchmark.cpp`                                         | Hoàn thiện benchmark driver, comparison matrix và timing boundaries      |
+| V2-Domain benchmark    | `openmp_sieve_domain.cpp`, `test_v2_domain.cpp`         | Triển khai/kiểm thử V2-Domain và bổ sung cặp benchmark so sánh           |
 | Benchmark analysis     | `analyze_benchmark.py`                                  | Hoàn thiện metric, Speedup, Efficiency, paired ratio và thống kê         |
 | Benchmark validation   | `run_benchmarks.py`, `tests/`                           | Hoàn thiện sweep, smoke test, kiểm tra schema và tính hợp lệ của dữ liệu |
 | Data integration       | `benchmarks/results/`, `benchmark_analysis/`            | Rà soát dữ liệu, metadata, kết quả phân tích và biểu đồ                  |

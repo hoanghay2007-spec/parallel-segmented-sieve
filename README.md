@@ -1,6 +1,6 @@
 # Parallel Segmented Sieve
 
-BTL môn **Lập trình tính toán song song**: C++17, OpenMP, CMake và Python. Repository triển khai sáu biến thể: V1, V2, V3-S, V3-P, Cache-S và Cache-P.
+BTL môn **Lập trình tính toán song song**: C++17, OpenMP, CMake và Python. Repository triển khai bảy biến thể: V1, V2, V2-Domain, V3-S, V3-P, Cache-S và Cache-P.
 
 ## Thuật toán
 
@@ -57,7 +57,7 @@ CTest gồm correctness tests cho V1/V2/V2-Domain, base primes, V3, Cache; bench
 
 ## Benchmark
 
-Executable benchmark chạy ba N: 10^6, 10^7, 10^8; warm-up 1 lần/algorithm/N; 15 repeats; CountOnly; thứ tự baseline/candidate đảo luân phiên. Chín cặp được đo độc lập: V1/V2, V1/V3-S, V3-S/V3-P, V1/V3-P, Cache-S/Cache-P, V3-S/Cache-S và V3-P/Cache-P. Cú pháp:
+Executable benchmark chạy ba N: 10^6, 10^7, 10^8; warm-up 1 lần/algorithm/N; 15 repeats; CountOnly; thứ tự baseline/candidate đảo luân phiên. Chín cặp được đo độc lập: V1/V2, V1/V2-Domain, V2/V2-Domain, V1/V3-S, V3-S/V3-P, V1/V3-P, Cache-S/Cache-P, V3-S/Cache-S và V3-P/Cache-P. Cú pháp:
 
 ```text
 sieve_benchmark [output.csv] [threads] [segment_bytes] [static|dynamic] [v2_chunk] [v3_chunk] [v2_domain_blocks_per_thread] [v2_domain_chunk_blocks] [--smoke]
@@ -80,7 +80,9 @@ Single-factor sweep (mỗi cấu hình tạo CSV/metadata/log riêng, không ch�
 python benchmarks/run_benchmarks.py --executable build/release/sieve_benchmark --output benchmarks/results/segment.csv --sweep segment-bytes --values 16384 32768 65536 --threads 8 --schedule static
 ```
 
-Các sweep hợp lệ: `threads`, `segment-bytes`, `schedule`, `v2-chunk`, `v3-chunk`. Mỗi sweep chỉ thay đổi một tham số; không tự động chạy toàn bộ tích Descartes.
+Các sweep hợp lệ: `threads`, `segment-bytes`, `schedule`, `v2-chunk`, `v3-chunk`,
+`v2-domain-blocks-per-thread`, `v2-domain-chunk-blocks`. Mỗi sweep chỉ thay đổi
+một tham số; không tự động chạy toàn bộ tích Descartes.
 
 Phân tích và vẽ biểu đồ:
 
