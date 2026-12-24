@@ -50,3 +50,5 @@ desktop.ini
 # Benchmark temporary outputs
 benchmarks/tmp/
 benchmarks/*.log
+# Generated benchmark analysis outputs (recreate from raw CSVs)
+benchmark_analysis/

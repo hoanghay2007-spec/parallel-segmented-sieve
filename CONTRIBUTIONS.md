@@ -12,7 +12,7 @@
 | V2-Domain benchmark    | `openmp_sieve_domain.cpp`, `test_v2_domain.cpp`         | Triển khai/kiểm thử V2-Domain và bổ sung cặp benchmark so sánh           |
 | Benchmark analysis     | `analyze_benchmark.py`                                  | Hoàn thiện metric, Speedup, Efficiency, paired ratio và thống kê         |
 | Benchmark validation   | `run_benchmarks.py`, `tests/`                           | Hoàn thiện sweep, smoke test, kiểm tra schema và tính hợp lệ của dữ liệu |
-| Data integration       | `benchmarks/results/`, `benchmark_analysis/`            | Rà soát dữ liệu, metadata, kết quả phân tích và biểu đồ                  |
+| Data integration       | `benchmarks/results/`                                  | Rà soát dữ liệu gốc, metadata và log; analysis được tái tạo bằng script                  |
 | Documentation          | `README.md`, `docs/`, `AI_USAGE.md`, `CONTRIBUTIONS.md` | Tổng hợp, hoàn thiện và đồng bộ tài liệu kỹ thuật                        |
 
 **Trách nhiệm kỹ thuật và điều phối:**
