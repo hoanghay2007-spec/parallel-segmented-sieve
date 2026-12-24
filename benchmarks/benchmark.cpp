@@ -1,4 +1,3 @@
-
 #include "sieve/common.hpp"
 #include "sieve/sequential.hpp"
 #include "sieve/openmp.hpp"
@@ -12,8 +11,8 @@
 #include <cstddef>
 #include <cstdint>
 #include <cstdlib>
-#include <fstream>
 #include <filesystem>
+#include <fstream>
 #include <iomanip>
 #include <iostream>
 #include <limits>
@@ -23,39 +22,30 @@
 
 namespace {
 
-// Sá»­ dá»¥ng Ä‘á»“ng há»“ Ä‘Æ¡n Ä‘iá»‡u Ä‘á»ƒ Ä‘o thá»i gian.
 using Clock = std::chrono::steady_clock;
 
-// Sá»‘ láº§n láº·p cho má»—i thuáº­t toÃ¡n vÃ  kÃ­ch thÆ°á»›c dá»¯ liá»‡u.
 constexpr int REPEAT_COUNT = 15;
 
-// Ba kÃ­ch thÆ°á»›c dá»¯ liá»‡u Ä‘á»ƒ kháº£o sÃ¡t hiá»‡u nÄƒng.
 const std::array<sieve::Limit, 3> DATA_SIZES = {
     1'000'000ULL,
     10'000'000ULL,
     100'000'000ULL
 };
 
-// Con trá» tá»›i hÃ m cÃ i Ä‘áº·t thuáº­t toÃ¡n Sieve.
-using SieveFunction = sieve::SieveResult (*)(
-    const sieve::SieveConfig&
-);
+using SieveFunction = sieve::SieveResult (*)(const sieve::SieveConfig&);
 
-// ThÃ´ng tin cá»§a má»™t phiÃªn báº£n thuáº­t toÃ¡n.
 struct Algorithm {
     std::string name;
     SieveFunction function;
     bool parallel;
 };
 
-// Má»™t cáº·p baseline/candidate cáº§n Ä‘á»‘i chiáº¿u theo yÃªu cáº§u thá»±c nghiá»‡m.
 struct ComparisonPair {
     std::string pair_name;
     Algorithm baseline;
     Algorithm candidate;
 };
 
-// Má»™t báº£n ghi káº¿t quáº£ cá»§a má»™t lÆ°á»£t cháº¡y.
 struct BenchmarkRecord {
     std::string pair_name;
     std::string algorithm;
@@ -71,6 +61,8 @@ struct BenchmarkRecord {
 
     std::size_t segment_bytes;
     int v2_chunk_size;
+    std::size_t v2_domain_blocks_per_thread;
+    int v2_domain_chunk_blocks;
     int v3_chunk_size;
 
     double init_ms;
@@ -82,20 +74,37 @@ struct BenchmarkRecord {
     bool valid;
 };
 
-// Chuyá»ƒn thá»i lÆ°á»£ng sang milliseconds.
-double elapsed_ms(
-    Clock::time_point start,
-    Clock::time_point end
-) {
-    return std::chrono::duration<double, std::milli>(
-        end - start
-    ).count();
+double elapsed_ms(Clock::time_point start, Clock::time_point end) {
+    return std::chrono::duration<double, std::milli>(end - start).count();
 }
 
-// Xá»­ lÃ½ chuá»—i khi ghi CSV.
+std::size_t parse_positive_size(const std::string& raw, const std::string& name) {
+    if (raw.empty() || raw.front() == '-') {
+        throw std::invalid_argument(name + " must be positive");
+    }
+    std::size_t parsed_chars = 0;
+    const unsigned long long parsed = std::stoull(raw, &parsed_chars);
+    if (parsed_chars != raw.size() || parsed == 0 ||
+        parsed > std::numeric_limits<std::size_t>::max()) {
+        throw std::invalid_argument(name + " is out of range");
+    }
+    return static_cast<std::size_t>(parsed);
+}
+
+int parse_positive_int(const std::string& raw, const std::string& name) {
+    if (raw.empty() || raw.front() == '-') {
+        throw std::invalid_argument(name + " must be positive");
+    }
+    std::size_t parsed_chars = 0;
+    const int parsed = std::stoi(raw, &parsed_chars);
+    if (parsed_chars != raw.size() || parsed <= 0) {
+        throw std::invalid_argument(name + " must be greater than zero");
+    }
+    return parsed;
+}
+
 std::string csv_escape(const std::string& value) {
     std::string escaped = "\"";
-
     for (char ch : value) {
         if (ch == '"') {
             escaped += "\"\"";
@@ -103,18 +112,26 @@ std::string csv_escape(const std::string& value) {
             escaped += ch;
         }
     }
-
     escaped += "\"";
     return escaped;
 }
 
-// Khai bÃ¡o báº£y cáº·p thuáº­t toÃ¡n cáº§n so sÃ¡nh.
 std::vector<ComparisonPair> create_comparison_pairs() {
     return {
         {
             "V1 vs V2",
             {"V1", sieve::sequential_sieve, false},
             {"V2", sieve::openmp_sieve, true}
+        },
+        {
+            "V1 vs V2-Domain",
+            {"V1", sieve::sequential_sieve, false},
+            {"V2-Domain", sieve::openmp_sieve_domain, true}
+        },
+        {
+            "V2 vs V2-Domain",
+            {"V2", sieve::openmp_sieve, true},
+            {"V2-Domain", sieve::openmp_sieve_domain, true}
         },
         {
             "V1 vs V3-S",
@@ -149,7 +166,6 @@ std::vector<ComparisonPair> create_comparison_pairs() {
     };
 }
 
-// Cháº¡y má»™t thuáº­t toÃ¡n vÃ  Ä‘o thá»i gian.
 BenchmarkRecord run_once(
     const ComparisonPair& comparison,
     const Algorithm& algorithm,
@@ -158,22 +174,14 @@ BenchmarkRecord run_once(
     std::uint64_t expected_count,
     const std::string& order
 ) {
-    // Äo Total Ä‘á»™c láº­p, khÃ´ng cá»™ng Init vÃ  Compute.
     const auto total_start = Clock::now();
-
     sieve::SieveResult result = algorithm.function(config);
-
     const auto total_end = Clock::now();
 
-    // Kiá»ƒm tra káº¿t quáº£ sau khi káº¿t thÃºc vÃ¹ng Ä‘o.
     const bool valid = (result.count == expected_count);
-
-    // PhiÃªn báº£n tuáº§n tá»± chá»‰ sá»­ dá»¥ng má»™t thread.
     const int used_threads = result.actual_threads;
     const int requested_threads = config.num_threads;
 
-    // Schedule chá»‰ cÃ³ Ã½ nghÄ©a Ä‘á»‘i vá»›i phiÃªn báº£n song song.
-    // Store the configured policy consistently for both sides of a pair.
     const std::string schedule_name =
         config.schedule == sieve::SchedulePolicy::Static ? "Static" : "Dynamic";
 
@@ -192,33 +200,25 @@ BenchmarkRecord run_once(
 
         config.segment_bytes,
         config.v2_mark_chunk_size,
+        config.v2_domain_blocks_per_thread,
+        config.v2_domain_chunk_blocks,
         config.v3_segment_chunk_size,
 
         result.init_ms,
         result.compute_ms,
-
-        // CÃ¡c thuáº­t toÃ¡n hiá»‡n khÃ´ng thá»±c hiá»‡n I/O dá»¯ liá»‡u.
         0.0,
-
         elapsed_ms(total_start, total_end),
         result.count,
         valid
     };
 }
 
-// Ghi káº¿t quáº£ benchmark ra CSV.
 void write_csv(
     const std::string& output_path,
     const std::vector<BenchmarkRecord>& records
 ) {
-    // argv[1] Ä‘Æ°á»£c xem lÃ  UTF-8. u8path chuyá»ƒn UTF-8 sang native path
-    // (wide path trÃªn Windows), trÃ¡nh lá»—i chuyá»ƒn mÃ£ cá»§a std::filesystem
-    // khi thÆ° má»¥c chá»©a kÃ½ tá»± ngoÃ i ASCII, vÃ­ dá»¥ tiáº¿ng Viá»‡t cÃ³ dáº¥u.
-    const std::filesystem::path csv_path =
-        std::filesystem::u8path(output_path);
+    const std::filesystem::path csv_path = std::filesystem::u8path(output_path);
 
-    // Táº¡o thÆ° má»¥c cha náº¿u chÆ°a tá»“n táº¡i. DÃ¹ng path Ä‘Ã£ chuyá»ƒn Ä‘á»•i á»Ÿ trÃªn
-    // cho toÃ n bá»™ thao tÃ¡c filesystem, khÃ´ng truyá»n narrow string trá»±c tiáº¿p.
     const std::filesystem::path parent_path = csv_path.parent_path();
     if (!parent_path.empty()) {
         std::filesystem::create_directories(parent_path);
@@ -231,17 +231,15 @@ void write_csv(
     }
 
     std::ofstream output(csv_path);
-
     if (!output.is_open()) {
-        throw std::runtime_error(
-            "Khong the mo tep CSV: " + output_path
-        );
+        throw std::runtime_error("Khong the mo tep CSV: " + output_path);
     }
 
     output
         << "pair,algorithm,execution_mode,order,"
         << "n,repeat,actual_threads,requested_threads,schedule,output_mode,"
-        << "segment_bytes,v2_chunk_size,v3_chunk_size,"
+        << "segment_bytes,v2_chunk_size,"
+        << "v2_domain_blocks_per_thread,v2_domain_chunk_blocks,v3_chunk_size,"
         << "init_ms,compute_ms,io_ms,total_ms,"
         << "prime_count,valid\n";
 
@@ -261,6 +259,8 @@ void write_csv(
             << csv_escape(record.output_mode) << ','
             << record.segment_bytes << ','
             << record.v2_chunk_size << ','
+            << record.v2_domain_blocks_per_thread << ','
+            << record.v2_domain_chunk_blocks << ','
             << record.v3_chunk_size << ','
             << record.init_ms << ','
             << record.compute_ms << ','
@@ -272,9 +272,7 @@ void write_csv(
     }
 
     if (!output.good()) {
-        throw std::runtime_error(
-            "Loi khi ghi tep CSV: " + output_path
-        );
+        throw std::runtime_error("Loi khi ghi tep CSV: " + output_path);
     }
 }
 
@@ -282,107 +280,102 @@ void write_csv(
 
 int main(int argc, char* argv[]) {
     try {
-        if (argc > 8) {
+        bool smoke_mode = false;
+        int pos_argc = argc;
+        if (pos_argc >= 2 && std::string(argv[pos_argc - 1]) == "--smoke") {
+            smoke_mode = true;
+            --pos_argc;
+        }
+
+        if (pos_argc > 9) {
             throw std::invalid_argument(
-                "Usage: sieve_benchmark [output.csv] [threads] "
-                "[segment_bytes] [static|dynamic] [v2_chunk] [v3_chunk] [--smoke]"
+                "Usage: sieve_benchmark [output.csv] [threads] [segment_bytes] "
+                "[static|dynamic] [v2_chunk] [v3_chunk] "
+                "[v2_domain_blocks_per_thread] [v2_domain_chunk_blocks] [--smoke]"
             );
         }
 
-        // Äá»c Ä‘Æ°á»ng dáº«n CSV tá»« tham sá»‘ dÃ²ng lá»‡nh.
         const std::string output_path =
-            (argc >= 2) ? argv[1] : "benchmark_results.csv";
+            (pos_argc >= 2) ? argv[1] : "benchmark_results.csv";
 
-        // Máº·c Ä‘á»‹nh sá»­ dá»¥ng sá»‘ thread OpenMP tá»‘i Ä‘a.
         int num_threads = omp_get_max_threads();
         std::size_t segment_bytes = 32 * 1024;
         sieve::SchedulePolicy schedule = sieve::SchedulePolicy::Static;
         int v2_chunk_size = 1;
         int v3_chunk_size = 1;
+        std::size_t v2_domain_blocks_per_thread = 4;
+        int v2_domain_chunk_blocks = 1;
 
-        // Tham sá»‘ tÃ¹y chá»n: output.csv [threads] [segment_bytes]
-        // [static|dynamic] [v2_chunk] [v3_chunk].
-        if (argc >= 3) num_threads = std::stoi(argv[2]);
-        if (argc >= 4) {
-            const std::string raw = argv[3];
-            if (raw.empty() || raw.front() == '-') {
-                throw std::invalid_argument("segment_bytes must be positive");
-            }
-            std::size_t parsed_chars = 0;
-            const unsigned long long parsed = std::stoull(raw, &parsed_chars);
-            if (parsed_chars != raw.size() || parsed == 0 ||
-                parsed > std::numeric_limits<std::size_t>::max()) {
-                throw std::invalid_argument("segment_bytes is out of range");
-            }
-            segment_bytes = static_cast<std::size_t>(parsed);
+        if (pos_argc >= 3) {
+            num_threads = parse_positive_int(argv[2], "threads");
         }
-        if (argc >= 5) {
+        if (pos_argc >= 4) {
+            segment_bytes = parse_positive_size(argv[3], "segment_bytes");
+        }
+        if (pos_argc >= 5) {
             const std::string value = argv[4];
-            if (value == "static") schedule = sieve::SchedulePolicy::Static;
-            else if (value == "dynamic") schedule = sieve::SchedulePolicy::Dynamic;
-            else throw std::invalid_argument("schedule must be static or dynamic");
+            if (value == "static") {
+                schedule = sieve::SchedulePolicy::Static;
+            } else if (value == "dynamic") {
+                schedule = sieve::SchedulePolicy::Dynamic;
+            } else {
+                throw std::invalid_argument("schedule must be static or dynamic");
+            }
         }
-        if (argc >= 6) v2_chunk_size = std::stoi(argv[5]);
-        if (argc >= 7) v3_chunk_size = std::stoi(argv[6]);
-
-        const bool smoke_mode = (argc == 8 && std::string(argv[7]) == "--smoke");
-        if (argc == 8 && !smoke_mode) {
-            throw std::invalid_argument("the only supported final flag is --smoke");
+        if (pos_argc >= 6) {
+            v2_chunk_size = parse_positive_int(argv[5], "v2_chunk");
         }
-
-        if (num_threads <= 0 || v2_chunk_size <= 0 || v3_chunk_size <= 0) {
-            throw std::invalid_argument(
-                "threads, v2_chunk and v3_chunk must be greater than zero."
+        if (pos_argc >= 7) {
+            v3_chunk_size = parse_positive_int(argv[6], "v3_chunk");
+        }
+        if (pos_argc >= 8) {
+            v2_domain_blocks_per_thread = parse_positive_size(
+                argv[7], "v2_domain_blocks_per_thread"
+            );
+        }
+        if (pos_argc >= 9) {
+            v2_domain_chunk_blocks = parse_positive_int(
+                argv[8], "v2_domain_chunk_blocks"
             );
         }
 
-        // Cá»‘ Ä‘á»‹nh cáº¥u hÃ¬nh OpenMP giá»¯a cÃ¡c láº§n cháº¡y.
         omp_set_dynamic(0);
         omp_set_num_threads(num_threads);
 
         const auto comparisons = create_comparison_pairs();
-
         std::vector<BenchmarkRecord> records;
 
-        // Smoke mode is for CI correctness/schema validation, not performance reporting.
         const std::vector<sieve::Limit> data_sizes = smoke_mode
             ? std::vector<sieve::Limit>{10'000ULL}
             : std::vector<sieve::Limit>(DATA_SIZES.begin(), DATA_SIZES.end());
         const int repeat_count = smoke_mode ? 1 : REPEAT_COUNT;
 
-        // Duyá»‡t qua tá»«ng kÃ­ch thÆ°á»›c dá»¯ liá»‡u.
         for (const sieve::Limit n : data_sizes) {
             std::cout
                 << "\n====================================\n"
                 << "Benchmark voi N = " << n << '\n'
                 << "====================================\n";
 
-            // Cáº¥u hÃ¬nh chung cho cáº£ sÃ¡u thuáº­t toÃ¡n.
             sieve::SieveConfig config;
             config.n = n;
             config.segment_bytes = segment_bytes;
             config.num_threads = num_threads;
             config.schedule = schedule;
             config.v2_mark_chunk_size = v2_chunk_size;
+            config.v2_domain_blocks_per_thread = v2_domain_blocks_per_thread;
+            config.v2_domain_chunk_blocks = v2_domain_chunk_blocks;
             config.v3_segment_chunk_size = v3_chunk_size;
             config.output_mode = sieve::OutputMode::CountOnly;
 
-            // Táº¡o káº¿t quáº£ tham chiáº¿u ngoÃ i vÃ¹ng Ä‘o benchmark.
-            const sieve::SieveResult reference =
-                sieve::sequential_sieve(config);
-
+            const sieve::SieveResult reference = sieve::sequential_sieve(config);
             const std::uint64_t expected_count = reference.count;
 
-            std::cout
-                << "So luong prime tham chieu: "
-                << expected_count << '\n';
+            std::cout << "So luong prime tham chieu: " << expected_count << '\n';
 
-            // Warm-up má»—i thuáº­t toÃ¡n Ä‘Ãºng má»™t láº§n cho má»—i N.
-            // KhÃ´ng warm-up theo tá»«ng comparison vÃ¬ má»™t thuáº­t toÃ¡n cÃ³ thá»ƒ
-            // xuáº¥t hiá»‡n trong nhiá»u cáº·p vÃ  sáº½ bá»‹ warm-up khÃ´ng Ä‘á»“ng Ä‘á»u.
-            const std::array<Algorithm, 6> algorithms = {{
+            const std::array<Algorithm, 7> algorithms = {{
                 {"V1", sieve::sequential_sieve, false},
                 {"V2", sieve::openmp_sieve, true},
+                {"V2-Domain", sieve::openmp_sieve_domain, true},
                 {"V3-S", sieve::segmented_sieve_serial, false},
                 {"V3-P", sieve::segmented_sieve_omp, true},
                 {"Cache-S", sieve::segmented_sieve_cache_serial, false},
@@ -394,61 +387,37 @@ int main(int argc, char* argv[]) {
                 if (warmup_result.count != expected_count) {
                     throw std::runtime_error(
                         "Warm-up sai ket qua tai thuat toan: " +
-                        algorithm.name +
-                        ", N = " + std::to_string(n)
+                        algorithm.name + ", N = " + std::to_string(n)
                     );
                 }
             }
 
-            // Benchmark tá»«ng cáº·p baseline/candidate theo yÃªu cáº§u Ä‘á» tÃ i.
             for (const auto& comparison : comparisons) {
                 std::cout
-                    << "\nCap so sanh: "
-                    << comparison.pair_name << '\n';
-
-                std::cout
+                    << "\nCap so sanh: " << comparison.pair_name << '\n'
                     << "  " << comparison.baseline.name
-                    << " <-> "
-                    << comparison.candidate.name << '\n';
+                    << " <-> " << comparison.candidate.name << '\n';
 
-                for (int repeat = 1;
-                     repeat <= repeat_count;
-                     ++repeat) {
-
-                    // Äáº£o thá»© tá»± giá»¯a cÃ¡c lÆ°á»£t Ä‘á»ƒ giáº£m sai lá»‡ch
-                    // do má»™t phiÃªn báº£n luÃ´n Ä‘Æ°á»£c cháº¡y trÆ°á»›c.
+                for (int repeat = 1; repeat <= repeat_count; ++repeat) {
                     const bool baseline_first = (repeat % 2 == 1);
-
                     const Algorithm* first =
-                        baseline_first
-                            ? &comparison.baseline
-                            : &comparison.candidate;
-
+                        baseline_first ? &comparison.baseline : &comparison.candidate;
                     const Algorithm* second =
-                        baseline_first
-                            ? &comparison.candidate
-                            : &comparison.baseline;
+                        baseline_first ? &comparison.candidate : &comparison.baseline;
 
                     for (const Algorithm* algorithm : {first, second}) {
                         const std::string order =
                             (algorithm == first) ? "First" : "Second";
 
                         BenchmarkRecord record = run_once(
-                            comparison,
-                            *algorithm,
-                            config,
-                            repeat,
-                            expected_count,
-                            order
+                            comparison, *algorithm, config, repeat, expected_count, order
                         );
 
                         if (!record.valid) {
                             throw std::runtime_error(
-                                "Sai ket qua tai " +
-                                record.algorithm +
+                                "Sai ket qua tai " + record.algorithm +
                                 ", N = " + std::to_string(n) +
-                                ", lan lap = " +
-                                std::to_string(repeat)
+                                ", lan lap = " + std::to_string(repeat)
                             );
                         }
 
@@ -460,10 +429,8 @@ int main(int argc, char* argv[]) {
                             << record.actual_threads << "/"
                             << record.requested_threads << "]"
                             << ": Init = " << record.init_ms
-                            << " ms, Compute = "
-                            << record.compute_ms
-                            << " ms, Total = "
-                            << record.total_ms << " ms\n";
+                            << " ms, Compute = " << record.compute_ms
+                            << " ms, Total = " << record.total_ms << " ms\n";
 
                         records.push_back(record);
                     }
@@ -471,7 +438,6 @@ int main(int argc, char* argv[]) {
             }
         }
 
-        // Chá»‰ ghi CSV sau khi hoÃ n thÃ nh toÃ n bá»™ lÆ°á»£t Ä‘o.
         write_csv(output_path, records);
 
         std::cout
@@ -480,12 +446,8 @@ int main(int argc, char* argv[]) {
             << "Tep ket qua: " << output_path << '\n';
 
         return EXIT_SUCCESS;
-    }
-    catch (const std::exception& error) {
-        std::cerr
-            << "Benchmark error: "
-            << error.what() << '\n';
-
+    } catch (const std::exception& error) {
+        std::cerr << "Benchmark error: " << error.what() << '\n';
         return EXIT_FAILURE;
     }
 }

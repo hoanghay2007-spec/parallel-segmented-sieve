@@ -20,7 +20,9 @@ from datetime import datetime, timezone
 
 def command_output(command: list[str], cwd: Path) -> str:
     try:
-        result = subprocess.run(command, cwd=cwd, check=True, capture_output=True, text=True)
+        result = subprocess.run(
+            command, cwd=cwd, check=True, capture_output=True, text=True
+        )
         return result.stdout.strip()
     except (OSError, subprocess.CalledProcessError):
         return "unknown"
@@ -29,6 +31,7 @@ def command_output(command: list[str], cwd: Path) -> str:
 def physical_cores() -> int | str:
     try:
         import psutil
+
         value = psutil.cpu_count(logical=False)
         return value if value is not None else "unknown"
     except ImportError:
@@ -38,7 +41,7 @@ def physical_cores() -> int | str:
 def total_ram_bytes() -> int | str:
     if sys.platform.startswith("linux"):
         try:
-            for line in Path("/proc/meminfo").read_text().splitlines():
+            for line in Path("/proc/meminfo").read_text(encoding="utf-8").splitlines():
                 if line.startswith("MemTotal:"):
                     return int(line.split()[1]) * 1024
         except OSError:
@@ -64,26 +67,58 @@ def total_ram_bytes() -> int | str:
             status.dwLength = ctypes.sizeof(MEMORYSTATUSEX)
             if ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(status)):
                 return int(status.ullTotalPhys)
-        except (AttributeError, OSError):
+        except Exception:
             pass
-        return "unknown"
+    if sys.platform == "darwin":
+        out = command_output(["sysctl", "-n", "hw.memsize"], Path.cwd())
+        if out.isdigit():
+            return int(out)
     try:
-        return int(os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES"))
-    except (ValueError, OSError, AttributeError):
+        import psutil
+
+        return int(psutil.virtual_memory().total)
+    except ImportError:
         return "unknown"
 
 
 def parse_args():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--executable", type=Path, default=Path("build/sieve_benchmark"))
-    p.add_argument("--output", type=Path, required=True,
-                   help="CSV base path; sweep outputs receive unique suffixes.")
+    p.add_argument(
+        "--output",
+        type=Path,
+        required=True,
+        help="CSV base path; sweep outputs receive unique suffixes.",
+    )
     p.add_argument("--threads", type=int, default=os.cpu_count() or 1)
     p.add_argument("--segment-bytes", type=int, default=32768)
     p.add_argument("--schedule", choices=("static", "dynamic"), default="static")
     p.add_argument("--v2-chunk", type=int, default=1)
     p.add_argument("--v3-chunk", type=int, default=1)
-    p.add_argument("--sweep", choices=("threads", "segment-bytes", "schedule", "v2-chunk", "v3-chunk"))
+    p.add_argument(
+        "--v2-domain-blocks-per-thread",
+        type=int,
+        default=4,
+        help="Target blocks per thread for V2-domain.",
+    )
+    p.add_argument(
+        "--v2-domain-chunk-blocks",
+        type=int,
+        default=1,
+        help="OpenMP schedule chunk size (in blocks) for V2-domain.",
+    )
+    p.add_argument(
+        "--sweep",
+        choices=(
+            "threads",
+            "segment-bytes",
+            "schedule",
+            "v2-chunk",
+            "v3-chunk",
+            "v2-domain-blocks-per-thread",
+            "v2-domain-chunk-blocks",
+        ),
+    )
     p.add_argument("--values", nargs="+", help="Values for the selected one-factor sweep.")
     p.add_argument("--build-type", default="unknown")
     p.add_argument("--compiler", default="unknown")
@@ -101,35 +136,63 @@ def make_configs(args):
         "schedule": args.schedule,
         "v2_chunk": args.v2_chunk,
         "v3_chunk": args.v3_chunk,
+        "v2_domain_blocks_per_thread": args.v2_domain_blocks_per_thread,
+        "v2_domain_chunk_blocks": args.v2_domain_chunk_blocks,
     }
+    for k in (
+        "threads",
+        "segment_bytes",
+        "v2_chunk",
+        "v3_chunk",
+        "v2_domain_blocks_per_thread",
+        "v2_domain_chunk_blocks",
+    ):
+        if base[k] <= 0:
+            raise ValueError(f"{k} must be positive")
+
     defaults = {
         "threads": [1, 2, 4, 8, 12],
         "segment-bytes": [16 * 1024, 32 * 1024, 64 * 1024],
         "schedule": ["static", "dynamic"],
         "v2-chunk": [1, 2, 4, 8],
         "v3-chunk": [1, 2, 4, 8],
+        "v2-domain-blocks-per-thread": [1, 2, 4, 8, 16],
+        "v2-domain-chunk-blocks": [1, 2, 4, 8],
     }
     if not args.sweep:
         return [base]
+
     raw = args.values or defaults[args.sweep]
     key = args.sweep.replace("-", "_")
     configs = []
     for value in raw:
         config = dict(base)
-        if key in ("threads", "segment_bytes", "v2_chunk", "v3_chunk"):
+        if key in (
+            "threads",
+            "segment_bytes",
+            "v2_chunk",
+            "v3_chunk",
+            "v2_domain_blocks_per_thread",
+            "v2_domain_chunk_blocks",
+        ):
             value = int(value)
             if value <= 0:
                 raise ValueError(f"{args.sweep} values must be positive")
+        elif value not in ("static", "dynamic"):
+            raise ValueError(f"Unsupported schedule sweep value: {value}")
         config[key] = value
         configs.append(config)
+
     if args.sweep == "threads":
         logical = os.cpu_count() or 1
         skipped = [c["threads"] for c in configs if c["threads"] > logical]
         if skipped:
-            print(f"Skipping requested thread counts above logical processors ({logical}): {skipped}")
+            print(
+                f"Skipping requested thread counts above logical processors ({logical}): {skipped}"
+            )
         configs = [c for c in configs if c["threads"] <= logical]
-    if not configs:
-        raise ValueError("No sweep configurations remain after hardware filtering")
+        if not configs:
+            raise ValueError("No sweep configurations remain after hardware filtering")
     return configs
 
 
@@ -156,6 +219,12 @@ def main():
     env.setdefault("OMP_DYNAMIC", "FALSE")
     commit = command_output(["git", "rev-parse", "HEAD"], root)
     branch_name = command_output(["git", "branch", "--show-current"], root)
+    working_tree_status = command_output(["git", "status", "--porcelain"], root)
+    if not args.dry_run and (commit == "unknown" or branch_name == "unknown" or working_tree_status != ""):
+        raise RuntimeError(
+            "Refusing benchmark with unknown Git identity or a dirty working tree. "
+            "Commit/stash all source changes first so metadata identifies the exact code measured."
+        )
     failures = 0
 
     for index, config in enumerate(configs, 1):
@@ -163,18 +232,25 @@ def main():
         metadata_path = csv_path.with_suffix(".metadata.json")
         log_path = csv_path.with_suffix(".log")
         if csv_path.exists() or metadata_path.exists() or log_path.exists():
-            print(f"[{index}/{len(configs)}] SKIP existing output: {csv_path}", file=sys.stderr)
+            print(
+                f"[{index}/{len(configs)}] SKIP existing output: {csv_path}",
+                file=sys.stderr,
+            )
             failures += 1
             continue
 
-        # MinGW may not decode Unicode argv paths consistently. Pass C++ an
-        # ASCII-only relative filename, then let Python move it to the final path.
         temp_csv_name = f"benchmark_tmp_{uuid.uuid4().hex}.csv"
         temp_csv_path = root / temp_csv_name
         cmd = [
-            str(exe), temp_csv_name, str(config["threads"]),
-            str(config["segment_bytes"]), config["schedule"],
-            str(config["v2_chunk"]), str(config["v3_chunk"]),
+            str(exe),
+            temp_csv_name,
+            str(config["threads"]),
+            str(config["segment_bytes"]),
+            config["schedule"],
+            str(config["v2_chunk"]),
+            str(config["v3_chunk"]),
+            str(config["v2_domain_blocks_per_thread"]),
+            str(config["v2_domain_chunk_blocks"]),
         ]
         print(f"[{index}/{len(configs)}] {config}")
         print("  " + " ".join(cmd))
@@ -184,8 +260,12 @@ def main():
         csv_path.parent.mkdir(parents=True, exist_ok=True)
         run = subprocess.run(cmd, cwd=root, env=env, text=True, capture_output=True)
         log_path.write_text(
-            "COMMAND: " + " ".join(cmd) + "\n\nSTDOUT:\n" + run.stdout +
-            "\nSTDERR:\n" + run.stderr,
+            "COMMAND: "
+            + " ".join(cmd)
+            + "\n\nSTDOUT:\n"
+            + run.stdout
+            + "\nSTDERR:\n"
+            + run.stderr,
             encoding="utf-8",
         )
         if run.returncode != 0 or not temp_csv_path.is_file():
@@ -196,14 +276,31 @@ def main():
 
         with temp_csv_path.open(newline="", encoding="utf-8") as handle:
             rows = list(csv.DictReader(handle))
+
         expected_pairs = {
-            "V1 vs V2", "V1 vs V3-S", "V3-S vs V3-P", "V1 vs V3-P",
-            "Cache-S vs Cache-P", "V3-S vs Cache-S", "V3-P vs Cache-P",
+            "V1 vs V2",
+            "V1 vs V2-Domain",
+            "V2 vs V2-Domain",
+            "V1 vs V3-S",
+            "V3-S vs V3-P",
+            "V1 vs V3-P",
+            "Cache-S vs Cache-P",
+            "V3-S vs Cache-S",
+            "V3-P vs Cache-P",
         }
         expected_n = {1_000_000, 10_000_000, 100_000_000}
         required_columns = {
-            "pair", "algorithm", "n", "repeat", "actual_threads",
-            "requested_threads", "output_mode", "prime_count", "valid",
+            "pair",
+            "algorithm",
+            "n",
+            "repeat",
+            "actual_threads",
+            "requested_threads",
+            "v2_domain_blocks_per_thread",
+            "v2_domain_chunk_blocks",
+            "output_mode",
+            "prime_count",
+            "valid",
         }
         if not rows:
             failures += 1
@@ -214,14 +311,20 @@ def main():
         if missing_columns:
             failures += 1
             temp_csv_path.unlink(missing_ok=True)
-            print(f"  FAILED CSV schema missing {sorted(missing_columns)}; see {log_path}", file=sys.stderr)
+            print(
+                f"  FAILED CSV schema missing {sorted(missing_columns)}; see {log_path}",
+                file=sys.stderr,
+            )
             continue
         try:
             observed_pairs = {row["pair"] for row in rows}
             observed_n = {int(row["n"]) for row in rows}
             observed_repeats = {int(row["repeat"]) for row in rows}
-            if len(rows) != 630:
-                raise ValueError(f"expected 630 records, found {len(rows)}")
+            expected_total_rows = len(expected_pairs) * len(expected_n) * 15 * 2
+            if len(rows) != expected_total_rows:
+                raise ValueError(
+                    f"expected {expected_total_rows} records, found {len(rows)}"
+                )
             if observed_pairs != expected_pairs:
                 raise ValueError(f"comparison matrix mismatch: {sorted(observed_pairs)}")
             if observed_n != expected_n:
@@ -231,7 +334,9 @@ def main():
             for pair in expected_pairs:
                 pair_rows = [row for row in rows if row["pair"] == pair]
                 if len(pair_rows) != 90:
-                    raise ValueError(f"{pair}: expected 90 records, found {len(pair_rows)}")
+                    raise ValueError(
+                        f"{pair}: expected 90 records, found {len(pair_rows)}"
+                    )
             actual_threads = sorted({int(row["actual_threads"]) for row in rows})
         except (KeyError, ValueError) as exc:
             failures += 1
@@ -239,8 +344,6 @@ def main():
             print(f"  FAILED benchmark matrix: {exc}; see {log_path}", file=sys.stderr)
             continue
 
-        # Never overwrite an existing destination. Rename is handled by Python,
-        # whose Windows filesystem APIs support Unicode paths.
         if csv_path.exists():
             temp_csv_path.unlink(missing_ok=True)
             raise FileExistsError(f"Output already exists: {csv_path}")
@@ -271,10 +374,15 @@ def main():
             "schedule": config["schedule"],
             "segment_bytes": config["segment_bytes"],
             "v2_chunk_size": config["v2_chunk"],
+            "v2_domain_blocks_per_thread": config["v2_domain_blocks_per_thread"],
+            "v2_domain_chunk_blocks": config["v2_domain_chunk_blocks"],
             "v3_chunk_size": config["v3_chunk"],
             "output_mode": "CountOnly",
             "csv_file": str(csv_path),
-            "metadata_completeness_note": "Unavailable fields are unknown; verify compiler flags and OpenMP runtime externally.",
+            "metadata_completeness_note": (
+                "Unavailable fields are unknown; verify compiler flags and "
+                "OpenMP runtime externally."
+            ),
         }
         with metadata_path.open("x", encoding="utf-8") as handle:
             json.dump(metadata, handle, indent=2, ensure_ascii=False)
