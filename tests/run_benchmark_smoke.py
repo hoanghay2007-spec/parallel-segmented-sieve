@@ -73,6 +73,7 @@ def main() -> int:
                 "cxx_standard": "C++17",
                 "build_type": "Release",
                 "openmp_runtime": "unknown",
+                "openmp_runtime_version": "unknown",
                 "omp_num_threads_env": "unset",
                 "omp_dynamic_env": "FALSE",
                 "requested_threads": int(frame.requested_threads.iloc[0]),
