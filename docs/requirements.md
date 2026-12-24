@@ -12,6 +12,7 @@ Tìm các số nguyên tố không vượt quá N bằng Segmented Sieve. So sá
 |---|---|---|
 | V1 | Sequential Sieve | Baseline tuần tự |
 | V2 | OpenMP Sieve | Đánh giá OpenMP trên sàng cơ sở |
+| V2-Domain | Domain-partitioned OpenMP Sieve | Cải thiện V2 bằng phân hoạch miền odd-only |
 | V3-S | Serial Segmented Sieve | Đánh giá tác động phân đoạn |
 | V3-P | Parallel Segmented Sieve | Đánh giá song song hóa Segmented Sieve |
 | Cache-S | Cache-oriented Serial Segmented Sieve | Biến thể khảo sát bổ sung: tái sử dụng marker buffer và working set ở bản tuần tự |
@@ -21,6 +22,8 @@ Cache-S và Cache-P là các biến thể mở rộng phục vụ khảo sát ca
 
 Các phép so sánh chính:
 - V1/V2: ảnh hưởng của OpenMP trên sàng cơ sở.
+- V1/V2-Domain: ảnh hưởng tổng thể của implementation domain-partitioned.
+- V2/V2-Domain: so sánh V2-legacy với V2-Domain trên cùng workload.
 - V1/V3-S: ảnh hưởng của phân đoạn khi chạy tuần tự.
 - V3-S/V3-P: ảnh hưởng của song song hóa Segmented Sieve.
 - V1/V3-P: hiệu quả tổng thể so với baseline tuần tự.

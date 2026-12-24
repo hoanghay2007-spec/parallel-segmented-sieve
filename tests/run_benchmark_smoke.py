@@ -59,8 +59,58 @@ def main() -> int:
                 "--min-repeats", "1", "--allow-missing-metadata",
                 "--output-dir", str(root / "analysis"),
             ], check=True)
-            if not (root / "analysis" / "speedup.csv").is_file():
+            speedup_path = root / "analysis" / "speedup.csv"
+            if not speedup_path.is_file():
                 raise RuntimeError("Analyzer did not produce speedup.csv.")
+            import pandas as pd
+
+            speedups = pd.read_csv(speedup_path)
+            v1_v2_domain = speedups[
+                speedups["pair"] == "V1 vs V2-Domain"
+            ]
+            if v1_v2_domain.empty:
+                raise RuntimeError("Analyzer omitted V1 vs V2-Domain.")
+            if v1_v2_domain[
+                ["compute_speedup", "total_speedup",
+                 "compute_efficiency", "total_efficiency"]
+            ].notna().any().any():
+                raise RuntimeError(
+                    "V1 vs V2-Domain must not report Parallel Speedup/Efficiency."
+                )
+            v1_v2 = speedups[speedups["pair"] == "V1 vs V2"]
+            if v1_v2.empty:
+                raise RuntimeError("Analyzer omitted V1 vs V2.")
+            if v1_v2[
+                ["compute_speedup", "total_speedup",
+                 "compute_efficiency", "total_efficiency"]
+            ].notna().any().any():
+                raise RuntimeError(
+                    "V1 vs V2 must not report Parallel Speedup/Efficiency."
+                )
+
+            invalid_compute_pairs = {
+                "V1 vs V2",
+                "V1 vs V2-Domain",
+                "V1 vs V3-S",
+                "V1 vs V3-P",
+            }
+            for pair in invalid_compute_pairs:
+                rows = speedups[speedups["pair"] == pair]
+                if rows.empty:
+                    raise RuntimeError(f"Analyzer omitted {pair}.")
+                if rows[["compute_ratio", "paired_compute_ratio_median",
+                         "paired_compute_ratio_iqr"]].notna().any().any():
+                    raise RuntimeError(
+                        f"{pair} has incompatible Init/Compute boundaries; "
+                        "Compute ratios must be null."
+                    )
+                if rows["total_ratio"].isna().any():
+                    raise RuntimeError(f"{pair} must retain end-to-end total_ratio.")
+
+            for pair in invalid_compute_pairs:
+                token = pair.replace(" ", "_")
+                if list((root / "analysis").glob(f"compute_ratio_{token}_*.png")):
+                    raise RuntimeError(f"Analyzer generated an invalid Compute ratio chart for {pair}.")
     return 0
 
 
