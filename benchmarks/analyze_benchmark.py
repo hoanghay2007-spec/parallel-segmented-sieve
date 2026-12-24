@@ -79,12 +79,10 @@ MODES = {
 }
 
 # Only pairs that compare the same workload with a sequential baseline and
-# a parallel candidate are parallel-speedup measurements. V1 vs V2-Domain
-# changes the algorithm as well as execution mode and is therefore an
-# algorithmic/runtime ratio, not Parallel Speedup or Parallel Efficiency.
-# V2 vs V2-Domain is also not a sequential-to-parallel speedup measurement.
+# a parallel candidate are parallel-speedup measurements.
+# V1 vs V2 and V1 vs V2-Domain change algorithm/implementation semantics,
+# so neither is Parallel Speedup or Parallel Efficiency here.
 PARALLEL_SPEEDUP_PAIRS = {
-    "V1 vs V2",
     "V3-S vs V3-P",
     "Cache-S vs Cache-P",
 }
@@ -385,6 +383,7 @@ def plot_outputs(
             ("total_speedup", "total_ratio", "End-to-end"),
         ]:
             value_col = metric if true_speedup else ratio_metric
+            filename_kind = metric if true_speedup else ratio_metric
             label = (
                 f"{scope} Speedup"
                 if true_speedup
@@ -401,7 +400,7 @@ def plot_outputs(
             ax.grid(True)
             ax.legend()
             fig.tight_layout()
-            fig.savefig(out / f"{metric}_{pair.replace(' ', '_')}_{suffix}.png", dpi=180)
+            fig.savefig(out / f"{filename_kind}_{pair.replace(' ', '_')}_{suffix}.png", dpi=180)
             plt.close(fig)
 
 

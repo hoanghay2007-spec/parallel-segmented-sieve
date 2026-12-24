@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import csv
 import json
+import re
 from pathlib import Path
 import sys
 
@@ -144,6 +145,7 @@ def main() -> int:
             "compiler_flags", "cxx_standard", "build_type", "openmp_runtime",
             "omp_num_threads_env", "omp_dynamic_env", "requested_threads",
             "actual_threads_observed", "warmup_count", "repeat_count",
+            "executable_sha256", "executable_size_bytes",
         }
         missing_metadata = required_metadata - set(metadata)
         if missing_metadata:
@@ -153,6 +155,17 @@ def main() -> int:
         if int(metadata["requested_threads"]) != int(rows[0]["requested_threads"]):
             raise RuntimeError(
                 f"{metadata_path.name}: requested_threads does not match CSV"
+            )
+        executable_sha256 = metadata["executable_sha256"]
+        if not isinstance(executable_sha256, str) or not re.fullmatch(
+            r"[0-9a-f]{64}", executable_sha256
+        ):
+            raise RuntimeError(
+                f"{metadata_path.name}: executable_sha256 must be a 64-character lowercase SHA-256"
+            )
+        if not isinstance(metadata["executable_size_bytes"], int):
+            raise RuntimeError(
+                f"{metadata_path.name}: executable_size_bytes must be an integer"
             )
         observed_threads = sorted({int(row["actual_threads"]) for row in rows})
         if sorted(metadata["actual_threads_observed"]) != observed_threads:
