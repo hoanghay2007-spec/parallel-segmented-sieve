@@ -134,8 +134,8 @@ def _require_integer_columns(df: pd.DataFrame, columns: list[str]) -> None:
 
 
 def load_and_validate(path: Path, min_repeats: int) -> pd.DataFrame:
-    if min_repeats < 2:
-        raise ValueError("--min-repeats must be at least 2 to calculate sample std/IQR.")
+    if min_repeats < 1:
+        raise ValueError("--min-repeats must be at least 1.")
     if not path.is_file():
         raise FileNotFoundError(path)
 
@@ -735,8 +735,8 @@ def plot_outputs(
 
 def main() -> None:
     args = parse_args()
-    if args.min_repeats < 2:
-        raise ValueError("--min-repeats must be >= 2.")
+    if args.min_repeats < 1:
+        raise ValueError("--min-repeats must be >= 1.")
     df = load_and_validate(args.csv, args.min_repeats)
     config_cols = get_config_columns(df)
     has_domain = all(col in df.columns for col in V2_DOMAIN_COLUMNS)
