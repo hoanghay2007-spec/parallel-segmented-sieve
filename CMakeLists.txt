@@ -128,6 +128,7 @@ add_executable(sieve_benchmark
     benchmarks/benchmark.cpp
     src/sequential/sequential_sieve.cpp
     src/openmp/openmp_sieve.cpp
+    src/openmp/openmp_sieve_domain.cpp
     src/common/base_primes.cpp
     src/segmented/segmented_sieve.cpp
     src/segmented/cache_opt.cpp

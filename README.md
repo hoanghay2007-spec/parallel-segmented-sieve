@@ -8,6 +8,7 @@ BTL môn **Lập trình tính toán song song**: C++17, OpenMP, CMake và Python
 |---|---|---|
 | V1 | `sequential_sieve` | `src/sequential/sequential_sieve.cpp` |
 | V2 | `openmp_sieve` | `src/openmp/openmp_sieve.cpp` |
+| V2-Domain | `openmp_sieve_domain` | `src/openmp/openmp_sieve_domain.cpp` |
 | V3-S | `segmented_sieve_serial` | `src/segmented/segmented_sieve.cpp` |
 | V3-P | `segmented_sieve_omp` | `src/segmented/segmented_sieve.cpp` |
 | Cache-S | `segmented_sieve_cache_serial` | `src/segmented/cache_opt.cpp` |
@@ -59,7 +60,7 @@ CTest gồm correctness tests cho V1/V2, base primes, V3, Cache; benchmark smoke
 Executable benchmark chạy ba N: 10^6, 10^7, 10^8; warm-up 1 lần/algorithm/N; 15 repeats; CountOnly; thứ tự baseline/candidate đảo luân phiên. Bảy cặp được đo độc lập: V1/V2, V1/V3-S, V3-S/V3-P, V1/V3-P, Cache-S/Cache-P, V3-S/Cache-S và V3-P/Cache-P. Cú pháp:
 
 ```text
-sieve_benchmark [output.csv] [threads] [segment_bytes] [static|dynamic] [v2_chunk] [v3_chunk] [--smoke]
+sieve_benchmark [output.csv] [threads] [segment_bytes] [static|dynamic] [v2_chunk] [v3_chunk] [v2_domain_blocks_per_thread] [v2_domain_chunk_blocks] [--smoke]
 ```
 
 Không ghi đè CSV đã tồn tại. Khuyến nghị dùng runner để tạo metadata JSON:
@@ -122,6 +123,7 @@ CONTRIBUTIONS.md     Phân công và đóng góp
 ## PCAM
 
 - V2: Partition marking iterations theo từng base prime; shared marker/base primes read-only giữa các worksharing phase; chunk control; OpenMP mapping.
+- V2-Domain: phân hoạch miền chỉ số odd-only của global array thành `B` block rời nhau (cấp phát căn chỉnh 64 byte theo nền tảng mục tiêu); Base Primes read-only; gộp marking và scan/count/collect trên từng block; lập lịch OpenMP theo block index (`v2_domain_blocks_per_thread`, `v2_domain_chunk_blocks`).
 - V3-P: Partition theo segment; Base Primes read-only, kết quả per-segment; chunk aggregation; OpenMP schedule mapping.
 - Cache-P: phân đoạn tương tự V3-P nhưng mỗi worker tái sử dụng marker buffer riêng; per-thread counters; merge sau parallel region.
 
