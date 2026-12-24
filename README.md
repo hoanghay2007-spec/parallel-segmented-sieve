@@ -106,6 +106,31 @@ Analyzer từ chối schema cũ/thiếu cột, dữ liệu không hợp lệ, c�
 
 Speedup chỉ so sánh cùng workload và timing phase tương ứng. Do V1 thực hiện tìm prime ứng viên trong Compute còn V2/V2-Domain/V3/Cache sinh Base Primes trong Init, mọi cặp có baseline V1 chỉ xuất `total_ratio`; Compute ratio và paired Compute ratio để trống, không vẽ. Total ratio là so sánh end-to-end, không tự động được gọi là Parallel Speedup. Chỉ `V3-S vs V3-P` và `Cache-S vs Cache-P` được tính Parallel Speedup/Efficiency. `V2 vs V2-Domain`, `V3-S vs Cache-S` và `V3-P vs Cache-P` chỉ là implementation ratio, không phải Parallel Speedup/Efficiency. CSV ghi riêng requested_threads và actual_threads.
 
+## Benchmark data provenance
+
+Các bộ dữ liệu trong `benchmarks/results/` không thuộc cùng một lần chạy và
+không được gộp thành một ma trận benchmark duy nhất:
+
+- `official_sweeps_20261224/`: bộ sweep chính thức gồm 24 cấu hình, được
+  ghi metadata với commit nguồn `ad03568528282d605e85d32299fd33195c0528d4`.
+  Đây là bộ dữ liệu dùng cho phân tích sweep trong PR này.
+- `segment_sweep_segment_bytes-*.{csv,log,metadata.json}`: sweep segment size
+  cũ gồm 4 cấu hình (16, 32, 64 và 128 KiB), metadata ghi commit
+  `d1070502dd7ee0f1d3c722bc0fb93ea78b6e7326` trên nhánh `main`.
+  Giữ lại như dữ liệu lịch sử; không nhập vào kết quả chính thức
+  `official_sweeps_20261224` nếu chưa phân tích và xác nhận khả năng so sánh.
+- `v2_revised_official_20261224.{csv,log,metadata.json}`: lần chạy riêng,
+  metadata ghi commit `4248e7d2b357c370faf9960e3c4d847c1c686358` trên nhánh
+  `benchmark/v2-domain-official`. Không xem đây là một trong 24 cấu hình
+  của bộ sweep chính thức nói trên.
+
+Khi tổng hợp kết quả, luôn đối chiếu `commit_hash`, `git_branch`,
+`timestamp_utc`, executable SHA-256, compiler và OpenMP runtime trong
+sidecar. Một trường có giá trị `unknown` là provenance chưa được xác minh,
+không được tự suy diễn từ máy hoặc toolchain hiện tại. Các metadata của
+segment sweep cũ hiện cũng ghi compiler/OpenMP runtime là `unknown`;
+vì vậy chỉ dùng chúng cho phân tích thăm dò khi giới hạn này được nêu rõ.
+
 ## Cấu trúc
 
 ```text
