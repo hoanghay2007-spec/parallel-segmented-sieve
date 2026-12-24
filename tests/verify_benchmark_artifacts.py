@@ -27,17 +27,30 @@ def main() -> int:
                 )
 
         with csv_path.open(newline="", encoding="utf-8") as handle:
-            rows = list(csv.DictReader(handle))
-        if len(rows) != 630:
+            reader = csv.DictReader(handle)
+            fieldnames = set(reader.fieldnames or [])
+            rows = list(reader)
+
+        has_v2_domain = {
+            "v2_domain_blocks_per_thread",
+            "v2_domain_chunk_blocks",
+        }.issubset(fieldnames)
+        expected_rows = 810 if has_v2_domain else 630
+
+        if len(rows) != expected_rows:
             raise RuntimeError(
-                f"{csv_path.name}: expected 630 raw records, found {len(rows)}"
+                f"{csv_path.name}: expected {expected_rows} raw records, found {len(rows)}"
             )
 
         metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
         if metadata.get("repeat_count") != 15:
-            raise RuntimeError(
-                f"{metadata_path.name}: repeat_count must be 15"
-            )
+            raise RuntimeError(f"{metadata_path.name}: repeat_count must be 15")
+        if has_v2_domain:
+            for key in ("v2_domain_blocks_per_thread", "v2_domain_chunk_blocks"):
+                if key not in metadata:
+                    raise RuntimeError(
+                        f"{metadata_path.name}: missing {key} for V2-domain CSV"
+                    )
 
         log_text = log_path.read_text(encoding="utf-8")
         if "Benchmark hoan tat." not in log_text:

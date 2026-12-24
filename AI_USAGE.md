@@ -243,3 +243,12 @@ Nhóm chịu trách nhiệm về tính đúng đắn, bản quyền, số liệu
 - **Tóm tắt Prompt:** Rà soát phép nhân trong các implementation và sửa vị trí `team_size * v2_mark_chunk_size` tại `src/openmp/openmp_sieve.cpp`.
 - **Phần kết quả tiếp nhận & Lưu ý kiểm chứng:** Chuyển cả hai toán hạng sang `std::int64_t` trước khi nhân, lưu vào `parallel_threshold`, sau đó so sánh với `steps`. Không chỉ cast kết quả sau phép nhân vì khi đó phép nhân kiểu `int` đã có thể overflow.
 - **Kiểm chứng:** Thay đổi chỉ điều chỉnh kiểu tính toán của ngưỡng, không đổi điều kiện toán học với các cấu hình nằm trong miền biểu diễn. Cần chạy Debug/Release CTest và UBSan nếu toolchain hỗ trợ. Chưa có kết quả kiểm thử tại thời điểm ghi nhật ký.
+
+
+### 18. Review và tích hợp V2-Domain theo Phương án 2
+
+- **Thời gian:** 2026-12-24
+- **Mục đích sử dụng:** Review implementation V2-Domain, unit tests, benchmark schema và quy trình tích hợp trước khi đưa vào `main`.
+- **Tóm tắt Prompt:** Đối chiếu PR #17 với bản review 7 MAJOR + 5 MINOR; kiểm tra ownership của block, first odd multiple, alignment, CountOnly/CollectPrimes, benchmark runner/analyzer và provenance của artifact.
+- **Phần kết quả tiếp nhận:** Tích hợp implementation V2-Domain và test vào nhánh sạch dựa trên `main`; bổ sung include chuẩn `<algorithm>` cho unit test; sửa README từ 7 thành 9 cặp benchmark; thêm kiểm tra working tree sạch trước khi runner ghi metadata.
+- **Lưu ý kiểm chứng:** Không đưa 16 bộ artifact i7-10750H từ PR #17 vào `main`, vì metadata của chúng ghi `git_branch=docs/v2-algorithm-review` và `commit_hash=c6ae1648dc11b6056efd9ab76c77e64a11960e27`, không phải commit implementation V2-Domain được benchmark. Các số liệu đó không được coi là artifact tái lập cho commit code hiện tại. Không có GitHub Actions run cho head commit PR #17; kết quả 11/11 Debug và Release là báo cáo local của thành viên, chưa được xác minh độc lập trong môi trường này. Cần chạy lại CTest và benchmark sau khi checkout commit sạch.

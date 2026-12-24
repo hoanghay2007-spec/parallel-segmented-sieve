@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Strict analysis for the current benchmark CSV schema.
+"""Strict analysis for both the 7-pair baseline schema and the 9-pair V2-domain schema.
 
-Legacy CSVs (including the ambiguous num_threads schema) are rejected rather
-than silently interpreted. One invocation analyzes one CSV/configuration file.
+Legacy CSVs (including the ambiguous num_threads schema) are rejected rather than
+silently interpreted. One invocation analyzes one CSV/configuration file.
 """
 from __future__ import annotations
 
@@ -12,23 +12,48 @@ from pathlib import Path
 import sys
 
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import pandas as pd
 
 REQUIRED = {
-    "pair", "algorithm", "execution_mode", "order", "n", "repeat",
-    "actual_threads", "requested_threads", "schedule", "segment_bytes",
-    "v2_chunk_size", "v3_chunk_size", "output_mode", "init_ms",
-    "compute_ms", "io_ms", "total_ms", "prime_count", "valid",
+    "pair",
+    "algorithm",
+    "execution_mode",
+    "order",
+    "n",
+    "repeat",
+    "actual_threads",
+    "requested_threads",
+    "schedule",
+    "segment_bytes",
+    "v2_chunk_size",
+    "v3_chunk_size",
+    "output_mode",
+    "init_ms",
+    "compute_ms",
+    "io_ms",
+    "total_ms",
+    "prime_count",
+    "valid",
 }
+V2_DOMAIN_COLUMNS = (
+    "v2_domain_blocks_per_thread",
+    "v2_domain_chunk_blocks",
+)
 TIMES = ["init_ms", "compute_ms", "io_ms", "total_ms"]
-CONFIG = [
-    "requested_threads", "segment_bytes", "schedule",
-    "v2_chunk_size", "v3_chunk_size", "output_mode",
+BASE_CONFIG = [
+    "requested_threads",
+    "segment_bytes",
+    "schedule",
+    "v2_chunk_size",
+    "v3_chunk_size",
+    "output_mode",
 ]
+
 # Ordered as (baseline, candidate). A candidate may be serial or parallel.
-PAIR_ALGORITHMS = {
+BASE_PAIR_ALGORITHMS = {
     "V1 vs V2": ("V1", "V2"),
     "V1 vs V3-S": ("V1", "V3-S"),
     "V3-S vs V3-P": ("V3-S", "V3-P"),
@@ -37,16 +62,29 @@ PAIR_ALGORITHMS = {
     "V3-S vs Cache-S": ("V3-S", "Cache-S"),
     "V3-P vs Cache-P": ("V3-P", "Cache-P"),
 }
-MODES = {
-    "V1": "Sequential", "V2": "Parallel",
-    "V3-S": "Sequential", "V3-P": "Parallel",
-    "Cache-S": "Sequential", "Cache-P": "Parallel",
+V2_DOMAIN_PAIR_ALGORITHMS = {
+    "V1 vs V2-Domain": ("V1", "V2-Domain"),
+    "V2 vs V2-Domain": ("V2", "V2-Domain"),
 }
+ALL_PAIR_ALGORITHMS = {**BASE_PAIR_ALGORITHMS, **V2_DOMAIN_PAIR_ALGORITHMS}
+
+MODES = {
+    "V1": "Sequential",
+    "V2": "Parallel",
+    "V2-Domain": "Parallel",
+    "V3-S": "Sequential",
+    "V3-P": "Parallel",
+    "Cache-S": "Sequential",
+    "Cache-P": "Parallel",
+}
+
 # Only these pairs compare a sequential implementation with its parallel
-# counterpart. V1 vs V3-P changes both algorithm and execution model, so it
-# is an overall baseline/candidate ratio, not parallel speedup/efficiency.
+# counterpart. V1 vs V3-P changes both algorithm and execution model;
+# V2 vs V2-Domain compares two parallel implementations. Neither is a
+# sequential-to-parallel speedup/efficiency measurement.
 PARALLEL_SPEEDUP_PAIRS = {
     "V1 vs V2",
+    "V1 vs V2-Domain",
     "V3-S vs V3-P",
     "Cache-S vs Cache-P",
 }
@@ -58,8 +96,27 @@ def parse_args():
     p.add_argument("--output-dir", type=Path, default=Path("benchmark_analysis"))
     p.add_argument("--min-repeats", type=int, default=5)
     p.add_argument("--metadata", type=Path, help="JSON sidecar; defaults to <csv>.metadata.json")
-    p.add_argument("--allow-missing-metadata", action="store_true", help="CI-only smoke mode")
+    p.add_argument(
+        "--allow-missing-metadata",
+        action="store_true",
+        help="CI-only smoke mode",
+    )
     return p.parse_args()
+
+
+def get_config_columns(df: pd.DataFrame) -> list[str]:
+    if all(col in df.columns for col in V2_DOMAIN_COLUMNS):
+        return [
+            "requested_threads",
+            "segment_bytes",
+            "schedule",
+            "v2_chunk_size",
+            "v2_domain_blocks_per_thread",
+            "v2_domain_chunk_blocks",
+            "v3_chunk_size",
+            "output_mode",
+        ]
+    return list(BASE_CONFIG)
 
 
 def load_and_validate(path: Path, min_repeats: int) -> pd.DataFrame:
@@ -74,10 +131,28 @@ def load_and_validate(path: Path, min_repeats: int) -> pd.DataFrame:
     if df.empty:
         raise ValueError("CSV contains no records.")
 
+    present_domain_cols = [c for c in V2_DOMAIN_COLUMNS if c in df.columns]
+    if len(present_domain_cols) not in (0, len(V2_DOMAIN_COLUMNS)):
+        raise ValueError(
+            "CSV schema mismatch; incomplete V2-domain configuration columns: "
+            f"{present_domain_cols}"
+        )
+    has_v2_domain_schema = len(present_domain_cols) == len(V2_DOMAIN_COLUMNS)
+    config_cols = get_config_columns(df)
+    expected_pairs = ALL_PAIR_ALGORITHMS if has_v2_domain_schema else BASE_PAIR_ALGORITHMS
+
     numeric = [
-        "n", "repeat", "actual_threads", "requested_threads",
-        "segment_bytes", "v2_chunk_size", "v3_chunk_size",
-        "prime_count", "valid", *TIMES,
+        "n",
+        "repeat",
+        "actual_threads",
+        "requested_threads",
+        "segment_bytes",
+        "v2_chunk_size",
+        "v3_chunk_size",
+        "prime_count",
+        "valid",
+        *present_domain_cols,
+        *TIMES,
     ]
     for col in numeric:
         df[col] = pd.to_numeric(df[col], errors="coerce")
@@ -86,22 +161,32 @@ def load_and_validate(path: Path, min_repeats: int) -> pd.DataFrame:
         raise ValueError(f"Missing/non-numeric values: {bad}")
     if (df[TIMES] < 0).any().any():
         raise ValueError("Negative timing values are not allowed.")
-    if (df[["n", "repeat", "actual_threads", "requested_threads"]] < 1).any().any():
-        raise ValueError("N, repeat and thread counts must be positive.")
+    positive_cols = [
+        "n",
+        "repeat",
+        "actual_threads",
+        "requested_threads",
+        "segment_bytes",
+        "v2_chunk_size",
+        "v3_chunk_size",
+        *present_domain_cols,
+    ]
+    if (df[positive_cols] < 1).any().any():
+        raise ValueError("N, repeat, thread counts and chunk/block parameters must be positive.")
     if not df["valid"].isin([0, 1, True, False]).all():
         raise ValueError("valid must contain only boolean/0/1 values.")
     invalid = df[df["valid"].astype(int) != 1]
     if not invalid.empty:
         raise ValueError(f"Found {len(invalid)} invalid benchmark records.")
 
-    if not set(df["pair"]).issubset(PAIR_ALGORITHMS):
-        raise ValueError(f"Unknown pair values: {set(df['pair']) - set(PAIR_ALGORITHMS)}")
-    for pair, (seq_alg, par_alg) in PAIR_ALGORITHMS.items():
+    if not set(df["pair"]).issubset(expected_pairs):
+        raise ValueError(f"Unknown or mismatched pair values: {set(df['pair']) - set(expected_pairs)}")
+    for pair, (base_alg, cand_alg) in expected_pairs.items():
         subset = df[df.pair == pair]
         if subset.empty:
             raise ValueError(f"Missing comparison pair: {pair}")
-        if set(subset.algorithm) != {seq_alg, par_alg}:
-            raise ValueError(f"{pair}: expected algorithms {seq_alg}/{par_alg}")
+        if set(subset.algorithm) != {base_alg, cand_alg}:
+            raise ValueError(f"{pair}: expected algorithms {base_alg}/{cand_alg}")
     for alg, mode in MODES.items():
         subset = df[df.algorithm == alg]
         if not subset.empty and set(subset.execution_mode) != {mode}:
@@ -117,20 +202,18 @@ def load_and_validate(path: Path, min_repeats: int) -> pd.DataFrame:
     if not mismatch.empty:
         print(f"WARNING: {len(mismatch)} parallel records did not create the requested team size.")
 
-    # Each pair/configuration/N must contain both algorithms with identical
-    # benchmark conditions except actual thread count and execution mode.
-    pair_keys = ["pair", "n", *CONFIG]
+    pair_keys = ["pair", "n", *config_cols]
     for key, group in df.groupby(pair_keys, dropna=False):
-        if set(group.algorithm) != set(PAIR_ALGORITHMS[key[0]]):
+        if set(group.algorithm) != set(expected_pairs[key[0]]):
             raise ValueError(f"Unmatched algorithm pair/configuration: {key}")
-        for alg in PAIR_ALGORITHMS[key[0]]:
+        for alg in expected_pairs[key[0]]:
             g = group[group.algorithm == alg]
             repeats = sorted(g.repeat.astype(int).tolist())
             if len(repeats) < min_repeats:
                 raise ValueError(f"{key}/{alg}: only {len(repeats)} repeats; need {min_repeats}.")
             if len(repeats) != len(set(repeats)):
                 raise ValueError(f"{key}/{alg}: duplicate repeat IDs.")
-        baseline_alg, candidate_alg = PAIR_ALGORITHMS[key[0]]
+        baseline_alg, candidate_alg = expected_pairs[key[0]]
         baseline = group[group.algorithm == baseline_alg]
         candidate = group[group.algorithm == candidate_alg]
         if baseline.empty or candidate.empty:
@@ -141,8 +224,10 @@ def load_and_validate(path: Path, min_repeats: int) -> pd.DataFrame:
             raise ValueError(f"{key}: prime_count varies within an algorithm.")
         if baseline.prime_count.iloc[0] != candidate.prime_count.iloc[0]:
             raise ValueError(f"{key}: baseline/candidate prime_count mismatch.")
-        if (baseline.execution_mode.iloc[0] == "Parallel" and
-                candidate.execution_mode.iloc[0] == "Parallel"):
+        if (
+            baseline.execution_mode.iloc[0] == "Parallel"
+            and candidate.execution_mode.iloc[0] == "Parallel"
+        ):
             left = baseline.set_index("repeat").actual_threads.sort_index()
             right = candidate.set_index("repeat").actual_threads.sort_index()
             if not left.equals(right):
@@ -150,49 +235,46 @@ def load_and_validate(path: Path, min_repeats: int) -> pd.DataFrame:
                     f"{key}: parallel baseline/candidate actual thread counts differ."
                 )
 
-    # Duplicate records across the complete identity.
-    identity = ["pair", "algorithm", "n", *CONFIG, "repeat"]
+    identity = ["pair", "algorithm", "n", *config_cols, "repeat"]
     if df.duplicated(identity).any():
         raise ValueError("Duplicate algorithm/configuration/repeat rows found.")
     return df
 
 
-def statistics(df: pd.DataFrame) -> pd.DataFrame:
-    group_cols = ["pair", "algorithm", "execution_mode", "n", *CONFIG]
+def statistics(df: pd.DataFrame, config_cols: list[str]) -> pd.DataFrame:
+    group_cols = ["pair", "algorithm", "execution_mode", "n", *config_cols]
     rows = []
     for keys, group in df.groupby(group_cols, dropna=False):
         meta = dict(zip(group_cols, keys))
         for metric in TIMES:
             x = group[metric]
-            q1 = x.quantile(.25)
-            q3 = x.quantile(.75)
+            q1 = x.quantile(0.25)
+            q3 = x.quantile(0.75)
             iqr = q3 - q1
             outliers = int(((x < q1 - 1.5 * iqr) | (x > q3 + 1.5 * iqr)).sum())
-            rows.append({
-                **meta, "metric": metric,
-                "median_ms": x.median(), "min_ms": x.min(),
-                "max_ms": x.max(), "q1_ms": q1,
-                "q3_ms": q3,
-                "iqr_ms": iqr,
-                "std_ms": x.std(ddof=1) if len(x) > 1 else 0.0,
-                "repeats": len(x),
-                "outlier_count_1_5_iqr": outliers,
-            })
+            rows.append(
+                {
+                    **meta,
+                    "metric": metric,
+                    "median_ms": x.median(),
+                    "min_ms": x.min(),
+                    "max_ms": x.max(),
+                    "q1_ms": q1,
+                    "q3_ms": q3,
+                    "iqr_ms": iqr,
+                    "std_ms": x.std(ddof=1) if len(x) > 1 else 0.0,
+                    "repeats": len(x),
+                    "outlier_count_1_5_iqr": outliers,
+                }
+            )
     return pd.DataFrame(rows)
 
 
-def speedups(df: pd.DataFrame) -> pd.DataFrame:
-    """Compare ordered baseline/candidate pairs with matching timing scopes.
-
-    V1 vs V3-S and V3-S vs Cache-S are serial algorithm comparisons;
-    V3-P vs Cache-P compares two parallel implementations. None is a
-    sequential-to-parallel efficiency measurement;
-    its efficiency fields are intentionally NaN.
-    """
-    keys = ["pair", "n", *CONFIG]
+def speedups(df: pd.DataFrame, config_cols: list[str]) -> pd.DataFrame:
+    keys = ["pair", "n", *config_cols]
     rows = []
     for key, group in df.groupby(keys, dropna=False):
-        baseline_alg, candidate_alg = PAIR_ALGORITHMS[key[0]]
+        baseline_alg, candidate_alg = ALL_PAIR_ALGORITHMS[key[0]]
         baseline = group[group.algorithm == baseline_alg]
         candidate = group[group.algorithm == candidate_alg]
         if baseline.empty or candidate.empty:
@@ -216,80 +298,82 @@ def speedups(df: pd.DataFrame) -> pd.DataFrame:
         baseline_by_repeat = baseline.set_index("repeat")
         candidate_by_repeat = candidate.set_index("repeat")
         paired_compute = (
-            baseline_by_repeat.compute_ms
-            / candidate_by_repeat.compute_ms
-        )
+            baseline_by_repeat.compute_ms / candidate_by_repeat.compute_ms
+        ).dropna()
         paired_total = (
-            baseline_by_repeat.total_ms
-            / candidate_by_repeat.total_ms
-        )
-        paired_compute = paired_compute.dropna()
-        paired_total = paired_total.dropna()
+            baseline_by_repeat.total_ms / candidate_by_repeat.total_ms
+        ).dropna()
 
         amdahl_serial_fraction = float("nan")
         if key[0] == "V3-S vs V3-P" and is_speedup and actual_threads:
-            threads = actual_threads
             speedup = bc / cc
-            denominator = 1.0 - 1.0 / threads
+            denominator = 1.0 - 1.0 / actual_threads
             if abs(denominator) > 1e-12:
                 amdahl_serial_fraction = (
-                    (1.0 / speedup - 1.0 / threads) / denominator
-                )
-                amdahl_serial_fraction = min(
-                    1.0,
-                    max(0.0, amdahl_serial_fraction),
-                )
+                    1.0 / speedup - 1.0 / actual_threads
+                ) / denominator
+                amdahl_serial_fraction = min(1.0, max(0.0, amdahl_serial_fraction))
 
-        rows.append({
-            **dict(zip(keys, key)),
-            "baseline_algorithm": baseline_alg,
-            "candidate_algorithm": candidate_alg,
-            "baseline_execution_mode": baseline.execution_mode.iloc[0],
-            "candidate_execution_mode": candidate.execution_mode.iloc[0],
-            "candidate_actual_threads": actual_threads,
-            "baseline_compute_median_ms": bc,
-            "candidate_compute_median_ms": cc,
-            "compute_ratio": bc / cc,
-            "compute_speedup": (bc / cc) if is_speedup else float("nan"),
-            "compute_efficiency": eff_c,
-            "paired_compute_ratio_median": paired_compute.median(),
-            "paired_compute_ratio_iqr": (
-                paired_compute.quantile(.75) - paired_compute.quantile(.25)
-                if not paired_compute.empty else float("nan")
-            ),
-            "baseline_total_median_ms": bt,
-            "candidate_total_median_ms": ct,
-            "total_ratio": bt / ct,
-            "total_speedup": (bt / ct) if is_speedup else float("nan"),
-            "total_efficiency": eff_t,
-            "paired_total_ratio_median": paired_total.median(),
-            "paired_total_ratio_iqr": (
-                paired_total.quantile(.75) - paired_total.quantile(.25)
-                if not paired_total.empty else float("nan")
-            ),
-            "amdahl_serial_fraction_estimate": amdahl_serial_fraction,
-        })
+        rows.append(
+            {
+                **dict(zip(keys, key)),
+                "baseline_algorithm": baseline_alg,
+                "candidate_algorithm": candidate_alg,
+                "baseline_execution_mode": baseline.execution_mode.iloc[0],
+                "candidate_execution_mode": candidate.execution_mode.iloc[0],
+                "candidate_actual_threads": actual_threads,
+                "baseline_compute_median_ms": bc,
+                "candidate_compute_median_ms": cc,
+                "compute_ratio": bc / cc,
+                "compute_speedup": (bc / cc) if is_speedup else float("nan"),
+                "compute_efficiency": eff_c,
+                "paired_compute_ratio_median": paired_compute.median(),
+                "paired_compute_ratio_iqr": (
+                    paired_compute.quantile(0.75) - paired_compute.quantile(0.25)
+                    if not paired_compute.empty
+                    else float("nan")
+                ),
+                "baseline_total_median_ms": bt,
+                "candidate_total_median_ms": ct,
+                "total_ratio": bt / ct,
+                "total_speedup": (bt / ct) if is_speedup else float("nan"),
+                "total_efficiency": eff_t,
+                "paired_total_ratio_median": paired_total.median(),
+                "paired_total_ratio_iqr": (
+                    paired_total.quantile(0.75) - paired_total.quantile(0.25)
+                    if not paired_total.empty
+                    else float("nan")
+                ),
+                "amdahl_serial_fraction_estimate": amdahl_serial_fraction,
+            }
+        )
     return pd.DataFrame(rows)
 
 
-def plot_outputs(stats: pd.DataFrame, speed: pd.DataFrame, out: Path):
+def plot_outputs(
+    stats: pd.DataFrame, speed: pd.DataFrame, out: Path, config_cols: list[str]
+):
     out.mkdir(parents=True, exist_ok=True)
     for (pair, *cfg), group in stats[stats.metric == "compute_ms"].groupby(
-        ["pair", *CONFIG], dropna=False
+        ["pair", *config_cols], dropna=False
     ):
         suffix = "_".join(str(v).replace("/", "-").replace(" ", "") for v in cfg)
         fig, ax = plt.subplots(figsize=(8, 5))
         for alg, g in group.groupby("algorithm"):
             g = g.sort_values("n")
             ax.plot(g.n, g.median_ms, marker="o", label=alg)
-        ax.set_xscale("log"); ax.set_yscale("log")
-        ax.set_xlabel("N"); ax.set_ylabel("Compute time (ms)")
+        ax.set_xscale("log")
+        ax.set_yscale("log")
+        ax.set_xlabel("N")
+        ax.set_ylabel("Compute time (ms)")
         ax.set_title(f"{pair} | {suffix}")
-        ax.grid(True); ax.legend(); fig.tight_layout()
+        ax.grid(True)
+        ax.legend()
+        fig.tight_layout()
         fig.savefig(out / f"compute_{pair.replace(' ', '_')}_{suffix}.png", dpi=180)
         plt.close(fig)
 
-    for (pair, *cfg), group in speed.groupby(["pair", *CONFIG], dropna=False):
+    for (pair, *cfg), group in speed.groupby(["pair", *config_cols], dropna=False):
         suffix = "_".join(str(v).replace("/", "-").replace(" ", "") for v in cfg)
         true_speedup = (
             pair in PARALLEL_SPEEDUP_PAIRS
@@ -301,14 +385,22 @@ def plot_outputs(stats: pd.DataFrame, speed: pd.DataFrame, out: Path):
             ("total_speedup", "total_ratio", "End-to-end"),
         ]:
             value_col = metric if true_speedup else ratio_metric
-            label = f"{scope} Speedup" if true_speedup else f"{scope} Baseline/Candidate Ratio"
+            label = (
+                f"{scope} Speedup"
+                if true_speedup
+                else f"{scope} Baseline/Candidate Ratio"
+            )
             fig, ax = plt.subplots(figsize=(8, 5))
             g = group.sort_values("n")
             ax.plot(g.n, g[value_col], marker="o", label=label)
             ax.axhline(1.0, linestyle="--", label="Ratio = 1")
-            ax.set_xscale("log"); ax.set_xlabel("N"); ax.set_ylabel(label)
+            ax.set_xscale("log")
+            ax.set_xlabel("N")
+            ax.set_ylabel(label)
             ax.set_title(f"{label} | {pair} | {suffix}")
-            ax.grid(True); ax.legend(); fig.tight_layout()
+            ax.grid(True)
+            ax.legend()
+            fig.tight_layout()
             fig.savefig(out / f"{metric}_{pair.replace(' ', '_')}_{suffix}.png", dpi=180)
             plt.close(fig)
 
@@ -316,20 +408,41 @@ def plot_outputs(stats: pd.DataFrame, speed: pd.DataFrame, out: Path):
 def main():
     args = parse_args()
     df = load_and_validate(args.csv, args.min_repeats)
+    config_cols = get_config_columns(df)
+    has_v2_domain_schema = all(c in df.columns for c in V2_DOMAIN_COLUMNS)
+
     metadata_path = args.metadata or args.csv.with_suffix(".metadata.json")
     if not metadata_path.is_file():
         if not args.allow_missing_metadata:
-            raise FileNotFoundError(f"Required benchmark metadata sidecar not found: {metadata_path}")
+            raise FileNotFoundError(
+                f"Required benchmark metadata sidecar not found: {metadata_path}"
+            )
         print("WARNING: metadata sidecar omitted for smoke validation only.")
     else:
         metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
         required_metadata = {
-            "timestamp_utc", "commit_hash", "git_branch", "os", "cpu_model",
-            "physical_cores", "logical_processors", "ram_bytes", "compiler",
-            "compiler_flags", "cxx_standard", "build_type", "openmp_runtime",
-            "omp_num_threads_env", "omp_dynamic_env", "requested_threads",
-            "actual_threads_observed", "warmup_count", "repeat_count",
+            "timestamp_utc",
+            "commit_hash",
+            "git_branch",
+            "os",
+            "cpu_model",
+            "physical_cores",
+            "logical_processors",
+            "ram_bytes",
+            "compiler",
+            "compiler_flags",
+            "cxx_standard",
+            "build_type",
+            "openmp_runtime",
+            "omp_num_threads_env",
+            "omp_dynamic_env",
+            "requested_threads",
+            "actual_threads_observed",
+            "warmup_count",
+            "repeat_count",
         }
+        if has_v2_domain_schema:
+            required_metadata |= set(V2_DOMAIN_COLUMNS)
         missing_metadata = required_metadata - set(metadata)
         if missing_metadata:
             raise ValueError(f"Metadata JSON missing fields: {sorted(missing_metadata)}")
@@ -338,12 +451,17 @@ def main():
         observed = sorted({int(x) for x in df["actual_threads"].unique()})
         if sorted(metadata["actual_threads_observed"]) != observed:
             raise ValueError("Metadata actual_threads_observed does not match CSV.")
+        if has_v2_domain_schema:
+            for col in V2_DOMAIN_COLUMNS:
+                if int(metadata[col]) != int(df[col].iloc[0]):
+                    raise ValueError(f"Metadata {col} does not match CSV.")
+
     args.output_dir.mkdir(parents=True, exist_ok=True)
-    stats = statistics(df)
-    speed = speedups(df)
+    stats = statistics(df, config_cols)
+    speed = speedups(df, config_cols)
     stats.to_csv(args.output_dir / "timing_statistics.csv", index=False)
     speed.to_csv(args.output_dir / "speedup.csv", index=False)
-    plot_outputs(stats, speed, args.output_dir)
+    plot_outputs(stats, speed, args.output_dir, config_cols)
     print(stats.to_string(index=False))
     print(speed.to_string(index=False))
 
