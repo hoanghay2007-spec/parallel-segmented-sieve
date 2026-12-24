@@ -278,5 +278,17 @@ Nhóm chịu trách nhiệm về tính đúng đắn, bản quyền, số liệu
 - **Người sử dụng:** Nguyễn Thị Minh Hằng
 - **Công cụ/mô hình:** Copilot SDK trong VS Code
 - **Mục đích sử dụng:** Loại metric Speedup/Efficiency khỏi các cặp thay đổi implementation, bắt buộc executable provenance trong validator, đồng bộ danh sách artifact và đổi tên biểu đồ theo ratio/speedup.
-- **Phần kết quả tiếp nhận:** `V1 vs V2` và `V1 vs V2-Domain` đều dùng `compute_ratio/total_ratio` thay cho Parallel Speedup/Efficiency; `V3-S vs V3-P` và `Cache-S vs Cache-P` giữ speedup/efficiency; validator bắt buộc `executable_sha256` dạng 64 ký tự hex và `executable_size_bytes`; biểu đồ không-Speedup được lưu bằng tên `*_ratio_*`.
+- **Phần kết quả tiếp nhận:** `V1 vs V2` và `V1 vs V2-Domain` dùng `total_ratio`; Compute ratio bị loại do khác phase boundary. `V3-S vs V3-P` và `Cache-S vs Cache-P` giữ speedup/efficiency; validator bắt buộc `executable_sha256` dạng 64 ký tự hex và `executable_size_bytes`; biểu đồ không-Speedup được lưu bằng tên `*_ratio_*`.
 - **Kiểm chứng:** Không rerun benchmark vì C++ source/timing không thay đổi. Chạy lại analyzer cho 6 CSV còn lại, Debug CTest 11/11, Release CTest 11/11 và artifact validator xác nhận 6 triplet hợp lệ.
+
+### 22. Sửa phase-incompatible Compute metrics và tăng cường benchmark validation
+
+- **Thời gian:** 2026-12-24
+- **Người sử dụng:** Nguyễn Thị Minh Hằng
+- **Công cụ/mô hình:** ChatGPT – GPT-6
+- **Mục đích sử dụng:** Khắc phục việc analyzer vẫn xuất Compute ratio cho các cặp có ranh giới Init/Compute không tương ứng; tăng độ chặt của kiểm tra benchmark artifacts trước merge.
+- **Tóm tắt Prompt:** Sửa analyzer để chỉ tính Compute ratio khi hai implementation có cùng phạm vi phase; bổ sung regression tests, kiểm tra identity của từng record, cập nhật tài liệu metric và nhật ký AI.
+- **Phần kết quả tiếp nhận:** Thêm danh sách `COMPUTE_RATIO_COMPATIBLE_PAIRS`; các cặp baseline V1 chỉ còn `total_ratio`, không xuất `compute_ratio`, paired Compute ratio hoặc biểu đồ Compute ratio. Smoke test kiểm tra các cột này phải null và Total ratio vẫn tồn tại. Artifact validator kiểm tra duy nhất của khóa pair/algorithm/N/configuration/repeat và yêu cầu repeat IDs 1–15 đúng một lần cho từng nhóm; kiểm tra executable size phải là số nguyên dương. Cập nhật `docs/experiments.md` về phase compatibility và sửa mô tả metric ở mục 21.
+- **Chỉnh sửa của nhóm:** Nhóm cần rà soát thay đổi analyzer, xác nhận phase contract từ source implementation và giữ nguyên raw benchmark CSV/metadata/log. Không sửa hoặc tái tạo số liệu benchmark thô.
+- **Kiểm chứng:** Các thay đổi được commit trên branch `benchmark/v2-domain-official`; cần chờ GitHub Actions Debug/Release + CTest xác nhận. Chưa chạy analyzer trên sáu bộ CSV thực tế trong môi trường này; cần chạy lại analyzer sau khi CI pass. Không rerun C++ benchmark vì không thay đổi C++ source hoặc timing boundaries.
+- **Commit/issue liên quan:** Bổ sung commit SHA và PR number sau khi hoàn tất CI/review.
