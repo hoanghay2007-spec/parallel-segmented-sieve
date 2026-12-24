@@ -2,17 +2,21 @@
 
 ## 1. Cặp thuật toán
 
-- V1 ↔ V2: tác động của OpenMP trên sàng cơ sở.
-- V1 ↔ V3-S: tác động của phân đoạn khi cả hai thuật toán chạy tuần tự.
+- V1 ↔ V2: so sánh end-to-end giữa sàng cơ sở tuần tự và implementation OpenMP.
+- V1 ↔ V3-S: so sánh end-to-end giữa sàng cơ sở và Segmented Sieve tuần tự.
 - V3-S ↔ V3-P: tác động riêng của song song hóa Segmented Sieve.
-- V1 ↔ V3-P: tỷ số tổng thể giữa baseline tuần tự và thuật toán phân đoạn song song; do thay đổi đồng thời thuật toán và execution model, không gọi là Parallel Speedup hoặc dùng để tính Parallel Efficiency.
-- V1 ↔ V2-Domain: tốc độ của implementation V2-domain so với V1.
+- V1 ↔ V3-P: tỷ số end-to-end giữa baseline tuần tự và thuật toán phân đoạn song song; không gọi là Parallel Speedup hoặc dùng để tính Parallel Efficiency.
+- V1 ↔ V2-Domain: tỷ số end-to-end giữa implementation V2-Domain và V1.
 - V2 ↔ V2-Domain: tỷ số hai implementation V2 trên cùng miền đánh dấu.
 - Cache-S ↔ Cache-P: so sánh hai biến thể cache-oriented.
 - V3-S ↔ Cache-S: so sánh hiệu ứng tái sử dụng buffer ở bản tuần tự.
 - V3-P ↔ Cache-P: so sánh hiệu ứng cache-oriented ở bản song song.
 
-V1/V3-S và V3-S/Cache-S là algorithmic ratio giữa hai phiên bản tuần tự. V3-P/Cache-P so sánh hai implementation song song. Các cặp này không được diễn giải thành parallel efficiency; efficiency chỉ có ý nghĩa với baseline tuần tự và candidate song song. Benchmark chính dùng CountOnly. Muốn đo CollectPrimes phải thay đổi đồng bộ mọi phiên bản trong cặp và ghi output_mode rõ ràng.
+**Phase compatibility:** V1 thực hiện việc tìm prime ứng viên và marking trong Compute, trong khi V2, V2-Domain, V3 và Cache sinh Base Primes trong Init. Vì vậy, mọi cặp có baseline V1 (`V1 vs V2`, `V1 vs V2-Domain`, `V1 vs V3-S`, `V1 vs V3-P`) chỉ được báo cáo `total_ratio`; `compute_ratio`, paired Compute ratio, Compute Speedup và Compute Efficiency phải để trống và không được vẽ. Total ratio vẫn hợp lệ như một phép so sánh end-to-end, nhưng không phải Parallel Speedup nếu đồng thời thay đổi thuật toán và execution model.
+
+`V2 vs V2-Domain`, `V3-S vs V3-P`, `Cache-S vs Cache-P`, `V3-S vs Cache-S` và `V3-P vs Cache-P` có phạm vi Compute tương ứng theo timing contract nên có thể báo cáo Compute ratio. Chỉ `V3-S vs V3-P` và `Cache-S vs Cache-P` là cặp sequential-baseline/parallel-candidate được dùng để tính Parallel Speedup và Efficiency. V1-based comparisons không được suy diễn thành Parallel Efficiency.
+
+Benchmark chính dùng CountOnly. Muốn đo CollectPrimes phải thay đổi đồng bộ mọi phiên bản trong cặp và ghi output_mode rõ ràng.
 
 ## 2. Ma trận mặc định
 
@@ -31,7 +35,7 @@ Tất cả timestamp dùng `std::chrono::steady_clock`.
 - **Total (`total_ms`)**: đo độc lập quanh lời gọi thuật toán. Không suy ra bằng Init + Compute + I/O.
 - Build không được tính vào bất kỳ runtime nào.
 
-Benchmark driver không in console trong lời gọi sieve. Output CSV được ghi sau toàn bộ lượt đo. Speedup phải so sánh Compute/Compute hoặc Total/Total.
+Benchmark driver không in console trong lời gọi sieve. Output CSV được ghi sau toàn bộ lượt đo. Speedup phải so sánh cùng phase và cùng workload. Analyzer chỉ tạo Compute ratio cho các cặp có phase boundary tương thích; các cặp baseline V1 chỉ có Total ratio. Không lấy việc đổi tên metric thành ratio làm lý do để so sánh hai phase không tương ứng.
 
 ## 4. CSV schema
 
