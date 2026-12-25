@@ -304,3 +304,15 @@ Nhóm chịu trách nhiệm về tính đúng đắn, bản quyền, số liệu
 - **Chỉnh sửa của nhóm:** Không thay đổi benchmark measurements hoặc source implementation. Khi cần biểu đồ/bảng phân tích, chạy lại `benchmarks/analyze_benchmark.py` từ CSV gốc trong `benchmarks/results/`.
 - **Kiểm chứng:** Đã kiểm tra trên branch cleanup: hai tài liệu V2 không còn, `benchmark_analysis/` không còn file được track; `benchmarks/results/` được giữ nguyên. PR #21 đang chờ CI Debug/Release + CTest; chưa merge vào main tại thời điểm ghi nhật ký.
 - **Commit/issue liên quan:** PR #21; cleanup commit `acdda573ec7adc643e2850a7e1de9fcb0ede2b5f`.
+
+### 24. Triển khai, kiểm thử và benchmark bài toán chung A1 (Tích vô hướng hai vector)
+- **Thời gian:** 2026-12-25
+- **Người sử dụng:** Phạm Ngọc Đức Anh (`CaCanCu`)
+- **Công cụ/mô hình:** Gemini
+- **Mục đích sử dụng:** Hỗ trợ thiết kế cấu trúc module cô lập `a1_dot_product/` tương thích với CMake/CTest của A2, cài đặt bản tuần tự và OpenMP (`reduction` + `schedule(runtime)`), xây dựng bộ unit test (kiểm tra sai số Kahan `long double`, biên, stress test), benchmark runner có `executable_sha256` và script thống kê/vẽ biểu đồ băng thông bộ nhớ (GB/s).
+- **Tóm tắt Prompt:** Rà soát phân công Code Owner A1 trong tài liệu nhóm và cấu trúc repo `main` (`b84b13b`); tổ chức thư mục `a1_dot_product/` không xung đột `BenchmarkArtifactTriplets` của A2; tạo interface, code tuần tự/OpenMP, CLI, test, runner, analyzer và README bàn giao kỹ thuật.
+- **Kết quả tiếp nhận:** Mã nguồn trong `a1_dot_product/` (`include/dot_product.h`, `src/*.cpp`, `tests/*`, `benchmarks/*.py`, `CMakeLists.txt`, `README.md`).
+- **Phần đã sử dụng:** Toàn bộ cấu trúc mã nguồn, test và script benchmark/phân tích sau khi tự rà soát và chạy thực tế.
+- **Chỉnh sửa của nhóm:** Chốt bộ kích thước $N \in \{10^5, 10^6, 10^7, 5\times 10^7\}$ phù hợp giới hạn RAM 8–16 GB; xử lý lỗi tên tệp khi tạo file cục bộ và rà soát đầy đủ nội dung `run_benchmark.py` trước khi đo thật; đối chiếu toàn bộ số liệu bảng trong `README.md` với kết quả chạy thực tế.
+- **Kiểm chứng:** Biên dịch sạch 0 cảnh báo (`-Wall -Wextra -Wpedantic`, GCC 16.2.0 MSYS2 UCRT64, C++17, OpenMP 5.2); CTest đạt **17/17 Passed** (12 test A2 + 5 test A1) ở cả Debug (`33.61 s`) và Release (`30.07 s`) và **5/5 Passed** khi build độc lập; thực thi thật 7 cấu hình benchmark (5 mức threads + 2 mức schedule, 15 repeats/cấu hình, 100% bản ghi `valid == 1`, sai số tương đối $\le 2.79 \times 10^{-13}$), sinh đầy đủ CSV, metadata JSON (`executable_sha256`), log và 5 biểu đồ PNG.
+- **Commit/issue liên quan:** Nhánh `feat/a1-dot-product` (commits `24d34c3`, `a346c8e`, `f2aa7cf` và các commit kết quả/tài liệu tiếp theo).
