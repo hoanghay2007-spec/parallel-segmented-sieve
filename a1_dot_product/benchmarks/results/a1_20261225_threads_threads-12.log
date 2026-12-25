@@ -1,0 +1,145 @@
+COMMAND: E:\2026.1\TTSS\Project\parallel-segmented-sieve\build\release\a1_dot_product\a1_dot_product.exe --benchmark E:\2026.1\TTSS\Project\parallel-segmented-sieve\a1_dot_product\benchmarks\results\.a1_tmp_8537b2cc51394f7691e15d6edd0c7639.csv 12 static 0 15
+
+STDOUT:
+
+====================================
+A1 Benchmark voi N = 100000
+====================================
+  Lan 1 - Seq (First) [actual/req: 1/12]: Init = 0.3491 ms, Compute = 0.1216 ms, Total = 0.5551 ms
+  Lan 1 - OMP (Second) [actual/req: 12/12]: Init = 0.4656 ms, Compute = 0.3541 ms, Total = 0.8217 ms
+  Lan 2 - OMP (First) [actual/req: 12/12]: Init = 0.3383 ms, Compute = 0.3521 ms, Total = 0.6919 ms
+  Lan 2 - Seq (Second) [actual/req: 1/12]: Init = 0.3363 ms, Compute = 0.1216 ms, Total = 0.4588 ms
+  Lan 3 - Seq (First) [actual/req: 1/12]: Init = 0.3101 ms, Compute = 0.1216 ms, Total = 0.4325 ms
+  Lan 3 - OMP (Second) [actual/req: 12/12]: Init = 0.3102 ms, Compute = 0.4610 ms, Total = 0.7728 ms
+  Lan 4 - OMP (First) [actual/req: 12/12]: Init = 0.3414 ms, Compute = 0.3942 ms, Total = 0.7380 ms
+  Lan 4 - Seq (Second) [actual/req: 1/12]: Init = 0.3515 ms, Compute = 0.1181 ms, Total = 0.4705 ms
+  Lan 5 - Seq (First) [actual/req: 1/12]: Init = 0.3007 ms, Compute = 0.1181 ms, Total = 0.4197 ms
+  Lan 5 - OMP (Second) [actual/req: 12/12]: Init = 0.4767 ms, Compute = 0.3695 ms, Total = 0.8485 ms
+  Lan 6 - OMP (First) [actual/req: 12/12]: Init = 0.4486 ms, Compute = 0.3921 ms, Total = 0.8434 ms
+  Lan 6 - Seq (Second) [actual/req: 1/12]: Init = 0.5205 ms, Compute = 0.2013 ms, Total = 0.7231 ms
+  Lan 7 - Seq (First) [actual/req: 1/12]: Init = 0.4548 ms, Compute = 0.2311 ms, Total = 0.6889 ms
+  Lan 7 - OMP (Second) [actual/req: 12/12]: Init = 0.4161 ms, Compute = 0.4387 ms, Total = 0.8574 ms
+  Lan 8 - OMP (First) [actual/req: 12/12]: Init = 0.3522 ms, Compute = 0.3615 ms, Total = 0.7160 ms
+  Lan 8 - Seq (Second) [actual/req: 1/12]: Init = 0.3534 ms, Compute = 0.1181 ms, Total = 0.4725 ms
+  Lan 9 - Seq (First) [actual/req: 1/12]: Init = 0.2996 ms, Compute = 0.1180 ms, Total = 0.4182 ms
+  Lan 9 - OMP (Second) [actual/req: 12/12]: Init = 0.2995 ms, Compute = 0.4252 ms, Total = 0.7273 ms
+  Lan 10 - OMP (First) [actual/req: 12/12]: Init = 0.3492 ms, Compute = 0.3801 ms, Total = 0.7317 ms
+  Lan 10 - Seq (Second) [actual/req: 1/12]: Init = 0.3473 ms, Compute = 0.1180 ms, Total = 0.4662 ms
+  Lan 11 - Seq (First) [actual/req: 1/12]: Init = 0.2993 ms, Compute = 0.1180 ms, Total = 0.4180 ms
+  Lan 11 - OMP (Second) [actual/req: 12/12]: Init = 0.3044 ms, Compute = 0.4738 ms, Total = 0.7804 ms
+  Lan 12 - OMP (First) [actual/req: 12/12]: Init = 0.5471 ms, Compute = 0.4881 ms, Total = 1.0371 ms
+  Lan 12 - Seq (Second) [actual/req: 1/12]: Init = 0.3480 ms, Compute = 0.1183 ms, Total = 0.4671 ms
+  Lan 13 - Seq (First) [actual/req: 1/12]: Init = 0.3044 ms, Compute = 0.1180 ms, Total = 0.4231 ms
+  Lan 13 - OMP (Second) [actual/req: 12/12]: Init = 0.3047 ms, Compute = 0.4908 ms, Total = 0.7974 ms
+  Lan 14 - OMP (First) [actual/req: 12/12]: Init = 0.3529 ms, Compute = 0.4446 ms, Total = 0.7996 ms
+  Lan 14 - Seq (Second) [actual/req: 1/12]: Init = 0.3445 ms, Compute = 0.1180 ms, Total = 0.4636 ms
+  Lan 15 - Seq (First) [actual/req: 1/12]: Init = 0.2994 ms, Compute = 0.1181 ms, Total = 0.4180 ms
+  Lan 15 - OMP (Second) [actual/req: 12/12]: Init = 0.2993 ms, Compute = 0.5511 ms, Total = 0.8528 ms
+
+====================================
+A1 Benchmark voi N = 1000000
+====================================
+  Lan 1 - Seq (First) [actual/req: 1/12]: Init = 6.0074 ms, Compute = 1.3118 ms, Total = 8.1789 ms
+  Lan 1 - OMP (Second) [actual/req: 12/12]: Init = 5.6561 ms, Compute = 1.0443 ms, Total = 7.5883 ms
+  Lan 2 - OMP (First) [actual/req: 12/12]: Init = 6.4410 ms, Compute = 1.5998 ms, Total = 8.9699 ms
+  Lan 2 - Seq (Second) [actual/req: 1/12]: Init = 5.6545 ms, Compute = 1.2907 ms, Total = 7.8047 ms
+  Lan 3 - Seq (First) [actual/req: 1/12]: Init = 5.6075 ms, Compute = 1.2880 ms, Total = 7.7591 ms
+  Lan 3 - OMP (Second) [actual/req: 12/12]: Init = 5.5892 ms, Compute = 1.0811 ms, Total = 7.5914 ms
+  Lan 4 - OMP (First) [actual/req: 12/12]: Init = 5.5746 ms, Compute = 1.0091 ms, Total = 7.4982 ms
+  Lan 4 - Seq (Second) [actual/req: 1/12]: Init = 6.2228 ms, Compute = 1.2649 ms, Total = 8.3482 ms
+  Lan 5 - Seq (First) [actual/req: 1/12]: Init = 5.4230 ms, Compute = 1.2769 ms, Total = 7.5119 ms
+  Lan 5 - OMP (Second) [actual/req: 12/12]: Init = 5.3752 ms, Compute = 1.0824 ms, Total = 7.3212 ms
+  Lan 6 - OMP (First) [actual/req: 12/12]: Init = 5.4120 ms, Compute = 0.9893 ms, Total = 7.2947 ms
+  Lan 6 - Seq (Second) [actual/req: 1/12]: Init = 9.3768 ms, Compute = 1.4313 ms, Total = 11.7592 ms
+  Lan 7 - Seq (First) [actual/req: 1/12]: Init = 6.0233 ms, Compute = 1.3466 ms, Total = 8.2000 ms
+  Lan 7 - OMP (Second) [actual/req: 12/12]: Init = 5.4469 ms, Compute = 1.0841 ms, Total = 7.3928 ms
+  Lan 8 - OMP (First) [actual/req: 12/12]: Init = 5.4485 ms, Compute = 1.0136 ms, Total = 7.3866 ms
+  Lan 8 - Seq (Second) [actual/req: 1/12]: Init = 6.0120 ms, Compute = 1.3330 ms, Total = 8.2401 ms
+  Lan 9 - Seq (First) [actual/req: 1/12]: Init = 5.7131 ms, Compute = 1.2180 ms, Total = 7.9444 ms
+  Lan 9 - OMP (Second) [actual/req: 12/12]: Init = 5.4007 ms, Compute = 1.0641 ms, Total = 7.3361 ms
+  Lan 10 - OMP (First) [actual/req: 12/12]: Init = 5.4373 ms, Compute = 1.0483 ms, Total = 7.3673 ms
+  Lan 10 - Seq (Second) [actual/req: 1/12]: Init = 5.5655 ms, Compute = 1.2683 ms, Total = 7.6657 ms
+  Lan 11 - Seq (First) [actual/req: 1/12]: Init = 5.4830 ms, Compute = 1.2198 ms, Total = 7.5408 ms
+  Lan 11 - OMP (Second) [actual/req: 12/12]: Init = 5.5188 ms, Compute = 1.0582 ms, Total = 7.4426 ms
+  Lan 12 - OMP (First) [actual/req: 12/12]: Init = 5.4343 ms, Compute = 1.0645 ms, Total = 7.3677 ms
+  Lan 12 - Seq (Second) [actual/req: 1/12]: Init = 5.5097 ms, Compute = 1.2392 ms, Total = 7.5680 ms
+  Lan 13 - Seq (First) [actual/req: 1/12]: Init = 5.3299 ms, Compute = 1.2221 ms, Total = 7.3917 ms
+  Lan 13 - OMP (Second) [actual/req: 12/12]: Init = 6.1468 ms, Compute = 1.4376 ms, Total = 8.5037 ms
+  Lan 14 - OMP (First) [actual/req: 12/12]: Init = 5.7433 ms, Compute = 1.1261 ms, Total = 7.7551 ms
+  Lan 14 - Seq (Second) [actual/req: 1/12]: Init = 5.5269 ms, Compute = 1.3005 ms, Total = 7.6774 ms
+  Lan 15 - Seq (First) [actual/req: 1/12]: Init = 5.4534 ms, Compute = 1.2496 ms, Total = 7.5391 ms
+  Lan 15 - OMP (Second) [actual/req: 12/12]: Init = 5.7295 ms, Compute = 1.4687 ms, Total = 8.0958 ms
+
+====================================
+A1 Benchmark voi N = 10000000
+====================================
+  Lan 1 - Seq (First) [actual/req: 1/12]: Init = 54.9555 ms, Compute = 13.8283 ms, Total = 78.3217 ms
+  Lan 1 - OMP (Second) [actual/req: 12/12]: Init = 52.7851 ms, Compute = 10.6729 ms, Total = 74.1362 ms
+  Lan 2 - OMP (First) [actual/req: 12/12]: Init = 60.0408 ms, Compute = 11.7242 ms, Total = 81.8690 ms
+  Lan 2 - Seq (Second) [actual/req: 1/12]: Init = 58.9859 ms, Compute = 15.6276 ms, Total = 86.2530 ms
+  Lan 3 - Seq (First) [actual/req: 1/12]: Init = 55.0364 ms, Compute = 14.4623 ms, Total = 79.2737 ms
+  Lan 3 - OMP (Second) [actual/req: 12/12]: Init = 52.2453 ms, Compute = 10.6823 ms, Total = 73.1949 ms
+  Lan 4 - OMP (First) [actual/req: 12/12]: Init = 54.4009 ms, Compute = 10.7565 ms, Total = 75.2815 ms
+  Lan 4 - Seq (Second) [actual/req: 1/12]: Init = 56.5524 ms, Compute = 13.7219 ms, Total = 79.9997 ms
+  Lan 5 - Seq (First) [actual/req: 1/12]: Init = 71.3134 ms, Compute = 30.5327 ms, Total = 114.2914 ms
+  Lan 5 - OMP (Second) [actual/req: 12/12]: Init = 72.5472 ms, Compute = 13.2786 ms, Total = 98.1975 ms
+  Lan 6 - OMP (First) [actual/req: 12/12]: Init = 69.6459 ms, Compute = 11.5022 ms, Total = 91.4893 ms
+  Lan 6 - Seq (Second) [actual/req: 1/12]: Init = 65.6243 ms, Compute = 14.7369 ms, Total = 91.0584 ms
+  Lan 7 - Seq (First) [actual/req: 1/12]: Init = 57.6736 ms, Compute = 16.0163 ms, Total = 84.1785 ms
+  Lan 7 - OMP (Second) [actual/req: 12/12]: Init = 57.2936 ms, Compute = 11.7718 ms, Total = 80.3098 ms
+  Lan 8 - OMP (First) [actual/req: 12/12]: Init = 58.8218 ms, Compute = 11.6585 ms, Total = 80.7299 ms
+  Lan 8 - Seq (Second) [actual/req: 1/12]: Init = 63.9660 ms, Compute = 16.5602 ms, Total = 91.0135 ms
+  Lan 9 - Seq (First) [actual/req: 1/12]: Init = 61.9276 ms, Compute = 14.6867 ms, Total = 86.7621 ms
+  Lan 9 - OMP (Second) [actual/req: 12/12]: Init = 57.7892 ms, Compute = 11.5138 ms, Total = 79.8659 ms
+  Lan 10 - OMP (First) [actual/req: 12/12]: Init = 56.4494 ms, Compute = 10.5631 ms, Total = 77.1648 ms
+  Lan 10 - Seq (Second) [actual/req: 1/12]: Init = 56.7771 ms, Compute = 13.9609 ms, Total = 80.6370 ms
+  Lan 11 - Seq (First) [actual/req: 1/12]: Init = 57.3387 ms, Compute = 13.7644 ms, Total = 80.6347 ms
+  Lan 11 - OMP (Second) [actual/req: 12/12]: Init = 53.1321 ms, Compute = 10.9984 ms, Total = 74.4774 ms
+  Lan 12 - OMP (First) [actual/req: 12/12]: Init = 55.8783 ms, Compute = 10.8890 ms, Total = 77.4527 ms
+  Lan 12 - Seq (Second) [actual/req: 1/12]: Init = 56.2399 ms, Compute = 13.9010 ms, Total = 79.8154 ms
+  Lan 13 - Seq (First) [actual/req: 1/12]: Init = 52.5002 ms, Compute = 13.7351 ms, Total = 75.9431 ms
+  Lan 13 - OMP (Second) [actual/req: 12/12]: Init = 52.4373 ms, Compute = 10.7346 ms, Total = 73.3801 ms
+  Lan 14 - OMP (First) [actual/req: 12/12]: Init = 55.3044 ms, Compute = 10.6945 ms, Total = 76.1613 ms
+  Lan 14 - Seq (Second) [actual/req: 1/12]: Init = 55.8165 ms, Compute = 13.4374 ms, Total = 80.2989 ms
+  Lan 15 - Seq (First) [actual/req: 1/12]: Init = 54.8170 ms, Compute = 13.8184 ms, Total = 78.2147 ms
+  Lan 15 - OMP (Second) [actual/req: 12/12]: Init = 52.9846 ms, Compute = 10.7220 ms, Total = 73.8971 ms
+
+====================================
+A1 Benchmark voi N = 50000000
+====================================
+  Lan 1 - Seq (First) [actual/req: 1/12]: Init = 263.1345 ms, Compute = 67.8646 ms, Total = 379.2919 ms
+  Lan 1 - OMP (Second) [actual/req: 12/12]: Init = 268.7975 ms, Compute = 51.2710 ms, Total = 375.0551 ms
+  Lan 2 - OMP (First) [actual/req: 12/12]: Init = 265.8039 ms, Compute = 50.6601 ms, Total = 374.1243 ms
+  Lan 2 - Seq (Second) [actual/req: 1/12]: Init = 265.3994 ms, Compute = 70.0181 ms, Total = 384.2115 ms
+  Lan 3 - Seq (First) [actual/req: 1/12]: Init = 267.8593 ms, Compute = 68.6445 ms, Total = 384.4791 ms
+  Lan 3 - OMP (Second) [actual/req: 12/12]: Init = 262.3345 ms, Compute = 51.9921 ms, Total = 366.6663 ms
+  Lan 4 - OMP (First) [actual/req: 12/12]: Init = 262.5450 ms, Compute = 51.8859 ms, Total = 366.7301 ms
+  Lan 4 - Seq (Second) [actual/req: 1/12]: Init = 262.5723 ms, Compute = 67.9354 ms, Total = 378.7973 ms
+  Lan 5 - Seq (First) [actual/req: 1/12]: Init = 261.5414 ms, Compute = 67.8904 ms, Total = 377.6887 ms
+  Lan 5 - OMP (Second) [actual/req: 12/12]: Init = 261.1475 ms, Compute = 52.5361 ms, Total = 367.0066 ms
+  Lan 6 - OMP (First) [actual/req: 12/12]: Init = 260.0160 ms, Compute = 50.8148 ms, Total = 365.0674 ms
+  Lan 6 - Seq (Second) [actual/req: 1/12]: Init = 261.2639 ms, Compute = 67.9395 ms, Total = 377.5969 ms
+  Lan 7 - Seq (First) [actual/req: 1/12]: Init = 269.9182 ms, Compute = 68.7542 ms, Total = 373.4731 ms
+  Lan 7 - OMP (Second) [actual/req: 12/12]: Init = 286.7398 ms, Compute = 52.2023 ms, Total = 383.3516 ms
+  Lan 8 - OMP (First) [actual/req: 12/12]: Init = 285.7856 ms, Compute = 50.7122 ms, Total = 393.4569 ms
+  Lan 8 - Seq (Second) [actual/req: 1/12]: Init = 261.3502 ms, Compute = 69.0928 ms, Total = 378.5016 ms
+  Lan 9 - Seq (First) [actual/req: 1/12]: Init = 261.5496 ms, Compute = 69.1126 ms, Total = 379.3423 ms
+  Lan 9 - OMP (Second) [actual/req: 12/12]: Init = 260.6549 ms, Compute = 53.2271 ms, Total = 369.6410 ms
+  Lan 10 - OMP (First) [actual/req: 12/12]: Init = 259.5412 ms, Compute = 50.8580 ms, Total = 369.2249 ms
+  Lan 10 - Seq (Second) [actual/req: 1/12]: Init = 265.3273 ms, Compute = 68.0561 ms, Total = 381.6870 ms
+  Lan 11 - Seq (First) [actual/req: 1/12]: Init = 264.1862 ms, Compute = 69.6877 ms, Total = 382.2979 ms
+  Lan 11 - OMP (Second) [actual/req: 12/12]: Init = 262.3779 ms, Compute = 51.1037 ms, Total = 367.7662 ms
+  Lan 12 - OMP (First) [actual/req: 12/12]: Init = 263.5830 ms, Compute = 51.0562 ms, Total = 369.1791 ms
+  Lan 12 - Seq (Second) [actual/req: 1/12]: Init = 261.4053 ms, Compute = 68.6091 ms, Total = 378.4298 ms
+  Lan 13 - Seq (First) [actual/req: 1/12]: Init = 258.6520 ms, Compute = 67.7312 ms, Total = 375.3230 ms
+  Lan 13 - OMP (Second) [actual/req: 12/12]: Init = 260.3945 ms, Compute = 54.9022 ms, Total = 369.0005 ms
+  Lan 14 - OMP (First) [actual/req: 12/12]: Init = 261.0679 ms, Compute = 51.7686 ms, Total = 369.6263 ms
+  Lan 14 - Seq (Second) [actual/req: 1/12]: Init = 260.1001 ms, Compute = 68.9116 ms, Total = 377.8508 ms
+  Lan 15 - Seq (First) [actual/req: 1/12]: Init = 261.8632 ms, Compute = 68.9004 ms, Total = 379.1966 ms
+  Lan 15 - OMP (Second) [actual/req: 12/12]: Init = 264.6357 ms, Compute = 50.7031 ms, Total = 370.8597 ms
+
+A1 Benchmark hoan tat.
+So ban ghi: 120
+Tep ket qua: E:\2026.1\TTSS\Project\parallel-segmented-sieve\a1_dot_product\benchmarks\results\.a1_tmp_8537b2cc51394f7691e15d6edd0c7639.csv
+
+STDERR:
