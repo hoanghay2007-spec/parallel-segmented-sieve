@@ -56,3 +56,34 @@ add_test(
         --mode benchmark
         --executable $<TARGET_FILE:a1_dot_product>
 )
+
+add_test(
+    NAME A1_DotProductAnalyzerSmoke
+    COMMAND
+        ${Python3_EXECUTABLE}
+        ${CMAKE_CURRENT_SOURCE_DIR}/tests/run_a1_smoke.py
+        --mode analyze
+        --executable $<TARGET_FILE:a1_dot_product>
+        --analyzer ${CMAKE_CURRENT_SOURCE_DIR}/benchmarks/analyze_dot_product.py
+)
+
+add_test(
+    NAME A1_PythonScriptsSyntax
+    COMMAND
+        ${Python3_EXECUTABLE} -m py_compile
+        ${CMAKE_CURRENT_SOURCE_DIR}/tests/run_a1_smoke.py
+        ${CMAKE_CURRENT_SOURCE_DIR}/benchmarks/run_benchmark.py
+        ${CMAKE_CURRENT_SOURCE_DIR}/benchmarks/analyze_dot_product.py
+)
+
+add_test(
+    NAME A1_BenchmarkRunnerDryRun
+    COMMAND
+        ${Python3_EXECUTABLE}
+        ${CMAKE_CURRENT_SOURCE_DIR}/benchmarks/run_benchmark.py
+        --executable $<TARGET_FILE:a1_dot_product>
+        --output ${CMAKE_CURRENT_BINARY_DIR}/a1_dry_run.csv
+        --sweep threads
+        --values 1 2 4
+        --dry-run
+)
