@@ -39,3 +39,20 @@ add_executable(a1_dot_product
 target_link_libraries(a1_dot_product PRIVATE
     a1_dot_product_lib
 )
+
+add_executable(test_dot_product
+    tests/test_dot_product.cpp
+)
+target_link_libraries(test_dot_product PRIVATE
+    a1_dot_product_lib
+)
+
+add_test(NAME A1_DotProductUnit COMMAND test_dot_product)
+add_test(
+    NAME A1_DotProductBenchmarkSmoke
+    COMMAND
+        ${Python3_EXECUTABLE}
+        ${CMAKE_CURRENT_SOURCE_DIR}/tests/run_a1_smoke.py
+        --mode benchmark
+        --executable $<TARGET_FILE:a1_dot_product>
+)
