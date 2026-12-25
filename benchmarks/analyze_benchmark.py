@@ -44,7 +44,10 @@ PHASE_LABELS = {
     "compute_ms": "Compute time (ms)",
     "io_ms": "I/O time (ms)",
     "total_ms": "Total time (ms)",
+    "algorithm_ms": "Algorithm time (Init + Compute) (ms)",
 }
+ANALYSIS_TIMES = [*TIMES, "algorithm_ms"]
+ALGORITHM_SPEEDUP_PAIRS = {"V1 vs V2-Domain"}
 BASE_CONFIG = [
     "requested_threads", "segment_bytes", "schedule",
     "v2_chunk_size", "v3_chunk_size", "output_mode",
@@ -291,6 +294,9 @@ def load_and_validate(path: Path, min_repeats: int) -> pd.DataFrame:
     # Keep the column in the source CSV for auditability; interpretation of its
     # vocabulary belongs to the benchmark runner's documented convention.
 
+    # Metric đồng nhất phạm vi công việc: toàn bộ Init + Compute, không gồm I/O.
+    df["algorithm_ms"] = df["init_ms"] + df["compute_ms"]
+
     return df
 
 
@@ -506,7 +512,7 @@ def statistics(df: pd.DataFrame, config_cols: list[str]) -> pd.DataFrame:
     rows = []
     for keys, group in df.groupby(group_cols, dropna=False, sort=False):
         meta = dict(zip(group_cols, keys))
-        for metric in TIMES:
+        for metric in ANALYSIS_TIMES:
             x = group[metric].astype(float)
             q1, q3 = x.quantile(0.25), x.quantile(0.75)
             iqr = q3 - q1
@@ -564,6 +570,8 @@ def speedups(df: pd.DataFrame, config_cols: list[str]) -> pd.DataFrame:
 
         bc = float(baseline.compute_ms.median())
         cc = float(candidate.compute_ms.median())
+        ba = float(baseline.algorithm_ms.median())
+        ca = float(candidate.algorithm_ms.median())
         bt = float(baseline.total_ms.median())
         ct = float(candidate.total_ms.median())
         if min(bt, ct) <= 0:
@@ -573,6 +581,7 @@ def speedups(df: pd.DataFrame, config_cols: list[str]) -> pd.DataFrame:
             raise ValueError(f"{key}: non-positive Compute median prevents ratio.")
 
         compute_ratio = bc / cc if compute_ratio_valid else float("nan")
+        algorithm_ratio = ba / ca if pair in ALGORITHM_SPEEDUP_PAIRS else float("nan")
         threads = sorted(candidate.actual_threads.unique().astype(int).tolist())
         actual_threads = threads[0] if len(threads) == 1 else None
         is_speedup = (
@@ -582,11 +591,22 @@ def speedups(df: pd.DataFrame, config_cols: list[str]) -> pd.DataFrame:
         )
         compute_speedup = bc / cc if is_speedup and cc > 0 else float("nan")
         total_speedup = bt / ct if is_speedup else float("nan")
+        is_algorithm_speedup = (
+            pair in ALGORITHM_SPEEDUP_PAIRS
+            and baseline.execution_mode.iloc[0] == "Sequential"
+            and candidate.execution_mode.iloc[0] == "Parallel"
+        )
+        algorithm_speedup = algorithm_ratio if is_algorithm_speedup else float("nan")
         if is_speedup and actual_threads and actual_threads > 0:
             eff_c = compute_speedup / actual_threads
             eff_t = total_speedup / actual_threads
         else:
             eff_c = eff_t = float("nan")
+        algorithm_efficiency = (
+            algorithm_speedup / actual_threads
+            if is_algorithm_speedup and actual_threads and actual_threads > 0
+            else float("nan")
+        )
 
         paired_compute = (
             _paired_ratio(
@@ -596,6 +616,13 @@ def speedups(df: pd.DataFrame, config_cols: list[str]) -> pd.DataFrame:
         )
         paired_total = _paired_ratio(
             baseline.total_ms, candidate.total_ms, "Total", key
+        )
+        paired_algorithm = (
+            _paired_ratio(
+                baseline.algorithm_ms, candidate.algorithm_ms,
+                "Algorithm (Init + Compute)", key
+            )
+            if pair in ALGORITHM_SPEEDUP_PAIRS else pd.Series(dtype=float)
         )
 
         amdahl_raw = float("nan")
@@ -620,6 +647,17 @@ def speedups(df: pd.DataFrame, config_cols: list[str]) -> pd.DataFrame:
             "compute_ratio": compute_ratio,
             "compute_speedup": compute_speedup,
             "compute_efficiency": eff_c,
+            "baseline_algorithm_median_ms": ba,
+            "candidate_algorithm_median_ms": ca,
+            "algorithm_speedup": algorithm_speedup,
+            "algorithm_efficiency": algorithm_efficiency,
+            "paired_algorithm_ratio_median": (
+                paired_algorithm.median() if not paired_algorithm.empty else float("nan")
+            ),
+            "paired_algorithm_ratio_iqr": (
+                paired_algorithm.quantile(0.75) - paired_algorithm.quantile(0.25)
+                if not paired_algorithm.empty else float("nan")
+            ),
             "paired_compute_ratio_median": (
                 paired_compute.median() if not paired_compute.empty else float("nan")
             ),
@@ -715,14 +753,21 @@ def plot_outputs(
         for scope, speed_col, ratio_col in (
             ("compute", "compute_speedup", "compute_ratio"),
             ("total", "total_speedup", "total_ratio"),
+            ("algorithm", "algorithm_speedup", "algorithm_speedup"),
         ):
             if scope == "compute" and pair not in COMPUTE_RATIO_COMPATIBLE_PAIRS:
                 continue
-            value_col = speed_col if is_true_speedup else ratio_col
+            if scope == "algorithm" and pair not in ALGORITHM_SPEEDUP_PAIRS:
+                continue
+            value_col = speed_col if (is_true_speedup or scope == "algorithm") else ratio_col
             label = (
-                f"{scope.title()} speedup"
-                if is_true_speedup
-                else f"{scope.title()} baseline/candidate ratio"
+                "Algorithm-level speedup (Init + Compute)"
+                if scope == "algorithm"
+                else (
+                    f"{scope.title()} speedup"
+                    if is_true_speedup
+                    else f"{scope.title()} baseline/candidate ratio"
+                )
             )
             valid = group.dropna(subset=[value_col])
             if valid.empty:
@@ -745,12 +790,19 @@ def plot_outputs(
             )
             plt.close(fig)
 
-        # Efficiency is meaningful only for true sequential-vs-parallel pairs.
+        # Efficiency chỉ được tính cho các cặp sequential/parallel hợp lệ.
+        efficiency_metrics = []
         if is_true_speedup:
-            for metric, label in (
+            efficiency_metrics.extend([
                 ("compute_efficiency", "Compute efficiency"),
                 ("total_efficiency", "End-to-end efficiency"),
-            ):
+            ])
+        if pair in ALGORITHM_SPEEDUP_PAIRS:
+            efficiency_metrics.append((
+                "algorithm_efficiency",
+                "Algorithm-level efficiency (Init + Compute)",
+            ))
+        for metric, label in efficiency_metrics:
                 valid = group.dropna(subset=[metric])
                 if valid.empty:
                     continue
