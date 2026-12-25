@@ -127,7 +127,7 @@ def main() -> int:
                     "V1 vs V2-Domain must not report Compute/Total Speedup."
                 )
             required_algorithm_metrics = [
-                "algorithm_speedup", "algorithm_efficiency",
+                "algorithm_ratio",
                 "baseline_algorithm_median_ms", "candidate_algorithm_median_ms",
                 "paired_algorithm_ratio_median", "paired_algorithm_ratio_iqr",
             ]
@@ -135,35 +135,22 @@ def main() -> int:
                 raise RuntimeError(
                     "V1 vs V2-Domain must report finite Algorithm-level metrics."
                 )
-            expected_efficiency = (
-                v1_v2_domain["algorithm_speedup"]
-                / v1_v2_domain["candidate_actual_threads"]
-            )
             if not (
-                (v1_v2_domain["algorithm_efficiency"] - expected_efficiency).abs()
-                < 1e-12
-            ).all():
-                raise RuntimeError("Algorithm-level Efficiency must use actual_threads.")
-            if not (
-                (v1_v2_domain["algorithm_speedup"]
+                (v1_v2_domain["algorithm_ratio"]
                  - v1_v2_domain["baseline_algorithm_median_ms"]
                    / v1_v2_domain["candidate_algorithm_median_ms"]).abs()
                 < 1e-12
             ).all():
-                raise RuntimeError("Algorithm-level Speedup formula is incorrect.")
+                raise RuntimeError("Algorithm time ratio formula is incorrect.")
             algorithm_stats = pd.read_csv(
                 root / "analysis" / "timing_statistics.csv"
             )
             if "algorithm_ms" not in set(algorithm_stats["metric"]):
                 raise RuntimeError("Analyzer omitted algorithm_ms statistics.")
             if not list((root / "analysis" / "ratios_speedup").glob(
-                "algorithm_speedup_V1_vs_V2-Domain_*.png"
+                "algorithm_ratio_V1_vs_V2-Domain_*.png"
             )):
-                raise RuntimeError("Analyzer omitted Algorithm-level Speedup chart.")
-            if not list((root / "analysis" / "efficiency").glob(
-                "algorithm_efficiency_V1_vs_V2-Domain_*.png"
-            )):
-                raise RuntimeError("Analyzer omitted Algorithm-level Efficiency chart.")
+                raise RuntimeError("Analyzer omitted V1/V2-Domain Algorithm time ratio chart.")
             v1_v2 = speedups[speedups["pair"] == "V1 vs V2"]
             if v1_v2.empty:
                 raise RuntimeError("Analyzer omitted V1 vs V2.")

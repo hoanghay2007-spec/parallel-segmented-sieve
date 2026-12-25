@@ -12,7 +12,7 @@
 - V3-S ↔ Cache-S: so sánh hiệu ứng tái sử dụng buffer ở bản tuần tự.
 - V3-P ↔ Cache-P: so sánh hiệu ứng cache-oriented ở bản song song.
 
-**Phase compatibility:** V1 thực hiện việc tìm prime ứng viên và marking trong Compute, trong khi V2, V2-Domain, V3 và Cache sinh Base Primes trong Init. Vì vậy, các cặp có baseline V1 không được dùng riêng `compute_ms` để tính Compute Speedup/Compute Efficiency. Riêng `V1 vs V2-Domain` có metric bổ sung `algorithm_ms = init_ms + compute_ms`, được tính trên từng repeat. Analyzer báo cáo `algorithm_speedup`, `algorithm_efficiency` và paired ratio từ metric này. Đây là **Algorithm-level Speedup** (toàn bộ Init + Compute, không gồm I/O), không phải Compute-only Speedup. Với `V1 vs V2`, `V1 vs V3-S` và `V1 vs V3-P`, hiện chỉ báo cáo `total_ratio`; không suy diễn thành Parallel Speedup/Efficiency. Total time là phép đo end-to-end độc lập, không nhất thiết bằng tổng các phase.
+**Phase compatibility:** V1 thực hiện việc tìm prime ứng viên và marking trong Compute, trong khi V2, V2-Domain, V3 và Cache sinh Base Primes trong Init. Vì vậy, các cặp có baseline V1 không được dùng riêng `compute_ms` để tính Compute Speedup/Compute Efficiency. Riêng `V1 vs V2-Domain` có metric bổ sung `algorithm_ms = init_ms + compute_ms`, được tính trên từng repeat. Analyzer báo cáo `algorithm_ratio` và paired ratio từ metric này. Đây là **Algorithm time ratio** (V1/V2-Domain, toàn bộ Init + Compute, không gồm I/O), không phải Parallel Speedup. Vì V1 và V2-Domain là hai implementation khác nhau, không chia tỷ số này cho số thread để gọi là Parallel Efficiency. Với `V1 vs V2`, `V1 vs V3-S` và `V1 vs V3-P`, hiện chỉ báo cáo `total_ratio`; không suy diễn thành Parallel Speedup/Efficiency. Total time là phép đo end-to-end độc lập, không nhất thiết bằng tổng các phase.
 
 `V2 vs V2-Domain`, `V3-S vs V3-P`, `Cache-S vs Cache-P`, `V3-S vs Cache-S` và `V3-P vs Cache-P` có phạm vi Compute tương ứng theo timing contract nên có thể báo cáo Compute ratio. Chỉ `V3-S vs V3-P` và `Cache-S vs Cache-P` là cặp sequential-baseline/parallel-candidate được dùng để tính Parallel Speedup và Efficiency. V1-based comparisons không được suy diễn thành Parallel Efficiency.
 
@@ -103,8 +103,8 @@ Nếu actual_threads khác requested_threads, analyzer cảnh báo; Efficiency c
 Mỗi metric timing có Median, Min, Max, Q1, Q3, IQR, Std. Ngoài bốn phase gốc, analyzer thống kê `algorithm_ms = init_ms + compute_ms`.
 - Compute Speedup = Median Compute sequential / Median Compute parallel, chỉ với cặp có Compute boundary tương thích.
 - Total Speedup = Median Total sequential / Median Total parallel, chỉ với các cặp sequential/parallel có cùng thuật toán và phạm vi đo phù hợp.
-- Algorithm-level Speedup của V1/V2-Domain = Median Algorithm V1 / Median Algorithm V2-Domain.
-- Efficiency = Speedup / actual_threads (chỉ khi actual_threads có ý nghĩa và ổn định).
+- Algorithm time ratio của V1/V2-Domain = Median Algorithm V1 / Median Algorithm V2-Domain; không gọi là Parallel Speedup và không tính Parallel Efficiency từ cặp khác implementation này.
+- Efficiency = Speedup / actual_threads (chỉ khi actual_threads có ý nghĩa và ổn định, và baseline tuần tự thuộc cùng thuật toán).
 
 Không so sánh Compute với Total. Không kết luận Cache-P tốt hơn V3-P nếu số liệu không chứng minh. Không kết luận giảm Cache Miss khi chưa có Hardware Performance Counters.
 

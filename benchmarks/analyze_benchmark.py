@@ -47,7 +47,7 @@ PHASE_LABELS = {
     "algorithm_ms": "Algorithm time (Init + Compute) (ms)",
 }
 ANALYSIS_TIMES = [*TIMES, "algorithm_ms"]
-ALGORITHM_SPEEDUP_PAIRS = {"V1 vs V2-Domain"}
+ALGORITHM_RATIO_PAIRS = {"V1 vs V2-Domain"}
 BASE_CONFIG = [
     "requested_threads", "segment_bytes", "schedule",
     "v2_chunk_size", "v3_chunk_size", "output_mode",
@@ -581,7 +581,7 @@ def speedups(df: pd.DataFrame, config_cols: list[str]) -> pd.DataFrame:
             raise ValueError(f"{key}: non-positive Compute median prevents ratio.")
 
         compute_ratio = bc / cc if compute_ratio_valid else float("nan")
-        algorithm_ratio = ba / ca if pair in ALGORITHM_SPEEDUP_PAIRS else float("nan")
+        algorithm_ratio = ba / ca if pair in ALGORITHM_RATIO_PAIRS else float("nan")
         threads = sorted(candidate.actual_threads.unique().astype(int).tolist())
         actual_threads = threads[0] if len(threads) == 1 else None
         is_speedup = (
@@ -591,22 +591,11 @@ def speedups(df: pd.DataFrame, config_cols: list[str]) -> pd.DataFrame:
         )
         compute_speedup = bc / cc if is_speedup and cc > 0 else float("nan")
         total_speedup = bt / ct if is_speedup else float("nan")
-        is_algorithm_speedup = (
-            pair in ALGORITHM_SPEEDUP_PAIRS
-            and baseline.execution_mode.iloc[0] == "Sequential"
-            and candidate.execution_mode.iloc[0] == "Parallel"
-        )
-        algorithm_speedup = algorithm_ratio if is_algorithm_speedup else float("nan")
         if is_speedup and actual_threads and actual_threads > 0:
             eff_c = compute_speedup / actual_threads
             eff_t = total_speedup / actual_threads
         else:
             eff_c = eff_t = float("nan")
-        algorithm_efficiency = (
-            algorithm_speedup / actual_threads
-            if is_algorithm_speedup and actual_threads and actual_threads > 0
-            else float("nan")
-        )
 
         paired_compute = (
             _paired_ratio(
@@ -622,7 +611,7 @@ def speedups(df: pd.DataFrame, config_cols: list[str]) -> pd.DataFrame:
                 baseline.algorithm_ms, candidate.algorithm_ms,
                 "Algorithm (Init + Compute)", key
             )
-            if pair in ALGORITHM_SPEEDUP_PAIRS else pd.Series(dtype=float)
+            if pair in ALGORITHM_RATIO_PAIRS else pd.Series(dtype=float)
         )
 
         amdahl_raw = float("nan")
@@ -649,8 +638,7 @@ def speedups(df: pd.DataFrame, config_cols: list[str]) -> pd.DataFrame:
             "compute_efficiency": eff_c,
             "baseline_algorithm_median_ms": ba,
             "candidate_algorithm_median_ms": ca,
-            "algorithm_speedup": algorithm_speedup,
-            "algorithm_efficiency": algorithm_efficiency,
+            "algorithm_ratio": algorithm_ratio,
             "paired_algorithm_ratio_median": (
                 paired_algorithm.median() if not paired_algorithm.empty else float("nan")
             ),
@@ -753,15 +741,15 @@ def plot_outputs(
         for scope, speed_col, ratio_col in (
             ("compute", "compute_speedup", "compute_ratio"),
             ("total", "total_speedup", "total_ratio"),
-            ("algorithm", "algorithm_speedup", "algorithm_speedup"),
+            ("algorithm", "algorithm_ratio", "algorithm_ratio"),
         ):
             if scope == "compute" and pair not in COMPUTE_RATIO_COMPATIBLE_PAIRS:
                 continue
-            if scope == "algorithm" and pair not in ALGORITHM_SPEEDUP_PAIRS:
+            if scope == "algorithm" and pair not in ALGORITHM_RATIO_PAIRS:
                 continue
-            value_col = speed_col if (is_true_speedup or scope == "algorithm") else ratio_col
+            value_col = speed_col if is_true_speedup else ratio_col
             label = (
-                "Algorithm-level speedup (Init + Compute)"
+                "Algorithm time ratio (V1 / V2-Domain; Init + Compute)"
                 if scope == "algorithm"
                 else (
                     f"{scope.title()} speedup"
@@ -797,31 +785,26 @@ def plot_outputs(
                 ("compute_efficiency", "Compute efficiency"),
                 ("total_efficiency", "End-to-end efficiency"),
             ])
-        if pair in ALGORITHM_SPEEDUP_PAIRS:
-            efficiency_metrics.append((
-                "algorithm_efficiency",
-                "Algorithm-level efficiency (Init + Compute)",
-            ))
         for metric, label in efficiency_metrics:
-                valid = group.dropna(subset=[metric])
-                if valid.empty:
-                    continue
-                fig, ax = plt.subplots(figsize=(8.5, 5.2))
-                valid = valid.sort_values("n")
-                ax.plot(valid.n, valid[metric], marker="o", label=label)
-                ax.axhline(1.0, linestyle="--", label="Efficiency = 1")
-                ax.set_xscale("log")
-                ax.set_xlabel("N")
-                ax.set_ylabel(label)
-                ax.set_title(f"{label} | {pair} | {suffix}")
-                ax.grid(True, which="both", alpha=0.3)
-                ax.legend()
-                fig.tight_layout()
-                fig.savefig(
-                    efficiency_dir / f"{metric}_{pair.replace(' ', '_')}_{suffix}.png",
-                    dpi=180,
-                )
-                plt.close(fig)
+            valid = group.dropna(subset=[metric])
+            if valid.empty:
+                continue
+            fig, ax = plt.subplots(figsize=(8.5, 5.2))
+            valid = valid.sort_values("n")
+            ax.plot(valid.n, valid[metric], marker="o", label=label)
+            ax.axhline(1.0, linestyle="--", label="Efficiency = 1")
+            ax.set_xscale("log")
+            ax.set_xlabel("N")
+            ax.set_ylabel(label)
+            ax.set_title(f"{label} | {pair} | {suffix}")
+            ax.grid(True, which="both", alpha=0.3)
+            ax.legend()
+            fig.tight_layout()
+            fig.savefig(
+                efficiency_dir / f"{metric}_{pair.replace(' ', '_')}_{suffix}.png",
+                dpi=180,
+            )
+            plt.close(fig)
 
 
 def main() -> None:
