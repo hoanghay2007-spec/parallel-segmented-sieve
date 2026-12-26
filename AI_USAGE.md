@@ -316,3 +316,15 @@ Nhóm chịu trách nhiệm về tính đúng đắn, bản quyền, số liệu
 - **Phần kết quả tiếp nhận:** Tạo branch `work/a2-benchmark-cleanup-segment-allocation`; thêm `benchmarks/results/RESULTS_POLICY.md`; sao chép CSV/metadata/log baseline 22/12 từ branch `benchmark/final-rerun-20261222`; cập nhật default segment sweep; thêm các trường `marker_alloc_ms`, `marker_init_ms`, `marker_alloc_count`, `marker_reuse_count` vào `SieveResult` và benchmark CSV; cập nhật analyzer để sinh thống kê/biểu đồ allocation và initialization.
 - **Lưu ý kiểm chứng:** `marker_alloc_ms` đo thời gian bên trong `vector::reserve()`; `marker_init_ms` đo `vector::resize(..., 0)`. Với V3-P, hai thời lượng là tổng worker operation time, không phải wall-clock latency. Cache-P cấp phát buffer trước vòng OpenMP và reuse theo worker; số buffer cấp phát phản ánh requested workers, còn reuse count dùng actual team size. `resize` và `reserve` không tách tuyệt đối chi phí allocator với page commitment trên mọi OS. Các thao tác `std::fill` để reset buffer ở mỗi segment của Cache vẫn nằm trong Compute và chưa được đo thành metric riêng. Chưa chạy build, CTest hoặc benchmark trên máy Windows của nhóm; không có số liệu/biểu đồ mới được tạo. Cần kiểm thử Debug/Release, correctness tests và chạy benchmark thật trước khi dùng kết quả.
 - **Commit/issue liên quan:** Branch `work/a2-benchmark-cleanup-segment-allocation`; các commit được ghi trong Git history của branch.
+
+
+
+### 25. Điều chỉnh artifact validator cho baseline benchmark lịch sử
+
+- **Thời gian:** 2026-12-26
+- **Người sử dụng:** Nhóm Segmented Sieve
+- **Công cụ/mô hình:** ChatGPT – GPT-6
+- **Mục đích sử dụng:** Khắc phục lỗi CTest `BenchmarkArtifactTriplets` do metadata baseline ngày 22/12 không có hai trường executable provenance được bổ sung ở schema mới.
+- **Tóm tắt Prompt:** Giữ nguyên CSV/metadata/log baseline 22/12; chỉ tạo ngoại lệ validator cho đúng artifact lịch sử, không nới lỏng kiểm tra các benchmark mới.
+- **Phần kết quả tiếp nhận:** Sửa `tests/verify_benchmark_artifacts.py`: chỉ nhận diện ngoại lệ khi CSV có tên `rerun_20261222_final.csv` và `commit_hash` đúng bằng `8d9fa921488b4d9abc533416ad0cc7a2280db9a6`. Với đúng baseline này, validator không bắt buộc `executable_sha256` và `executable_size_bytes`; nếu một trong hai trường hiện diện thì vẫn kiểm tra định dạng/giá trị. Tất cả artifact khác vẫn bắt buộc đủ hai trường.
+- **Lưu ý kiểm chứng:** Không sửa hoặc tái tạo dữ liệu lịch sử và không điền hash/kích thước executable suy đoán. Commit thay đổi validator: `6fefe605af6672532685b6ee18c79e858d53b26c`. Cần pull commit về máy, chạy lại toàn bộ CTest (không loại trừ test nào) và xác nhận `BenchmarkArtifactTriplets` PASS. Chưa có kết quả kiểm chứng sau thay đổi tại thời điểm ghi mục này.
