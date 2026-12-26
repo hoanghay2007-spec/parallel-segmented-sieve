@@ -30,6 +30,13 @@ struct alignas(64) SegmentCount {
     std::uint64_t value = 0;
 };
 
+// Per-worker instrumentation avoids adjacent threads updating packed doubles.
+struct alignas(64) BufferTiming {
+    double alloc_ms = 0.0;
+    double init_ms = 0.0;
+    std::uint64_t alloc_count = 0;
+};
+
 // Chuyển thời lượng sang milliseconds.
 double elapsed_ms(Clock::time_point start, Clock::time_point end) {
     return std::chrono::duration<double, std::milli>(end - start).count();
@@ -203,8 +210,9 @@ SieveResult run_segmented_sieve(
 
     // Mỗi segment ghi vào một vị trí riêng.
     std::vector<SegmentCount> segment_counts(segment_count);
-    std::vector<double> segment_alloc_ms(segment_count, 0.0);
-    std::vector<double> segment_init_ms(segment_count, 0.0);
+    std::vector<BufferTiming> worker_timings(
+        static_cast<std::size_t>(parallel ? config.num_threads : 1)
+    );
 
     const bool collect_primes =
         config.output_mode == OutputMode::CollectPrimes;
@@ -222,7 +230,7 @@ SieveResult run_segmented_sieve(
     const auto compute_start = Clock::now();
 
     // Mỗi iteration xử lý độc lập một segment.
-    auto process_one = [&](std::size_t segment_index) {
+    auto process_one = [&](std::size_t segment_index, BufferTiming& timing) {
         SegmentResult segment_result = process_segment(
             config.n,
             segment_index,
@@ -232,8 +240,9 @@ SieveResult run_segmented_sieve(
         );
 
         segment_counts[segment_index].value = segment_result.count;
-        segment_alloc_ms[segment_index] = segment_result.marker_alloc_ms;
-        segment_init_ms[segment_index] = segment_result.marker_init_ms;
+        timing.alloc_ms += segment_result.marker_alloc_ms;
+        timing.init_ms += segment_result.marker_init_ms;
+        ++timing.alloc_count;
 
         if (collect_primes) {
             segment_primes[segment_index] =
@@ -261,23 +270,26 @@ SieveResult run_segmented_sieve(
 
             #pragma omp for schedule(runtime)
             for (std::int64_t i = 0; i < total_segments; ++i) {
-                process_one(static_cast<std::size_t>(i));
+                process_one(
+                    static_cast<std::size_t>(i),
+                    worker_timings[static_cast<std::size_t>(omp_get_thread_num())]
+                );
             }
         }
     } else {
         // V3-S: xử lý tuần tự các segment.
         for (std::size_t i = 0; i < segment_count; ++i) {
-            process_one(i);
+            process_one(i, worker_timings[0]);
         }
     }
 
     // Tổng thời gian thao tác buffer là tổng các lần reserve/resize.
     // Với V3-P đây là aggregate worker time, không phải wall-clock phase.
-    for (std::size_t i = 0; i < segment_count; ++i) {
-        result.marker_alloc_ms += segment_alloc_ms[i];
-        result.marker_init_ms += segment_init_ms[i];
+    for (const BufferTiming& timing : worker_timings) {
+        result.marker_alloc_ms += timing.alloc_ms;
+        result.marker_init_ms += timing.init_ms;
+        result.marker_alloc_count += timing.alloc_count;
     }
-    result.marker_alloc_count = static_cast<std::uint64_t>(segment_count);
 
     // Số 2 được xử lý riêng vì segment chỉ lưu số lẻ.
     result.count = config.n >= 2 ? 1 : 0;
