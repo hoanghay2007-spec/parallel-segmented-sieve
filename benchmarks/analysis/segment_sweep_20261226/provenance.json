@@ -1,0 +1,47 @@
+{
+  "source_date": "2026-12-26",
+  "segments_bytes": [
+    1024,
+    4096,
+    8192,
+    16384,
+    32768,
+    65536,
+    131072,
+    1048576,
+    4194304
+  ],
+  "excluded_pairs": [
+    "V1 vs V2-Domain",
+    "V2 vs V2-Domain"
+  ],
+  "stable_metadata": {
+    "commit_hash": "05892ed02a3b331bf2456e3c88923f09eee1dcb0",
+    "executable_sha256": "3fc718543ce657c387f2423cadf568f5fe1d6e1eb9a3b3dc9d6c677b70424fa4",
+    "cpu_model": "12th Gen Intel(R) Core(TM) i5-1235U",
+    "physical_cores": 10,
+    "logical_processors": 12,
+    "compiler": "GCC 16.2.0 (MSYS2 UCRT64)",
+    "compiler_flags": "-O3 -DNDEBUG -fopenmp",
+    "cxx_standard": "C++17",
+    "build_type": "Release",
+    "openmp_runtime": "GNU libgomp",
+    "requested_threads": 12,
+    "warmup_count": 1,
+    "repeat_count": 15,
+    "schedule": "static",
+    "v2_chunk_size": 1,
+    "v2_domain_blocks_per_thread": 4,
+    "v2_domain_chunk_blocks": 1,
+    "v3_chunk_size": 1,
+    "output_mode": "CountOnly"
+  },
+  "raw_rows_per_segment": 810,
+  "filtered_raw_rows_per_segment": 630,
+  "repeats": 15,
+  "n_values": [
+    1000000,
+    10000000,
+    100000000
+  ]
+}
