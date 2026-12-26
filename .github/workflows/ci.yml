@@ -38,6 +38,12 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install pandas matplotlib
 
+      - name: Validate benchmark analysis pipeline
+        run: |
+          python -m py_compile benchmarks/analysis/analyze_campaign_comparison.py benchmarks/analysis/plot_campaign_comparison.py
+          python benchmarks/analysis/analyze_campaign_comparison.py
+          python benchmarks/analysis/plot_campaign_comparison.py
+
       - name: Configure
         run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=${{ matrix.build_type }}
 
