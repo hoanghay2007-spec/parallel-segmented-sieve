@@ -1,0 +1,40 @@
+{
+  "input_csv": "D:\\20261\\t\u00ednh to\u00e1n song song\\parallel-segmented-sieve\\benchmarks\\results\\segment_sweep_20261226_segment_bytes-1048576.csv",
+  "metadata_sidecar": "D:\\20261\\t\u00ednh to\u00e1n song song\\parallel-segmented-sieve\\benchmarks\\results\\segment_sweep_20261226_segment_bytes-1048576.metadata.json",
+  "rows": 810,
+  "n_values": [
+    1000000,
+    10000000,
+    100000000
+  ],
+  "repeat_values": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  "config_columns": [
+    "requested_threads",
+    "segment_bytes",
+    "schedule",
+    "v2_chunk_size",
+    "v2_domain_blocks_per_thread",
+    "v2_domain_chunk_blocks",
+    "v3_chunk_size",
+    "output_mode"
+  ],
+  "total_ms_semantics": "End-to-end wall-clock around the complete algorithm call; not required to equal init_ms + compute_ms + io_ms.",
+  "provenance_complete": true,
+  "provenance_unknown_fields": []
+}
