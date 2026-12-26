@@ -193,7 +193,7 @@ def load_and_validate(path: Path, min_repeats: int) -> pd.DataFrame:
     integer_cols = [
         "n", "repeat", "actual_threads", "requested_threads",
         "segment_bytes", "v2_chunk_size", "v3_chunk_size",
-        "prime_count", "valid", *present_domain,
+        "prime_count", "valid", *present_domain, *([*BUFFER_COUNTS] if present_buffer else []),
     ]
     _require_integer_columns(df, integer_cols)
 
