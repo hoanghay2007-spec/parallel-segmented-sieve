@@ -86,8 +86,9 @@ def read_dataset(results: Path, stem: str, campaign: str, segment: int | None = 
                      segment_bytes=int(r["segment_bytes"]), campaign=campaign,
                      source_file=csv_path.name, source_commit=meta.get("commit_hash", "unknown"))
             rows.append(r)
-    if len(rows) != 630:
-        raise ValueError(f"{csv_path}: expected 630 rows, got {len(rows)}")
+    expected_rows = 630 if campaign == "2026-12-22" else 810
+    if len(rows) != expected_rows:
+        raise ValueError(f"{csv_path}: expected {expected_rows} rows, got {len(rows)}")
     if segment is not None and (meta.get("segment_bytes") != segment or any(r["segment_bytes"] != segment for r in rows)):
         raise ValueError(f"{csv_path}: segment size mismatch")
     return rows, meta
