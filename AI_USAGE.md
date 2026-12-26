@@ -304,3 +304,15 @@ Nhóm chịu trách nhiệm về tính đúng đắn, bản quyền, số liệu
 - **Chỉnh sửa của nhóm:** Không thay đổi benchmark measurements hoặc source implementation. Khi cần biểu đồ/bảng phân tích, chạy lại `benchmarks/analyze_benchmark.py` từ CSV gốc trong `benchmarks/results/`.
 - **Kiểm chứng:** Đã kiểm tra trên branch cleanup: hai tài liệu V2 không còn, `benchmark_analysis/` không còn file được track; `benchmarks/results/` được giữ nguyên. PR #21 đang chờ CI Debug/Release + CTest; chưa merge vào main tại thời điểm ghi nhật ký.
 - **Commit/issue liên quan:** PR #21; cleanup commit `acdda573ec7adc643e2850a7e1de9fcb0ede2b5f`.
+
+
+### 24. Chuẩn hóa nguồn benchmark chính thức và bổ sung đo marker-buffer
+
+- **Thời gian:** 2026-12-26
+- **Người sử dụng:** Nhóm Segmented Sieve
+- **Công cụ/mô hình:** ChatGPT – GPT-6
+- **Mục đích sử dụng:** Tách bộ dữ liệu benchmark chính thức ngày 22/12 khỏi các lần chạy 24/12; mở rộng sweep segment size và đo riêng chi phí cấp phát/khởi tạo marker buffer.
+- **Tóm tắt Prompt:** Giữ dữ liệu 22/12 làm baseline chính thức, loại dữ liệu 24/12 khỏi phân tích báo cáo nhưng không xóa raw artifacts; bổ sung segment sizes 1, 4, 8, 16, 32, 64, 128 KiB, 1 MiB và 4 MiB; đo allocation riêng và cập nhật analyzer.
+- **Phần kết quả tiếp nhận:** Tạo branch `work/a2-benchmark-cleanup-segment-allocation`; thêm `benchmarks/results/RESULTS_POLICY.md`; sao chép CSV/metadata/log baseline 22/12 từ branch `benchmark/final-rerun-20261222`; cập nhật default segment sweep; thêm các trường `marker_alloc_ms`, `marker_init_ms`, `marker_alloc_count`, `marker_reuse_count` vào `SieveResult` và benchmark CSV; cập nhật analyzer để sinh thống kê/biểu đồ allocation và initialization.
+- **Lưu ý kiểm chứng:** `marker_alloc_ms` đo thời gian bên trong `vector::reserve()`; `marker_init_ms` đo `vector::resize(..., 0)`. Với V3-P, hai thời lượng là tổng worker operation time, không phải wall-clock latency. Cache-P cấp phát buffer trước vòng OpenMP và reuse theo worker; số buffer cấp phát phản ánh requested workers, còn reuse count dùng actual team size. `resize` và `reserve` không tách tuyệt đối chi phí allocator với page commitment trên mọi OS. Các thao tác `std::fill` để reset buffer ở mỗi segment của Cache vẫn nằm trong Compute và chưa được đo thành metric riêng. Chưa chạy build, CTest hoặc benchmark trên máy Windows của nhóm; không có số liệu/biểu đồ mới được tạo. Cần kiểm thử Debug/Release, correctness tests và chạy benchmark thật trước khi dùng kết quả.
+- **Commit/issue liên quan:** Branch `work/a2-benchmark-cleanup-segment-allocation`; các commit được ghi trong Git history của branch.
