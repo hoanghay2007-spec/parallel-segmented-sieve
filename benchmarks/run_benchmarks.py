@@ -332,6 +332,10 @@ def main():
             "output_mode",
             "prime_count",
             "valid",
+            "marker_alloc_ms",
+            "marker_init_ms",
+            "marker_alloc_count",
+            "marker_reuse_count",
         }
         if not rows:
             failures += 1
