@@ -62,6 +62,14 @@ struct SieveResult {
     double init_ms = 0.0;
     double compute_ms = 0.0;
 
+    // Marker-buffer instrumentation. Durations are summed time spent inside
+    // reserve()/resize() calls; in parallel V3-P this is the sum across
+    // segment workers, not elapsed wall-clock time.
+    double marker_alloc_ms = 0.0;
+    double marker_init_ms = 0.0;
+    std::uint64_t marker_alloc_count = 0;
+    std::uint64_t marker_reuse_count = 0;
+
     // Actual OpenMP team size used by this invocation; serial variants use 1.
     int actual_threads = 1;
 };
