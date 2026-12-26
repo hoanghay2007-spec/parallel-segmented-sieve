@@ -234,16 +234,18 @@ SieveResult run_cache_sieve(
         thread_buffers.emplace_back();
         std::vector<std::uint8_t>& buffer = thread_buffers.back();
 
-        const auto alloc_start = Clock::now();
-        buffer.reserve(marker_capacity);
-        const auto alloc_end = Clock::now();
-        result.marker_alloc_ms += elapsed_ms(alloc_start, alloc_end);
-        ++result.marker_alloc_count;
+        if (marker_capacity > 0) {
+            const auto alloc_start = Clock::now();
+            buffer.reserve(marker_capacity);
+            const auto alloc_end = Clock::now();
+            result.marker_alloc_ms += elapsed_ms(alloc_start, alloc_end);
+            ++result.marker_alloc_count;
 
-        const auto init_start = Clock::now();
-        buffer.resize(marker_capacity, std::uint8_t{0});
-        const auto init_end = Clock::now();
-        result.marker_init_ms += elapsed_ms(init_start, init_end);
+            const auto init_start = Clock::now();
+            buffer.resize(marker_capacity, std::uint8_t{0});
+            const auto init_end = Clock::now();
+            result.marker_init_ms += elapsed_ms(init_start, init_end);
+        }
     }
 
     // Xử lý một segment bằng buffer của thread tương ứng.
