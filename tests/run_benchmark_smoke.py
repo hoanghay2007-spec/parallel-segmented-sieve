@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
+import json
 from pathlib import Path
 import subprocess
 import sys
@@ -13,7 +15,7 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument(
         "--mode",
-        choices=("benchmark", "analyze", "reject-legacy"),
+        choices=("benchmark", "analyze", "reject-legacy", "metadata-invalid"),
         required=True,
     )
     parser.add_argument("--executable", type=Path, required=True)
@@ -51,6 +53,53 @@ def main() -> int:
         if not csv_path.is_file() or csv_path.stat().st_size == 0:
             raise RuntimeError("Benchmark did not produce a non-empty CSV.")
 
+        if args.mode == "metadata-invalid":
+            if args.analyzer is None:
+                raise ValueError("--analyzer is required in metadata-invalid mode")
+            import pandas as pd
+
+            frame = pd.read_csv(csv_path)
+            metadata = {
+                "timestamp_utc": "not-a-timestamp",
+                "commit_hash": "0123456789abcdef0123456789abcdef01234567",
+                "git_branch": "ci-smoke",
+                "os": "CI",
+                "cpu_model": "CI runner",
+                "physical_cores": 2,
+                "logical_processors": 2,
+                "ram_bytes": 1024,
+                "compiler": "unknown",
+                "compiler_flags": "unknown",
+                "cxx_standard": "C++17",
+                "build_type": "Release",
+                "openmp_runtime": "unknown",
+                "openmp_runtime_version": "unknown",
+                "omp_num_threads_env": "unset",
+                "omp_dynamic_env": "FALSE",
+                "requested_threads": int(frame.requested_threads.iloc[0]),
+                "actual_threads_observed": sorted(frame.actual_threads.unique().astype(int).tolist()),
+                "warmup_count": 0,
+                "repeat_count": int(frame.repeat.nunique()),
+                "executable_sha256": hashlib.sha256(b"ci-smoke").hexdigest(),
+                "executable_size_bytes": 7,
+            }
+            if "v2_domain_blocks_per_thread" in frame.columns:
+                for field in ("v2_domain_blocks_per_thread", "v2_domain_chunk_blocks"):
+                    metadata[field] = int(frame[field].iloc[0])
+            csv_path.with_suffix(".metadata.json").write_text(
+                json.dumps(metadata), encoding="utf-8"
+            )
+            result = subprocess.run([
+                sys.executable, str(args.analyzer), str(csv_path),
+                "--min-repeats", "1", "--output-dir", str(root / "invalid-analysis"),
+            ], capture_output=True, text=True)
+            if result.returncode == 0 or "timestamp_utc must be ISO-8601" not in result.stderr:
+                raise RuntimeError(
+                    "Analyzer did not reject malformed timestamp metadata for the expected reason. "
+                    f"stdout={result.stdout!r}; stderr={result.stderr!r}"
+                )
+            return 0
+
         if args.mode == "analyze":
             if args.analyzer is None:
                 raise ValueError("--analyzer is required in analyze mode")
@@ -75,8 +124,33 @@ def main() -> int:
                  "compute_efficiency", "total_efficiency"]
             ].notna().any().any():
                 raise RuntimeError(
-                    "V1 vs V2-Domain must not report Parallel Speedup/Efficiency."
+                    "V1 vs V2-Domain must not report Compute/Total Speedup."
                 )
+            required_algorithm_metrics = [
+                "algorithm_ratio",
+                "baseline_algorithm_median_ms", "candidate_algorithm_median_ms",
+                "paired_algorithm_ratio_median", "paired_algorithm_ratio_iqr",
+            ]
+            if v1_v2_domain[required_algorithm_metrics].isna().any().any():
+                raise RuntimeError(
+                    "V1 vs V2-Domain must report finite Algorithm-level metrics."
+                )
+            if not (
+                (v1_v2_domain["algorithm_ratio"]
+                 - v1_v2_domain["baseline_algorithm_median_ms"]
+                   / v1_v2_domain["candidate_algorithm_median_ms"]).abs()
+                < 1e-12
+            ).all():
+                raise RuntimeError("Algorithm time ratio formula is incorrect.")
+            algorithm_stats = pd.read_csv(
+                root / "analysis" / "timing_statistics.csv"
+            )
+            if "algorithm_ms" not in set(algorithm_stats["metric"]):
+                raise RuntimeError("Analyzer omitted algorithm_ms statistics.")
+            if not list((root / "analysis" / "ratios_speedup").glob(
+                "algorithm_ratio_V1_vs_V2-Domain_*.png"
+            )):
+                raise RuntimeError("Analyzer omitted V1/V2-Domain Algorithm time ratio chart.")
             v1_v2 = speedups[speedups["pair"] == "V1 vs V2"]
             if v1_v2.empty:
                 raise RuntimeError("Analyzer omitted V1 vs V2.")
