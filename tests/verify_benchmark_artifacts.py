@@ -174,14 +174,27 @@ def main() -> int:
         metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
         if metadata.get("repeat_count") != 15:
             raise RuntimeError(f"{metadata_path.name}: repeat_count must be 15")
+        # The 2026-12-22 report baseline is a frozen historical artifact.
+        # Its original sidecar predates executable provenance fields and is
+        # intentionally preserved byte-for-byte (see RESULTS_POLICY.md).
+        # Exempt only this exact CSV + source commit; all new artifacts must
+        # provide both executable provenance fields.
+        is_frozen_baseline = (
+            csv_path.name == "rerun_20261222_final.csv"
+            and metadata.get("commit_hash")
+            == "8d9fa921488b4d9abc533416ad0cc7a2280db9a6"
+        )
         required_metadata = {
             "timestamp_utc", "commit_hash", "git_branch", "os", "cpu_model",
             "physical_cores", "logical_processors", "ram_bytes", "compiler",
             "compiler_flags", "cxx_standard", "build_type", "openmp_runtime",
             "omp_num_threads_env", "omp_dynamic_env", "requested_threads",
             "actual_threads_observed", "warmup_count", "repeat_count",
-            "executable_sha256", "executable_size_bytes",
         }
+        if not is_frozen_baseline:
+            required_metadata.update({
+                "executable_sha256", "executable_size_bytes",
+            })
         missing_metadata = required_metadata - set(metadata)
         if missing_metadata:
             raise RuntimeError(
@@ -191,14 +204,15 @@ def main() -> int:
             raise RuntimeError(
                 f"{metadata_path.name}: requested_threads does not match CSV"
             )
-        executable_sha256 = metadata["executable_sha256"]
-        if not isinstance(executable_sha256, str) or not re.fullmatch(
-            r"[0-9a-f]{64}", executable_sha256
-        ):
-            raise RuntimeError(
-                f"{metadata_path.name}: executable_sha256 must be a 64-character lowercase SHA-256"
-            )
-        if (
+        if "executable_sha256" in metadata:
+            executable_sha256 = metadata["executable_sha256"]
+            if not isinstance(executable_sha256, str) or not re.fullmatch(
+                r"[0-9a-f]{64}", executable_sha256
+            ):
+                raise RuntimeError(
+                    f"{metadata_path.name}: executable_sha256 must be a 64-character lowercase SHA-256"
+                )
+        if "executable_size_bytes" in metadata and (
             not isinstance(metadata["executable_size_bytes"], int)
             or metadata["executable_size_bytes"] <= 0
         ):
