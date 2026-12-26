@@ -164,3 +164,13 @@ Thành viên, module ownership và cross-review được ghi trong `CONTRIBUTION
 ## Official benchmark dataset policy
 
 The report's authoritative baseline and excluded historical runs are defined in [`benchmarks/results/RESULTS_POLICY.md`](benchmarks/results/RESULTS_POLICY.md). The 2026-12-24 files are retained for provenance but excluded from official report analysis. Do not delete or merge them into the 2026-12-22 baseline.
+
+
+### Marker-buffer allocation metrics
+
+New benchmark outputs also report `marker_alloc_ms`, `marker_init_ms`,
+`marker_alloc_count`, and `marker_reuse_count`. Their definitions and
+interpretation limits are documented in
+`benchmarks/results/RESULTS_POLICY.md`. In parallel V3-P, the two timing
+columns sum per-worker operation durations; they are not wall-clock phase
+times. Do not add them to Compute when calculating speedup.
