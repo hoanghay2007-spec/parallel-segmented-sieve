@@ -246,11 +246,6 @@ SieveResult run_cache_sieve(
         result.marker_init_ms += elapsed_ms(init_start, init_end);
     }
 
-    // Cache-S/Cache-P reuse these preallocated buffers across segment work.
-    result.marker_reuse_count = segment_count > thread_buffers.size()
-        ? static_cast<std::uint64_t>(segment_count - thread_buffers.size())
-        : 0;
-
     // Xử lý một segment bằng buffer của thread tương ứng.
     auto process_one = [&](std::size_t segment_index,
                            std::vector<std::uint8_t>& marker,
@@ -334,6 +329,16 @@ SieveResult run_cache_sieve(
 
         result.count = local_count;
     }
+
+    // Đếm số segment được xử lý sau lần dùng buffer đầu tiên của mỗi worker.
+    // Dùng actual team size để không tính nhầm buffer dự phòng khi OpenMP
+    // tạo ít thread hơn requested_threads.
+    const std::size_t used_buffers = parallel
+        ? static_cast<std::size_t>(result.actual_threads)
+        : 1;
+    result.marker_reuse_count = segment_count > used_buffers
+        ? static_cast<std::uint64_t>(segment_count - used_buffers)
+        : 0;
 
     // Số 2 được xử lý riêng vì segment chỉ lưu số lẻ.
     ++result.count;
