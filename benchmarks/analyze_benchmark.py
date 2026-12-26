@@ -7,6 +7,7 @@ silently interpreted. One invocation analyzes one CSV/configuration file.
 from __future__ import annotations
 
 import argparse
+import datetime as dt
 import json
 from pathlib import Path
 import re
@@ -465,6 +466,15 @@ def main():
         missing_metadata = required_metadata - set(metadata)
         if missing_metadata:
             raise ValueError(f"Metadata JSON missing fields: {sorted(missing_metadata)}")
+        timestamp_utc = metadata["timestamp_utc"]
+        if not isinstance(timestamp_utc, str):
+            raise ValueError("Metadata timestamp_utc must be ISO-8601 with timezone.")
+        try:
+            parsed_timestamp = dt.datetime.fromisoformat(timestamp_utc.replace("Z", "+00:00"))
+        except ValueError as exc:
+            raise ValueError("Metadata timestamp_utc must be ISO-8601 with timezone.") from exc
+        if parsed_timestamp.tzinfo is None or parsed_timestamp.utcoffset() is None:
+            raise ValueError("Metadata timestamp_utc must be ISO-8601 with timezone.")
         if not isinstance(metadata["executable_sha256"], str) or not re.fullmatch(
             r"[0-9a-f]{64}", metadata["executable_sha256"]
         ):
