@@ -89,6 +89,12 @@ def read_dataset(results: Path, stem: str, campaign: str, segment: int | None = 
     expected_rows = 630 if campaign == "2026-12-22" else 810
     if len(rows) != expected_rows:
         raise ValueError(f"{csv_path}: expected {expected_rows} rows, got {len(rows)}")
+    repeat_keys = defaultdict(list)
+    for row in rows:
+        repeat_keys[(row["pair"], row["algorithm"], row["execution_mode"], row["n"])].append(row["repeat"])
+    for key, repeats in repeat_keys.items():
+        if sorted(repeats) != list(range(1, 16)):
+            raise ValueError(f"{csv_path}: incomplete/duplicate repeats for {key}: {sorted(repeats)}")
     if segment is not None and (meta.get("segment_bytes") != segment or any(r["segment_bytes"] != segment for r in rows)):
         raise ValueError(f"{csv_path}: segment size mismatch")
     return rows, meta
@@ -153,7 +159,7 @@ def main() -> None:
     for n in sorted(N_EXPECTED):
         for mode in ("Parallel",):
             for phase in ("compute_ms", "total_ms"):
-                base = thread_lookup.get(("1", n, mode, phase))
+                base = thread_lookup.get((1, n, mode, phase))
                 if base is None:
                     raise ValueError(f"Missing 1-thread V2 baseline for N={n}, {phase}")
                 for item in [r for r in thread_summary if r["n"] == n and
@@ -202,7 +208,8 @@ def main() -> None:
 
     args.output_dir.mkdir(parents=True, exist_ok=True)
     write_csv(args.output_dir / "v2_scheduling_20261222.csv", schedule_summary)
-    write_csv(args.output_dir / "v2_thread_scaling_20261222.csv", thread_summary)\n    write_csv(args.output_dir / "v2_thread_scaling_speedup_efficiency_20261222.csv", scaling_rows)
+    write_csv(args.output_dir / "v2_thread_scaling_20261222.csv", thread_summary)
+    write_csv(args.output_dir / "v2_thread_scaling_speedup_efficiency_20261222.csv", scaling_rows)
     write_csv(args.output_dir / "segment_size_campaigns_20261222_20261226.csv", segment_summary)
     (args.output_dir / "provenance.json").write_text(json.dumps({
         "v2_baseline": {"campaign": "2026-12-22", "source": FILES_22["baseline"],
