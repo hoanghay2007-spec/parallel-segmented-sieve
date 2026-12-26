@@ -69,6 +69,10 @@ struct BenchmarkRecord {
     double compute_ms;
     double io_ms;
     double total_ms;
+    double marker_alloc_ms;
+    double marker_init_ms;
+    std::uint64_t marker_alloc_count;
+    std::uint64_t marker_reuse_count;
 
     std::uint64_t prime_count;
     bool valid;
@@ -208,6 +212,10 @@ BenchmarkRecord run_once(
         result.compute_ms,
         0.0,
         elapsed_ms(total_start, total_end),
+        result.marker_alloc_ms,
+        result.marker_init_ms,
+        result.marker_alloc_count,
+        result.marker_reuse_count,
         result.count,
         valid
     };
@@ -241,6 +249,7 @@ void write_csv(
         << "segment_bytes,v2_chunk_size,"
         << "v2_domain_blocks_per_thread,v2_domain_chunk_blocks,v3_chunk_size,"
         << "init_ms,compute_ms,io_ms,total_ms,"
+        << "marker_alloc_ms,marker_init_ms,marker_alloc_count,marker_reuse_count,"
         << "prime_count,valid\n";
 
     output << std::fixed << std::setprecision(6);
@@ -266,6 +275,10 @@ void write_csv(
             << record.compute_ms << ','
             << record.io_ms << ','
             << record.total_ms << ','
+            << record.marker_alloc_ms << ','
+            << record.marker_init_ms << ','
+            << record.marker_alloc_count << ','
+            << record.marker_reuse_count << ','
             << record.prime_count << ','
             << (record.valid ? 1 : 0)
             << '\n';
