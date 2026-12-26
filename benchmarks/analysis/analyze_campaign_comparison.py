@@ -96,7 +96,7 @@ def read_dataset(results: Path, stem: str, campaign: str, segment: int | None = 
 def v2_summary(rows: list[dict], group_field: str) -> list[dict]:
     groups = defaultdict(list)
     for r in rows:
-        if r["algorithm"] != "V2":
+        if r["algorithm"] != "V2" or r["pair"] != "V1 vs V2":
             continue
         groups[(r[group_field], r["n"], r["execution_mode"])].append(r)
     out = []
@@ -167,11 +167,11 @@ def main() -> None:
     seg_groups = defaultdict(list)
     for r in segment_rows:
         if r["algorithm"] in {"V2", "V3-S", "V3-P", "Cache-S", "Cache-P"}:
-            seg_groups[(r["campaign"], r["segment_bytes"], r["algorithm"], r["n"], r["execution_mode"])].append(r)
+            seg_groups[(r["campaign"], r["segment_bytes"], r["pair"], r["algorithm"], r["n"], r["execution_mode"])].append(r)
     segment_summary = []
-    for (campaign, size, alg, n, mode), rs in sorted(seg_groups.items()):
+    for (campaign, size, pair, alg, n, mode), rs in sorted(seg_groups.items()):
         for phase in PHASES:
-            segment_summary.append({"campaign": campaign, "segment_bytes": size, "algorithm": alg,
+            segment_summary.append({"campaign": campaign, "segment_bytes": size, "pair": pair, "algorithm": alg,
                                     "n": n, "execution_mode": mode, "metric": phase, **stats([r[phase] for r in rs]),
                                     "schedule": sorted({r["schedule"] for r in rs}),
                                     "source_commits": sorted({r["source_commit"] for r in rs})})
