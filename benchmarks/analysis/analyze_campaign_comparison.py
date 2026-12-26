@@ -144,6 +144,29 @@ def main() -> None:
         if key.startswith("threads_"):
             thread_rows.extend(rs)
     thread_summary = v2_summary(thread_rows, "requested_threads")
+    # Matched V2 scaling: 1-thread V2 is the baseline; use actual team size
+    # for efficiency because requested and actual OpenMP team sizes can differ.
+    thread_lookup = {(r["group"], r["n"], r["execution_mode"], r["metric"]): r
+                     for r in thread_summary}
+    scaling_rows = []
+    for n in sorted(N_EXPECTED):
+        for mode in ("Parallel",):
+            for phase in ("compute_ms", "total_ms"):
+                base = thread_lookup.get(("1", n, mode, phase))
+                if base is None:
+                    raise ValueError(f"Missing 1-thread V2 baseline for N={n}, {phase}")
+                for item in [r for r in thread_summary if r["n"] == n and
+                             r["execution_mode"] == mode and r["metric"] == phase]:
+                    actual = item["actual_threads"]
+                    if len(actual) != 1 or actual[0] < 1:
+                        raise ValueError(f"Ambiguous actual thread count: {actual}")
+                    p = actual[0]
+                    speedup = base["median_ms"] / item["median_ms"]
+                    scaling_rows.append({"n": n, "requested_threads": item["group"],
+                                         "actual_threads": p, "metric": phase,
+                                         "baseline_1t_median_ms": base["median_ms"],
+                                         "parallel_median_ms": item["median_ms"],
+                                         "speedup": speedup, "efficiency": speedup / p})
 
     # Segment-size observations: keep 22-Dec and 26-Dec as separate campaigns.
     segment_rows = []
@@ -178,7 +201,7 @@ def main() -> None:
 
     args.output_dir.mkdir(parents=True, exist_ok=True)
     write_csv(args.output_dir / "v2_scheduling_20261222.csv", schedule_summary)
-    write_csv(args.output_dir / "v2_thread_scaling_20261222.csv", thread_summary)
+    write_csv(args.output_dir / "v2_thread_scaling_20261222.csv", thread_summary)\n    write_csv(args.output_dir / "v2_thread_scaling_speedup_efficiency_20261222.csv", scaling_rows)
     write_csv(args.output_dir / "segment_size_campaigns_20261222_20261226.csv", segment_summary)
     (args.output_dir / "provenance.json").write_text(json.dumps({
         "v2_baseline": {"campaign": "2026-12-22", "source": FILES_22["baseline"],
