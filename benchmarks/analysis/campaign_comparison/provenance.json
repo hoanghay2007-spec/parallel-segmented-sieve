@@ -1,0 +1,154 @@
+{
+  "v2_baseline": {
+    "campaign": "2026-12-22",
+    "source": "rerun_20261222_final",
+    "commit_hash": "8d9fa921488b4d9abc533416ad0cc7a2280db9a6"
+  },
+  "scheduling": {
+    "campaign": "2026-12-22",
+    "files": [
+      "rerun_20261222_schedule_schedule-static",
+      "rerun_20261222_schedule_schedule-dynamic"
+    ]
+  },
+  "thread_scaling": {
+    "campaign": "2026-12-22",
+    "requested_threads": [
+      1,
+      2,
+      4,
+      8,
+      12
+    ]
+  },
+  "segment_size": {
+    "campaigns": [
+      "2026-12-22",
+      "2026-12-26"
+    ],
+    "segment_sizes_bytes": [
+      1024,
+      4096,
+      8192,
+      16384,
+      32768,
+      65536,
+      131072,
+      1048576,
+      4194304
+    ],
+    "campaign_metadata": [
+      {
+        "campaign": "2026-12-22",
+        "segment_bytes": 16384,
+        "commit_hash": "8d9fa921488b4d9abc533416ad0cc7a2280db9a6",
+        "schedule": "dynamic",
+        "v2_chunk_size": 8,
+        "v3_chunk_size": 4
+      },
+      {
+        "campaign": "2026-12-22",
+        "segment_bytes": 32768,
+        "commit_hash": "8d9fa921488b4d9abc533416ad0cc7a2280db9a6",
+        "schedule": "dynamic",
+        "v2_chunk_size": 8,
+        "v3_chunk_size": 4
+      },
+      {
+        "campaign": "2026-12-22",
+        "segment_bytes": 65536,
+        "commit_hash": "8d9fa921488b4d9abc533416ad0cc7a2280db9a6",
+        "schedule": "dynamic",
+        "v2_chunk_size": 8,
+        "v3_chunk_size": 4
+      },
+      {
+        "campaign": "2026-12-26",
+        "segment_bytes": 1024,
+        "commit_hash": "05892ed02a3b331bf2456e3c88923f09eee1dcb0",
+        "schedule": "static",
+        "v2_chunk_size": 1,
+        "v3_chunk_size": 1
+      },
+      {
+        "campaign": "2026-12-26",
+        "segment_bytes": 4096,
+        "commit_hash": "05892ed02a3b331bf2456e3c88923f09eee1dcb0",
+        "schedule": "static",
+        "v2_chunk_size": 1,
+        "v3_chunk_size": 1
+      },
+      {
+        "campaign": "2026-12-26",
+        "segment_bytes": 8192,
+        "commit_hash": "05892ed02a3b331bf2456e3c88923f09eee1dcb0",
+        "schedule": "static",
+        "v2_chunk_size": 1,
+        "v3_chunk_size": 1
+      },
+      {
+        "campaign": "2026-12-26",
+        "segment_bytes": 16384,
+        "commit_hash": "05892ed02a3b331bf2456e3c88923f09eee1dcb0",
+        "schedule": "static",
+        "v2_chunk_size": 1,
+        "v3_chunk_size": 1
+      },
+      {
+        "campaign": "2026-12-26",
+        "segment_bytes": 32768,
+        "commit_hash": "05892ed02a3b331bf2456e3c88923f09eee1dcb0",
+        "schedule": "static",
+        "v2_chunk_size": 1,
+        "v3_chunk_size": 1
+      },
+      {
+        "campaign": "2026-12-26",
+        "segment_bytes": 65536,
+        "commit_hash": "05892ed02a3b331bf2456e3c88923f09eee1dcb0",
+        "schedule": "static",
+        "v2_chunk_size": 1,
+        "v3_chunk_size": 1
+      },
+      {
+        "campaign": "2026-12-26",
+        "segment_bytes": 131072,
+        "commit_hash": "05892ed02a3b331bf2456e3c88923f09eee1dcb0",
+        "schedule": "static",
+        "v2_chunk_size": 1,
+        "v3_chunk_size": 1
+      },
+      {
+        "campaign": "2026-12-26",
+        "segment_bytes": 1048576,
+        "commit_hash": "05892ed02a3b331bf2456e3c88923f09eee1dcb0",
+        "schedule": "static",
+        "v2_chunk_size": 1,
+        "v3_chunk_size": 1
+      },
+      {
+        "campaign": "2026-12-26",
+        "segment_bytes": 4194304,
+        "commit_hash": "05892ed02a3b331bf2456e3c88923f09eee1dcb0",
+        "schedule": "static",
+        "v2_chunk_size": 1,
+        "v3_chunk_size": 1
+      }
+    ],
+    "interpretation": "Separate campaigns; do not pool repeats or attribute cross-campaign differences solely to segment size."
+  },
+  "excluded_campaign": "2026-12-24",
+  "n_values": [
+    1000000,
+    10000000,
+    100000000
+  ],
+  "warmup_count": 1,
+  "repeats": 15,
+  "timing_phases": [
+    "init_ms",
+    "compute_ms",
+    "io_ms",
+    "total_ms"
+  ]
+}
