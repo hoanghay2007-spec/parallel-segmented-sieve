@@ -37,7 +37,9 @@ def save_schedule(rows,out):
 
 def save_segments(rows,out):
     rows=[r for r in rows if r["metric"]=="compute_ms" and r["execution_mode"]=="Parallel"
-          and ((r["algorithm"]=="V2" and r["pair"]=="V1 vs V2") or\n               (r["algorithm"]=="V3-P" and r["pair"]=="V3-S vs V3-P") or\n               (r["algorithm"]=="Cache-P" and r["pair"]=="Cache-S vs Cache-P"))]
+          and ((r["algorithm"]=="V2" and r["pair"]=="V1 vs V2") or
+               (r["algorithm"]=="V3-P" and r["pair"]=="V3-S vs V3-P") or
+               (r["algorithm"]=="Cache-P" and r["pair"]=="Cache-S vs Cache-P"))]
     ns=sorted({int(r["n"]) for r in rows})
     for n in ns:
         fig,ax=plt.subplots(figsize=(8,5))
