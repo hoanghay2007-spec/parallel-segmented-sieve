@@ -243,3 +243,68 @@ Nhóm chịu trách nhiệm về tính đúng đắn, bản quyền, số liệu
 - **Tóm tắt Prompt:** Rà soát phép nhân trong các implementation và sửa vị trí `team_size * v2_mark_chunk_size` tại `src/openmp/openmp_sieve.cpp`.
 - **Phần kết quả tiếp nhận & Lưu ý kiểm chứng:** Chuyển cả hai toán hạng sang `std::int64_t` trước khi nhân, lưu vào `parallel_threshold`, sau đó so sánh với `steps`. Không chỉ cast kết quả sau phép nhân vì khi đó phép nhân kiểu `int` đã có thể overflow.
 - **Kiểm chứng:** Thay đổi chỉ điều chỉnh kiểu tính toán của ngưỡng, không đổi điều kiện toán học với các cấu hình nằm trong miền biểu diễn. Cần chạy Debug/Release CTest và UBSan nếu toolchain hỗ trợ. Chưa có kết quả kiểm thử tại thời điểm ghi nhật ký.
+
+### 18. Cài đặt cấu hình OpenMP scheduling
+
+- **Thời gian:** 2026-12-05
+- **Người sử dụng:** Lê Thị Thu Hiền
+- **Công cụ/mô hình:** Claude Code – Claude Sonnet 5.5
+- **Mục đích:** Cài đặt hàm `configure_openmp_schedule` theo interface trong `include/sieve/scheduling.hpp`.
+- **Prompt hoặc tóm tắt prompt:** Làm phần việc scheduling được phân công theo kế hoạch từng bước nhỏ: viết mã, build, chạy thử và giải thích.
+- **Kết quả:** AI viết mã trong `src/common/scheduling.cpp`: kiểm tra `chunk_size >= 1`, đặt lịch static/dynamic bằng `omp_set_schedule`.
+- **Phần đã sử dụng:** Toàn bộ mã của `src/common/scheduling.cpp`.
+- **Chỉnh sửa của nhóm:** Không
+- **Kiểm chứng:** AI build bằng g++ 16.2.0 (`-std=c++17 -O2 -fopenmp -Wall -Wextra -Wpedantic`), không có cảnh báo; chương trình thử tạm (không đưa vào repo) đạt: `omp_get_schedule` đúng policy và chunk, vòng lặp `schedule(runtime)` với static chunk 3 và 4 thread chia đúng, chunk 0 và -1 bị từ chối. Chưa thử phân phối của dynamic và chưa tích hợp với V2/V3-P.
+- **Commit/issue liên quan:** nhánh `feature/benchmark` (chưa merge vào `main`), commit 2b81335
+
+### 19. Ma trận thí nghiệm và môi trường đo
+
+- **Thời gian:** 2026-12-07
+- **Người sử dụng:** Lê Thị Thu Hiền
+- **Công cụ/mô hình:** Claude Code – Claude Sonnet 5.5
+- **Mục đích:** Bổ sung `docs/experiments.md` trước khi viết benchmark.
+- **Prompt hoặc tóm tắt prompt:** Làm bước tiếp theo trong kế hoạch: ghi môi trường đo và ma trận thí nghiệm.
+- **Kết quả:** AI soạn ma trận E1-E6 (mục 3.1), đề xuất ranh giới đo (5.1), bảng môi trường (8.1) và quy tắc đo trên nhiều máy (8.2).
+- **Phần đã sử dụng:** Các mục 3.1, 5.1, 8.1, 8.2.
+- **Chỉnh sửa của nhóm:** Không
+- **Kiểm chứng:** AI lấy thông số máy và phiên bản công cụ bằng lệnh trên máy đo. Ma trận và ranh giới đo là đề xuất, chưa chạy thử và chưa được nhóm xác nhận.
+- **Commit/issue liên quan:** nhánh `feature/benchmark` (chưa merge vào `main`), commit b2e2884
+
+### 20. Đọc tham số dòng lệnh cho chương trình benchmark
+
+- **Thời gian:** 2026-12-16
+- **Người sử dụng:** Lê Thị Thu Hiền
+- **Công cụ/mô hình:** Claude Code – Claude Opus 5.5
+- **Mục đích:** Viết bước đầu tiên của `benchmarks/benchmark.cpp`.
+- **Prompt hoặc tóm tắt prompt:** Làm tiếp phần benchmark theo từng bước nhỏ, bắt đầu từ đọc tham số.
+- **Kết quả:** AI viết mã đọc và kiểm tra variant, N, threads, segment, schedule, chunk, output mode; in lại cấu hình. Chưa gọi hàm sàng và chưa đo thời gian.
+- **Phần đã sử dụng:** Toàn bộ mã của `benchmarks/benchmark.cpp`.
+- **Chỉnh sửa của nhóm:** Không
+- **Kiểm chứng:** AI build bằng MSVC (`/std:c++17 /W4 /permissive-`), không có cảnh báo từ trình biên dịch; chạy thử 3 cấu hình hợp lệ và 11 trường hợp sai tham số, kết quả đúng như mong đợi. Chưa build bằng g++ và chưa thêm vào CMake.
+- **Commit/issue liên quan:** nhánh `feature/benchmark` (chưa merge vào `main`), commit 0bcea77
+
+### 21. Hoàn thiện công cụ benchmark
+
+- **Thời gian:** 2026-12-16
+- **Người sử dụng:** Lê Thị Thu Hiền
+- **Công cụ/mô hình:** Claude Code – Claude Opus 5.5
+- **Mục đích:** Viết phần đo thời gian, chạy ma trận thí nghiệm, thống kê và vẽ biểu đồ.
+- **Prompt hoặc tóm tắt prompt:** Làm hoàn thiện phần benchmark còn lại.
+- **Kết quả:** AI viết phần đo và xuất CSV trong `benchmarks/benchmark.cpp`, target `benchmark` trong `CMakeLists.txt`, `run_benchmarks.py`, `analyze_results.py`, `plot_results.py` và bổ sung `docs/experiments.md` (mục 3.1, 5.1, 7).
+- **Phần đã sử dụng:** Toàn bộ các phần trên.
+- **Chỉnh sửa của nhóm:** Không
+- **Kiểm chứng:** AI build bằng g++ 16.2.0 và chạy thử toàn bộ quy trình trên máy Intel i7-3770K với mã sàng tạm do AI viết (không đưa vào repo). Số liệu thử đã loại bỏ, không phải kết quả thực nghiệm. Chưa chạy với V1-V3 của nhóm vì chưa có mã.
+- **Commit/issue liên quan:** nhánh `feature/benchmark` (chưa merge vào `main`), commit bc55ae8, f802a80, 49528b9
+
+### 22. Phân tích hiệu năng V2
+
+- **Thời gian:** 2026-12-23
+- **Người sử dụng:** Lê Thị Thu Hiền
+- **Công cụ/mô hình:** Claude Code – Claude Opus 5.6
+- **Mục đích:** Viết `docs/v2_performance_review.md` theo phân công của nhóm.
+- **Prompt hoặc tóm tắt prompt:** Đọc repository và phân công của nhóm, lập kế hoạch, phân tích kết quả V2 theo N, thread, schedule, chunk; đề xuất thí nghiệm tiếp theo và phân biệt dữ liệu với giả thuyết.
+- **Kết quả:** AI tính lại thống kê từ 19 file `rerun_20261222_*.csv`, đo thăm dò V2 với chunk lớn trên máy Apple M5 và soạn toàn bộ tài liệu.
+- **Phần đã sử dụng:** Toàn bộ nội dung `docs/v2_performance_review.md`.
+- **Chỉnh sửa của nhóm:** Không
+- **Kiểm chứng:** Median tính lại khớp với `speedup.csv` của nhóm. Số đo thăm dò do AI chạy thật bằng mã và benchmark driver của repository, mọi dòng có `valid = 1`; CSV thăm dò không đưa vào repository. Không sửa mã nguồn và CSV gốc. Chưa đo lại trên máy đo của nhóm, chưa dùng profiler.
+- **Commit/issue liên quan:** nhánh `docs/v2-performance-review`
