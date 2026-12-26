@@ -339,3 +339,15 @@ Nhóm chịu trách nhiệm về tính đúng đắn, bản quyền, số liệu
 - **Tóm tắt Prompt:** Bổ sung validation ISO-8601 có timezone cho metadata benchmark và phục hồi các log gốc tương ứng với 9 CSV segment sweep ngày 26/12.
 - **Phần kết quả tiếp nhận & Lưu ý kiểm chứng:** Cập nhật `benchmarks/analyze_benchmark.py` để parse `timestamp_utc` bằng `datetime.fromisoformat`, chấp nhận hậu tố `Z` và từ chối timestamp sai định dạng hoặc thiếu timezone. Bổ sung 9 file `.log` nguyên bản từ branch benchmark nguồn vào `benchmarks/results/`, không tạo log giả và không thay đổi CSV/metadata. Cần CI Debug/Release chạy lại toàn bộ CTest; đặc biệt xác nhận `AnalyzerRejectsMalformedMetadata` và `BenchmarkArtifactTriplets` PASS. Chưa có kết quả CI sau commit tại thời điểm ghi mục này.
 - **Commit/issue liên quan:** PR #28, branch `integration/segment-allocation-validation`.
+
+
+### 27. Tổ chức phân tích scheduling, thread scaling và segment-size theo provenance
+
+- **Thời gian:** 2026-12-26
+- **Người sử dụng:** Nhóm Segmented Sieve
+- **Công cụ/mô hình:** ChatGPT – GPT-6
+- **Mục đích sử dụng:** Xây dựng pipeline phân tích các benchmark scheduling, thread scaling và segment-size theo đúng phạm vi dữ liệu đã thống nhất.
+- **Tóm tắt Prompt:** Chỉ dùng V2 baseline, scheduling và thread scaling ngày 22/12; ghép segment-size ngày 22/12 với các segment bổ sung ngày 26/12; tuyệt đối loại ngày 24/12.
+- **Phần kết quả tiếp nhận:** Thêm `benchmarks/analysis/analyze_campaign_comparison.py`, `plot_campaign_comparison.py` và tài liệu `campaign_comparison/README.md`. Sao chép CSV, log và metadata gốc ngày 22/12 vào `benchmarks/results/campaign_20261222/`. Pipeline xuất thống kê Median, Min/Max, Q1/Q3, IQR, Std; tách Init/Compute/I/O/Total; tính speedup/efficiency thread scaling V2 dựa trên baseline V2 một luồng và actual thread count. Segment-size giữ campaign ngày 22/12 và 26/12 thành hai nhóm độc lập, không gộp repetitions.
+- **Lưu ý kiểm chứng:** Không sử dụng dữ liệu ngày 24/12. Hai campaign segment-size khác schedule/chunk/provenance nên không được kết luận khác biệt thời gian chỉ do segment size. Không có số liệu mới được tự tạo. Cần chạy script phân tích và plotting trên checkout đầy đủ, kiểm tra output CSV/PNG, sau đó đối chiếu các summary với raw CSV. CI Debug/Release không thay thế việc chạy pipeline phân tích dữ liệu.
+- **Commit/issue liên quan:** PR #29, branch `analysis/scheduling-thread-scaling-segment-merged`.
