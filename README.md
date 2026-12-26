@@ -159,3 +159,8 @@ Chi tiết và giới hạn xem `docs/architecture.md`, `docs/algorithm.md`, `do
 ## Nhóm
 
 Thành viên, module ownership và cross-review được ghi trong `CONTRIBUTIONS.md`. Git history là bằng chứng cuối cùng cho đóng góp thực tế.
+
+
+## Official benchmark dataset policy
+
+The report's authoritative baseline and excluded historical runs are defined in [`benchmarks/results/RESULTS_POLICY.md`](benchmarks/results/RESULTS_POLICY.md). The 2026-12-24 files are retained for provenance but excluded from official report analysis. Do not delete or merge them into the 2026-12-22 baseline.
