@@ -37,3 +37,30 @@ The 16/32/64/128 KiB values are included as bridge controls against the earlier 
 - The marker capacity is the number of odd-only candidates because the implementation uses one `uint8_t` per candidate.
 - Buffer allocation time and buffer zero-initialization time must be reported separately from algorithmic marking/counting time, and the timing methodology must state whether parallel values are wall-clock or sum of per-thread durations.
 - Buffer reuse alone does not prove fewer cache misses. Cache-miss claims require hardware performance counters.
+
+
+## Marker-buffer instrumentation (new runs)
+
+New benchmark CSVs include `marker_alloc_ms`, `marker_init_ms`,
+`marker_alloc_count`, and `marker_reuse_count`.
+
+- `marker_alloc_ms`: accumulated duration spent in `vector::reserve()`.
+- `marker_init_ms`: accumulated duration spent in `vector::resize(..., 0)`,
+  i.e. initializing the active marker elements after capacity reservation.
+- `marker_alloc_count`: number of marker buffers whose capacity was reserved.
+- `marker_reuse_count`: number of segment executions beyond the first use of
+  each active worker buffer (zero for V3, which allocates a buffer per segment).
+
+For V3-P, allocation and initialization durations are summed across workers;
+they are aggregate operation time, not elapsed wall-clock time and must not be
+added to `compute_ms` or interpreted as a separate wall-clock phase.
+Cache-P allocates one marker buffer per requested worker before the OpenMP
+loop and reuses it; if the runtime creates fewer workers, unused preallocated
+buffers remain reflected in `marker_alloc_count`. The reuse count uses the
+observed team size. These fields are diagnostic breakdowns within Compute;
+the existing Init/Compute/I/O/Total definitions remain unchanged.
+
+The reserve/resize split is an operational measurement, not a guarantee that
+allocator bookkeeping and physical page commitment are fully separable on
+every operating system. Interpret it together with total Compute time and
+the recorded platform/compiler metadata.
