@@ -183,7 +183,7 @@ def make_configs(args):
 
     defaults = {
         "threads": [1, 2, 4, 8, 12],
-        "segment-bytes": [16 * 1024, 32 * 1024, 64 * 1024],
+        "segment-bytes": [1024, 4096, 8192, 16384, 32768, 65536, 131072, 1048576, 4194304],
         "schedule": ["static", "dynamic"],
         "v2-chunk": [1, 2, 4, 8],
         "v3-chunk": [1, 2, 4, 8],
