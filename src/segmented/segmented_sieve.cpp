@@ -22,6 +22,8 @@ using Clock = std::chrono::steady_clock;
 struct SegmentResult {
     std::uint64_t count = 0;
     PrimeList primes;
+    double marker_alloc_ms = 0.0;
+    double marker_init_ms = 0.0;
 };
 
 struct alignas(64) SegmentCount {
@@ -96,7 +98,16 @@ SegmentResult process_segment(
     const Limit high_exclusive = static_cast<Limit>(2) * end + 3;
 
     // 0: chưa bị đánh dấu hợp số; 1: hợp số.
-    std::vector<std::uint8_t> is_composite(end - begin, 0);
+    std::vector<std::uint8_t> is_composite;
+    auto alloc_start = Clock::now();
+    is_composite.reserve(end - begin);
+    auto alloc_end = Clock::now();
+    result.marker_alloc_ms = elapsed_ms(alloc_start, alloc_end);
+
+    auto init_start = Clock::now();
+    is_composite.resize(end - begin, 0);
+    auto init_end = Clock::now();
+    result.marker_init_ms = elapsed_ms(init_start, init_end);
 
     // Đánh dấu các bội lẻ của từng Base Prime.
     for (Prime base_prime : base_primes) {
@@ -192,6 +203,8 @@ SieveResult run_segmented_sieve(
 
     // Mỗi segment ghi vào một vị trí riêng.
     std::vector<SegmentCount> segment_counts(segment_count);
+    std::vector<double> segment_alloc_ms(segment_count, 0.0);
+    std::vector<double> segment_init_ms(segment_count, 0.0);
 
     const bool collect_primes =
         config.output_mode == OutputMode::CollectPrimes;
@@ -219,6 +232,8 @@ SieveResult run_segmented_sieve(
         );
 
         segment_counts[segment_index].value = segment_result.count;
+        segment_alloc_ms[segment_index] = segment_result.marker_alloc_ms;
+        segment_init_ms[segment_index] = segment_result.marker_init_ms;
 
         if (collect_primes) {
             segment_primes[segment_index] =
@@ -255,6 +270,14 @@ SieveResult run_segmented_sieve(
             process_one(i);
         }
     }
+
+    // Tổng thời gian thao tác buffer là tổng các lần reserve/resize.
+    // Với V3-P đây là aggregate worker time, không phải wall-clock phase.
+    for (std::size_t i = 0; i < segment_count; ++i) {
+        result.marker_alloc_ms += segment_alloc_ms[i];
+        result.marker_init_ms += segment_init_ms[i];
+    }
+    result.marker_alloc_count = static_cast<std::uint64_t>(segment_count);
 
     // Số 2 được xử lý riêng vì segment chỉ lưu số lẻ.
     result.count = config.n >= 2 ? 1 : 0;
