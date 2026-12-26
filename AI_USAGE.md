@@ -351,3 +351,9 @@ Nhóm chịu trách nhiệm về tính đúng đắn, bản quyền, số liệu
 - **Phần kết quả tiếp nhận:** Thêm `benchmarks/analysis/analyze_campaign_comparison.py`, `plot_campaign_comparison.py` và tài liệu `campaign_comparison/README.md`. Sao chép CSV, log và metadata gốc ngày 22/12 vào `benchmarks/results/campaign_20261222/`. Pipeline xuất thống kê Median, Min/Max, Q1/Q3, IQR, Std; tách Init/Compute/I/O/Total; tính speedup/efficiency thread scaling V2 dựa trên baseline V2 một luồng và actual thread count. Segment-size giữ campaign ngày 22/12 và 26/12 thành hai nhóm độc lập, không gộp repetitions.
 - **Lưu ý kiểm chứng:** Không sử dụng dữ liệu ngày 24/12. Hai campaign segment-size khác schedule/chunk/provenance nên không được kết luận khác biệt thời gian chỉ do segment size. Không có số liệu mới được tự tạo. Cần chạy script phân tích và plotting trên checkout đầy đủ, kiểm tra output CSV/PNG, sau đó đối chiếu các summary với raw CSV. CI Debug/Release không thay thế việc chạy pipeline phân tích dữ liệu.
 - **Commit/issue liên quan:** PR #29, branch `analysis/scheduling-thread-scaling-segment-merged`.
+
+
+## 2026-12-26 — Sửa và bổ sung kiểm chứng pipeline phân tích campaign (PR #29)
+- **Mục đích sử dụng:** Rà soát lỗi còn sót trong script phân tích/plot sau khi CI C++ báo thành công.
+- **Tóm tắt Prompt:** Kiểm tra toàn bộ pipeline V2 scheduling, thread scaling và segment-size; sửa lỗi cú pháp, baseline lookup và tăng kiểm chứng dữ liệu.
+- **Phần kết quả tiếp nhận & Lưu ý kiểm chứng:** Sửa literal `\\n` còn sót trong hai script; sửa khóa tra cứu baseline 1-thread từ chuỗi `"1"` thành số nguyên `1`; bổ sung kiểm tra repeat index đủ 1..15 và không trùng; thêm bước `py_compile`, chạy analyzer và plotting vào CI. Chỉ coi pipeline được xác nhận khi CI mới chạy qua bước này. Không tạo số liệu benchmark mới; dữ liệu 24/12 vẫn bị loại trừ.
