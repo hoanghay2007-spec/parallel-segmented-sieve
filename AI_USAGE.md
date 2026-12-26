@@ -328,3 +328,14 @@ Nhóm chịu trách nhiệm về tính đúng đắn, bản quyền, số liệu
 - **Tóm tắt Prompt:** Giữ nguyên CSV/metadata/log baseline 22/12; chỉ tạo ngoại lệ validator cho đúng artifact lịch sử, không nới lỏng kiểm tra các benchmark mới.
 - **Phần kết quả tiếp nhận:** Sửa `tests/verify_benchmark_artifacts.py`: chỉ nhận diện ngoại lệ khi CSV có tên `rerun_20261222_final.csv` và `commit_hash` đúng bằng `8d9fa921488b4d9abc533416ad0cc7a2280db9a6`. Với đúng baseline này, validator không bắt buộc `executable_sha256` và `executable_size_bytes`; nếu một trong hai trường hiện diện thì vẫn kiểm tra định dạng/giá trị. Tất cả artifact khác vẫn bắt buộc đủ hai trường.
 - **Lưu ý kiểm chứng:** Không sửa hoặc tái tạo dữ liệu lịch sử và không điền hash/kích thước executable suy đoán. Commit thay đổi validator: `6fefe605af6672532685b6ee18c79e858d53b26c`. Cần pull commit về máy, chạy lại toàn bộ CTest (không loại trừ test nào) và xác nhận `BenchmarkArtifactTriplets` PASS. Chưa có kết quả kiểm chứng sau thay đổi tại thời điểm ghi mục này.
+
+
+### 26. Khắc phục CI: metadata timestamp và benchmark log triplets
+
+- **Thời gian:** 2026-12-26
+- **Người sử dụng:** Nhóm Segmented Sieve
+- **Công cụ/mô hình:** ChatGPT – GPT-6
+- **Mục đích sử dụng:** Sửa hai lỗi CTest trên GitHub Actions Debug/Release trong PR #28.
+- **Tóm tắt Prompt:** Bổ sung validation ISO-8601 có timezone cho metadata benchmark và phục hồi các log gốc tương ứng với 9 CSV segment sweep ngày 26/12.
+- **Phần kết quả tiếp nhận & Lưu ý kiểm chứng:** Cập nhật `benchmarks/analyze_benchmark.py` để parse `timestamp_utc` bằng `datetime.fromisoformat`, chấp nhận hậu tố `Z` và từ chối timestamp sai định dạng hoặc thiếu timezone. Bổ sung 9 file `.log` nguyên bản từ branch benchmark nguồn vào `benchmarks/results/`, không tạo log giả và không thay đổi CSV/metadata. Cần CI Debug/Release chạy lại toàn bộ CTest; đặc biệt xác nhận `AnalyzerRejectsMalformedMetadata` và `BenchmarkArtifactTriplets` PASS. Chưa có kết quả CI sau commit tại thời điểm ghi mục này.
+- **Commit/issue liên quan:** PR #28, branch `integration/segment-allocation-validation`.
