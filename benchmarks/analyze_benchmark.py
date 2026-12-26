@@ -39,11 +39,15 @@ V2_DOMAIN_COLUMNS = (
     "v2_domain_chunk_blocks",
 )
 TIMES = ["init_ms", "compute_ms", "io_ms", "total_ms"]
+BUFFER_TIMES = ["marker_alloc_ms", "marker_init_ms"]
+BUFFER_COUNTS = ["marker_alloc_count", "marker_reuse_count"]
 PHASE_LABELS = {
     "init_ms": "Init time (ms)",
     "compute_ms": "Compute time (ms)",
     "io_ms": "I/O time (ms)",
     "total_ms": "Total time (ms)",
+    "marker_alloc_ms": "Marker allocation time (aggregate ms)",
+    "marker_init_ms": "Marker initialization time (aggregate ms)",
 }
 BASE_CONFIG = [
     "requested_threads", "segment_bytes", "schedule",
@@ -166,10 +170,14 @@ def load_and_validate(path: Path, min_repeats: int) -> pd.DataFrame:
              "schedule", "output_mode"]
     )
 
+    present_buffer = [c for c in (*BUFFER_TIMES, *BUFFER_COUNTS) if c in df.columns]
+    if present_buffer and len(present_buffer) != len(BUFFER_TIMES) + len(BUFFER_COUNTS):
+        raise ValueError("Incomplete marker-buffer instrumentation schema.")
+
     numeric = [
         "n", "repeat", "actual_threads", "requested_threads", "segment_bytes",
         "v2_chunk_size", "v3_chunk_size", "prime_count", "valid",
-        *present_domain, *TIMES,
+        *present_domain, *TIMES, *present_buffer,
     ]
     for col in numeric:
         df[col] = pd.to_numeric(df[col], errors="coerce")
@@ -191,6 +199,8 @@ def load_and_validate(path: Path, min_repeats: int) -> pd.DataFrame:
 
     if (df[TIMES] < 0).any().any():
         raise ValueError("Negative timing values are not allowed.")
+    if present_buffer and (df[BUFFER_TIMES + BUFFER_COUNTS] < 0).any().any():
+        raise ValueError("Negative marker-buffer metrics are not allowed.")
     positive_cols = [
         "n", "repeat", "actual_threads", "requested_threads",
         "segment_bytes", "v2_chunk_size", "v3_chunk_size", *present_domain,
@@ -506,7 +516,7 @@ def statistics(df: pd.DataFrame, config_cols: list[str]) -> pd.DataFrame:
     rows = []
     for keys, group in df.groupby(group_cols, dropna=False, sort=False):
         meta = dict(zip(group_cols, keys))
-        for metric in TIMES:
+        for metric in [*TIMES, *(BUFFER_TIMES if all(c in df.columns for c in BUFFER_TIMES) else [])]:
             x = group[metric].astype(float)
             q1, q3 = x.quantile(0.25), x.quantile(0.75)
             iqr = q3 - q1
@@ -688,7 +698,7 @@ def plot_outputs(
         directory.mkdir(parents=True, exist_ok=True)
 
     # Absolute phase timings: all four timing phases.
-    for metric in TIMES:
+    for metric in [*TIMES, *(BUFFER_TIMES if all(c in stats.metric.unique() for c in BUFFER_TIMES) else [])]:
         metric_group = stats[stats.metric == metric]
         for (pair, *cfg), group in metric_group.groupby(
             ["pair", *config_cols], dropna=False, sort=False
