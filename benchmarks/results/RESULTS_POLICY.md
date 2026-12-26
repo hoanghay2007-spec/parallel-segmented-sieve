@@ -10,7 +10,7 @@ The report's frozen baseline is the rerun performed on **2026-12-22**:
 - Sidecar metadata: `benchmarks/results/rerun_20261222_final.metadata.json`
 - Configuration recorded in metadata: N = 10^6, 10^7, 10^8; 15 repetitions; one warm-up; 16 KiB segment; 12 requested threads; Dynamic schedule; CountOnly.
 
-The baseline CSV and metadata must be copied into the active analysis branch before generating the final report figures. Until then, the source ref above is the canonical provenance pointer, not a claim that those files exist on this branch.
+The baseline CSV, metadata, and original run log have been copied into this branch at the paths listed above. Their contents are preserved byte-for-byte from the source branch.
 
 ## Excluded from report calculations
 
