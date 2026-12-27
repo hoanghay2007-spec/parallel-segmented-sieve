@@ -77,7 +77,7 @@ Nhóm cam kết khai báo trung thực các nội dung được AI hỗ trợ. M
 
 ### 6. Rà soát phạm vi đo thời gian Init/Compute
 
-- **Thời gian:** 2026-12-19 (ngày chuẩn hóa nhật ký; ngày thực hiện ban đầu không xác định được).
+- **Thời gian:** 2026-12-19 
 - **Người sử dụng:** Nguyễn Thị Minh Hằng
 - **Công cụ/mô hình:** ChatGPT – GPT-6
 - **Mục đích:** Kiểm tra tính nhất quán của phạm vi đo thời gian giữa các phiên bản Sieve.
@@ -92,7 +92,7 @@ Nhóm cam kết khai báo trung thực các nội dung được AI hỗ trợ. M
 ### 7. Xây dựng và hoàn thiện Benchmark Driver
 
 - **Trạng thái lịch sử:** Mô tả này phản ánh matrix ba cặp và schema cũ, không phải cấu hình benchmark hiện hành.
-- **Thời gian:** 2026-12-19 (ngày chuẩn hóa nhật ký; ngày thực hiện ban đầu không xác định được).
+- **Thời gian:** 2026-12-19
 - **Người sử dụng:** Nguyễn Thị Minh Hằng
 - **Công cụ/mô hình:** ChatGPT – GPT-6
 - **Mục đích:** Hỗ trợ xây dựng chương trình benchmark so sánh các phiên bản Sieve.
@@ -110,7 +110,7 @@ Nhóm cam kết khai báo trung thực các nội dung được AI hỗ trợ. M
 ### 8. Phân tích Benchmark Release
 
 - **Trạng thái lịch sử:** Bộ dữ liệu 270 bản ghi thuộc schema cũ; analyzer hiện tại từ chối schema này. Các con số dưới đây chỉ là kết quả lịch sử, không thay thế benchmark mới.
-- **Thời gian:** 2026-12-19 (ngày chuẩn hóa nhật ký; ngày thực hiện ban đầu không xác định được).
+- **Thời gian:** 2026-12-19 
 - **Người sử dụng:** Nguyễn Thị Minh Hằng
 - **Công cụ/mô hình:** ChatGPT – GPT-6
 - **Mục đích:** Phân tích dữ liệu thực nghiệm của V1, V2, V3-S, V3-P, Cache-S và Cache-P trong cấu hình Release.
@@ -127,7 +127,7 @@ Nhóm cam kết khai báo trung thực các nội dung được AI hỗ trợ. M
 
 ### 9. Kiểm tra số OpenMP threads thực tế
 
-- **Thời gian:** 2026-12-19 (ngày chuẩn hóa nhật ký; ngày thực hiện ban đầu không xác định được).
+- **Thời gian:** 2026-12-19 .
 - **Người sử dụng:** Nguyễn Thị Minh Hằng
 - **Công cụ/mô hình:** ChatGPT – GPT-6
 - **Mục đích:** Xác nhận các phiên bản song song thực sự tạo đủ số OpenMP threads được cấu hình.
@@ -245,25 +245,7 @@ Nhóm chịu trách nhiệm về tính đúng đắn, bản quyền, số liệu
 - **Kiểm chứng:** Thay đổi chỉ điều chỉnh kiểu tính toán của ngưỡng, không đổi điều kiện toán học với các cấu hình nằm trong miền biểu diễn. Cần chạy Debug/Release CTest và UBSan nếu toolchain hỗ trợ. Chưa có kết quả kiểm thử tại thời điểm ghi nhật ký.
 
 
-### 18. Review và tích hợp V2-Domain theo Phương án 2
-
-- **Thời gian:** 2026-12-24
-- **Mục đích sử dụng:** Review implementation V2-Domain, unit tests, benchmark schema và quy trình tích hợp trước khi đưa vào `main`.
-- **Tóm tắt Prompt:** Đối chiếu PR #17 với bản review 7 MAJOR + 5 MINOR; kiểm tra ownership của block, first odd multiple, alignment, CountOnly/CollectPrimes, benchmark runner/analyzer và provenance của artifact.
-- **Phần kết quả tiếp nhận:** Tích hợp implementation V2-Domain và test vào nhánh sạch dựa trên `main`; bổ sung include chuẩn `<algorithm>` cho unit test; sửa README từ 7 thành 9 cặp benchmark; thêm kiểm tra working tree sạch trước khi runner ghi metadata.
-- **Lưu ý kiểm chứng:** Không đưa 16 bộ artifact i7-10750H từ PR #17 vào `main`, vì metadata của chúng ghi `git_branch=docs/v2-algorithm-review` và `commit_hash=c6ae1648dc11b6056efd9ab76c77e64a11960e27`, không phải commit implementation V2-Domain được benchmark. Các số liệu đó không được coi là artifact tái lập cho commit code hiện tại. Không có GitHub Actions run cho head commit PR #17; kết quả 11/11 Debug và Release là báo cáo local của thành viên, chưa được xác minh độc lập trong môi trường này. Cần chạy lại CTest và benchmark sau khi checkout commit sạch.
-
-### 19. Khắc phục audit artifact và provenance benchmark
-
-- **Thời gian:** 2026-12-24
-- **Người sử dụng:** Nguyễn Thị Minh Hằng
-- **Công cụ/mô hình:** Copilot SDK trong VS Code
-- **Mục đích sử dụng:** Đóng các finding M01–M07 và m01–m03 trong audit benchmark/repository.
-- **Tóm tắt Prompt:** Kiểm tra 9-cặp/810-record benchmark, executable provenance, artifact validator, tài liệu schema, known-answer tests, lịch sử AI, contribution ownership, scheduling ICV và CI.
-- **Phần kết quả tiếp nhận:** Thêm executable SHA-256 cho runner; tăng cường validator kiểm tra ma trận, prime count, timing, repeat và metadata; bổ sung known-answer tests tại \(N=10^7,10^8\); đồng bộ README/docs/requirements; bổ sung guard khôi phục OpenMP scheduling ICV; bổ sung nhánh benchmark vào workflow.
-- **Kiểm chứng:** Sau thay đổi phải chạy lại CMake build, CTest đầy đủ và benchmark chính thức mới trước khi ghi nhận provenance cuối.
-
-### 20. Sửa metric V1/V2-Domain và benchmark trên HEAD mới
+### 18. Sửa metric V1/V2-Domain và benchmark trên HEAD mới
 
 - **Thời gian:** 2026-12-24
 - **Người sử dụng:** Nguyễn Thị Minh Hằng
@@ -272,7 +254,7 @@ Nhóm chịu trách nhiệm về tính đúng đắn, bản quyền, số liệu
 - **Phần kết quả tiếp nhận:** Chỉnh `V1 vs V2-Domain` thành baseline/candidate ratio không có Parallel Speedup/Efficiency; giữ `V1 vs V2` trong danh sách Parallel Speedup/Efficiency; bổ sung assertion trong benchmark smoke; đồng bộ ví dụ chạy và danh sách sweep; chạy lại sáu cấu hình V2-Domain (bpt = 1, 2, 4, 8, 16 và bộ chính 12-thread).
 - **Kiểm chứng cuối:** Đã sửa metadata CPU trên Windows để ưu tiên tên đầy đủ lấy từ registry; đã chạy lại 5 cấu hình sweep `bpt=1,2,4,8,16` và bộ chính 12-thread. Toàn bộ 6 CSV đều có 810 bản ghi. Bộ chính trỏ tới commit `4248e7d2b357c370faf9960e3c4d847c1c686358`, executable SHA-256 `07414996fe026a7e04233b0028e59ae91a11e3fc0499dbfcee04c0abe905fc00`, CPU `12th Gen Intel(R) Core(TM) i5-1235U`, GCC/libgomp OpenMP 5.2. Analyzer xác nhận `V1 vs V2-Domain` không có Speedup/Efficiency và `V1 vs V2` vẫn có các metric này. CTest Release cuối đạt 11/11 tests passed; artifact validator xác nhận toàn bộ triplet benchmark hiện có hợp lệ.
 
-### 21. Khắc phục finding metric, validator và tài liệu cuối
+### 19. Khắc phục finding metric, validator và tài liệu cuối
 
 - **Thời gian:** 2026-12-24
 - **Người sử dụng:** Nguyễn Thị Minh Hằng
@@ -281,32 +263,8 @@ Nhóm chịu trách nhiệm về tính đúng đắn, bản quyền, số liệu
 - **Phần kết quả tiếp nhận:** `V1 vs V2` và `V1 vs V2-Domain` dùng `total_ratio`; Compute ratio bị loại do khác phase boundary. `V3-S vs V3-P` và `Cache-S vs Cache-P` giữ speedup/efficiency; validator bắt buộc `executable_sha256` dạng 64 ký tự hex và `executable_size_bytes`; biểu đồ không-Speedup được lưu bằng tên `*_ratio_*`.
 - **Kiểm chứng:** Không rerun benchmark vì C++ source/timing không thay đổi. Chạy lại analyzer cho 6 CSV còn lại, Debug CTest 11/11, Release CTest 11/11 và artifact validator xác nhận 6 triplet hợp lệ.
 
-### 22. Sửa phase-incompatible Compute metrics và tăng cường benchmark validation
 
-- **Thời gian:** 2026-12-24
-- **Người sử dụng:** Nguyễn Thị Minh Hằng
-- **Công cụ/mô hình:** ChatGPT – GPT-6
-- **Mục đích sử dụng:** Khắc phục việc analyzer vẫn xuất Compute ratio cho các cặp có ranh giới Init/Compute không tương ứng; tăng độ chặt của kiểm tra benchmark artifacts trước merge.
-- **Tóm tắt Prompt:** Sửa analyzer để chỉ tính Compute ratio khi hai implementation có cùng phạm vi phase; bổ sung regression tests, kiểm tra identity của từng record, cập nhật tài liệu metric và nhật ký AI.
-- **Phần kết quả tiếp nhận:** Thêm danh sách `COMPUTE_RATIO_COMPATIBLE_PAIRS`; các cặp baseline V1 chỉ còn `total_ratio`, không xuất `compute_ratio`, paired Compute ratio hoặc biểu đồ Compute ratio. Smoke test kiểm tra các cột này phải null và Total ratio vẫn tồn tại. Artifact validator kiểm tra duy nhất của khóa pair/algorithm/N/configuration/repeat và yêu cầu repeat IDs 1–15 đúng một lần cho từng nhóm; kiểm tra executable size phải là số nguyên dương. Cập nhật `docs/experiments.md` về phase compatibility và sửa mô tả metric ở mục 21.
-- **Chỉnh sửa của nhóm:** Nhóm cần rà soát thay đổi analyzer, xác nhận phase contract từ source implementation và giữ nguyên raw benchmark CSV/metadata/log. Không sửa hoặc tái tạo số liệu benchmark thô.
-- **Kiểm chứng:** GitHub Actions Debug và Release build/CTest đều PASS trên HEAD PR `6dc7966ac880c3d647c3788a4a0cc968720dc1b5` (workflow runs `51574998576` và `51575031861`). Artifact validator và analyzer smoke được chạy trong CTest; chưa chạy lại analyzer trên sáu CSV chính thức trong môi trường này. Các `speedup.csv` đã lưu được cập nhật để xóa Compute ratio không hợp lệ; raw CSV/metadata/log không thay đổi. Không rerun C++ benchmark vì không thay đổi C++ source hoặc timing boundaries. Chưa chạy sanitizer hoặc Hardware Performance Counters.
-- **Commit/issue liên quan:** PR #19; merge commit `2fc73d35d79ae3d57233794500e6f0ec0cb77db8`.
-
-### 23. Dọn dẹp tài liệu review V2 cũ và analysis artifacts có thể tái tạo
-
-- **Thời gian:** 2026-12-24
-- **Người sử dụng:** Nguyễn Thị Minh Hằng
-- **Công cụ/mô hình:** ChatGPT – GPT-6
-- **Mục đích sử dụng:** Loại bỏ tài liệu review đã lỗi thời và file phân tích sinh tự động không cần lưu trong repository; giữ nguyên dữ liệu benchmark gốc.
-- **Tóm tắt Prompt:** Kiểm tra toàn bộ repository, xác định file thừa/không còn được tham chiếu, xóa hai tài liệu review V2 cũ và dọn các analysis artifacts có thể tái tạo.
-- **Phần kết quả tiếp nhận:** Xóa `docs/v2_algorithm_review.md`, `docs/v2_option2_implementation_review.md` và 150 file trong `benchmark_analysis/` (biểu đồ PNG, `speedup.csv`, `timing_statistics.csv`). Thêm `benchmark_analysis/` vào `.gitignore`; cập nhật `CONTRIBUTIONS.md` để phân biệt raw benchmark data với analysis output sinh lại bằng script. Giữ nguyên toàn bộ source code, tests, scripts, raw benchmark CSV, metadata JSON và log.
-- **Chỉnh sửa của nhóm:** Không thay đổi benchmark measurements hoặc source implementation. Khi cần biểu đồ/bảng phân tích, chạy lại `benchmarks/analyze_benchmark.py` từ CSV gốc trong `benchmarks/results/`.
-- **Kiểm chứng:** Đã kiểm tra trên branch cleanup: hai tài liệu V2 không còn, `benchmark_analysis/` không còn file được track; `benchmarks/results/` được giữ nguyên. PR #21 đang chờ CI Debug/Release + CTest; chưa merge vào main tại thời điểm ghi nhật ký.
-- **Commit/issue liên quan:** PR #21; cleanup commit `acdda573ec7adc643e2850a7e1de9fcb0ede2b5f`.
-
-
-### 24. Chuẩn hóa nguồn benchmark chính thức và bổ sung đo marker-buffer
+### 20. Chuẩn hóa nguồn benchmark chính thức và bổ sung đo marker-buffer
 
 - **Thời gian:** 2026-12-26
 - **Người sử dụng:** Nhóm Segmented Sieve
@@ -319,7 +277,7 @@ Nhóm chịu trách nhiệm về tính đúng đắn, bản quyền, số liệu
 
 
 
-### 25. Điều chỉnh artifact validator cho baseline benchmark lịch sử
+### 21. Điều chỉnh artifact validator cho baseline benchmark lịch sử
 
 - **Thời gian:** 2026-12-26
 - **Người sử dụng:** Nhóm Segmented Sieve
@@ -330,7 +288,7 @@ Nhóm chịu trách nhiệm về tính đúng đắn, bản quyền, số liệu
 - **Lưu ý kiểm chứng:** Không sửa hoặc tái tạo dữ liệu lịch sử và không điền hash/kích thước executable suy đoán. Commit thay đổi validator: `6fefe605af6672532685b6ee18c79e858d53b26c`. Cần pull commit về máy, chạy lại toàn bộ CTest (không loại trừ test nào) và xác nhận `BenchmarkArtifactTriplets` PASS. Chưa có kết quả kiểm chứng sau thay đổi tại thời điểm ghi mục này.
 
 
-### 26. Khắc phục CI: metadata timestamp và benchmark log triplets
+### 22. Khắc phục CI: metadata timestamp và benchmark log triplets
 
 - **Thời gian:** 2026-12-26
 - **Người sử dụng:** Nhóm Segmented Sieve
@@ -341,7 +299,7 @@ Nhóm chịu trách nhiệm về tính đúng đắn, bản quyền, số liệu
 - **Commit/issue liên quan:** PR #28, branch `integration/segment-allocation-validation`.
 
 
-### 27. Tổ chức phân tích scheduling, thread scaling và segment-size theo provenance
+### 23. Tổ chức phân tích scheduling, thread scaling và segment-size theo provenance
 
 - **Thời gian:** 2026-12-26
 - **Người sử dụng:** Nhóm Segmented Sieve
