@@ -211,12 +211,7 @@ python a1_dot_product/benchmarks/analyze_dot_product.py \
 2. **Chi phí điều phối áp đảo ở $N$ nhỏ:** Tại $N = 10^5$, thời gian tính chỉ $\approx 0{,}12\text{ ms}$, nhỏ hơn chi phí khởi chạy/đồng bộ đội luồng OpenMP nên bản song song chậm hơn bản tuần tự.
 3. **Bão hòa băng thông bộ nhớ chính ở $N$ lớn:** Từ $N = 10^7$ ($152{,}59\text{ MiB}$) đến $5\times 10^7$ ($762{,}94\text{ MiB}$), dữ liệu vượt xa L3 cache ($12\text{ MiB}$). Băng thông hiệu dụng tăng từ $\approx 11{,}5\text{ GB/s}$ ($T=1$) lên mức trần **$\approx 15{,}5\text{–}16{,}4\text{ GB/s}$** ngay tại $T = 4$ (Speedup $\approx 1{,}39\times$), sau đó đi ngang khi tăng lên $T = 8, 12$.
 4. **Hiệu năng tương đương giữa `Static` và `Dynamic` ở chunk lớn:** Vì chi phí tính mỗi phần tử đồng đều và nút thắt nằm ở bộ nhớ chính, hai chính sách `Static` và `Dynamic` với `chunk = 65536` cho tốc độ gần tương đương ở $N \ge 10^7$.
-5. **Biểu đồ PNG đã tạo sẵn cho báo cáo:**
-   - `benchmarks/analysis/threads_sweep/a1_sweep_compute_time_vs_threads.png`
-   - `benchmarks/analysis/threads_sweep/a1_sweep_speedup_vs_threads.png`
-   - `benchmarks/analysis/threads_sweep/a1_sweep_efficiency_vs_threads.png`
-   - `benchmarks/analysis/threads_sweep/a1_sweep_bandwidth_vs_threads.png`
-   - `benchmarks/analysis/schedule_sweep/a1_sweep_schedule_comparison.png`
+5. **Biểu đồ:** PR lưu CSV thô và metadata JSON; các biểu đồ PNG có thể tái sinh bằng `analyze_dot_product.py` theo lệnh ở Mục 3.3. Không coi các ảnh được tạo trên branch cũ là artifact có sẵn trong PR này.
 
 ## Kiểm chứng benchmark độc lập
 Benchmark dùng Kahan compensated summation trên `long double` làm reference độc lập từ cùng vector đầu vào; reference được tính ngoài vùng đo. Mỗi kết quả Seq/OMP được so sánh trực tiếp với reference, không dùng Seq warm-up làm oracle duy nhất. `io_ms = 0` vì không có file I/O trong vùng đo; CSV được ghi sau toàn bộ lượt đo. `total_ms` bao quanh lời gọi thuật toán (Init + Compute), không bao gồm ghi CSV.
