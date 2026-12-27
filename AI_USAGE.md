@@ -357,3 +357,9 @@ Nhóm chịu trách nhiệm về tính đúng đắn, bản quyền, số liệu
 - **Mục đích sử dụng:** Rà soát lỗi còn sót trong script phân tích/plot sau khi CI C++ báo thành công.
 - **Tóm tắt Prompt:** Kiểm tra toàn bộ pipeline V2 scheduling, thread scaling và segment-size; sửa lỗi cú pháp, baseline lookup và tăng kiểm chứng dữ liệu.
 - **Phần kết quả tiếp nhận & Lưu ý kiểm chứng:** Sửa literal `\\n` còn sót trong hai script; sửa khóa tra cứu baseline 1-thread từ chuỗi `"1"` thành số nguyên `1`; bổ sung kiểm tra repeat index đủ 1..15 và không trùng; thêm bước `py_compile`, chạy analyzer và plotting vào CI. Chỉ coi pipeline được xác nhận khi CI mới chạy qua bước này. Không tạo số liệu benchmark mới; dữ liệu 24/12 vẫn bị loại trừ.
+
+
+### A1 – Rà soát PR và chuẩn hóa kiểm chứng
+- **Mục đích sử dụng:** Tách A1 khỏi các artifact A2 bị lẫn trong PR #24 và tăng độ độc lập của kiểm chứng số học.
+- **Tóm tắt Prompt:** Rà soát mergeability, diff, source, tests, benchmark, metadata và CI; tích hợp A1 trên nhánh mới từ main.
+- **Kết quả tiếp nhận & Lưu ý kiểm chứng:** Benchmark dùng Kahan `long double` làm oracle độc lập thay vì Seq warm-up; làm rõ timing contract. Phải chạy lại CI Debug/Release, CTest và benchmark trước khi dùng số liệu mới; các kết quả benchmark cũ vẫn thuộc executable hash cũ.

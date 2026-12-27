@@ -206,3 +206,6 @@ add_test(
         --executable $<TARGET_FILE:sieve_benchmark>
         --analyzer ${PROJECT_SOURCE_DIR}/benchmarks/analyze_benchmark.py
 )
+
+# A1 - Parallel Vector Dot Product (isolated subproject)
+add_subdirectory(a1_dot_product)
