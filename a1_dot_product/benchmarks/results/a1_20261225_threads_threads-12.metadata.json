@@ -1,0 +1,41 @@
+{
+  "timestamp_utc": "2026-12-25T08:17:04.235283+00:00",
+  "commit_hash": "f2aa7cf3dda7283240b36309ece8f76aa57f1db4",
+  "git_branch": "feat/a1-dot-product",
+  "executable_path": "E:\\2026.1\\TTSS\\Project\\parallel-segmented-sieve\\build\\release\\a1_dot_product\\a1_dot_product.exe",
+  "executable_sha256": "311692f7724230d85ce98f4b8225bbb48cbb7ddd28d7aca994fdde8ab029410e",
+  "executable_size_bytes": 111221,
+  "os": "Windows-11-10.0.26300-SP0",
+  "os_name": "Windows",
+  "os_version": "10.0.26300",
+  "cpu_model": "Intel(R) Core(TM) i7-10750H CPU @ 2.60GHz",
+  "cpu_model_source": "Windows registry",
+  "physical_cores": 6,
+  "logical_processors": 12,
+  "ram_bytes": 16945106944,
+  "compiler": "GCC 16.2.0 (MSYS2 UCRT64)",
+  "compiler_flags": "-O3 -DNDEBUG -std=c++17 -fopenmp -Wall -Wextra -Wpedantic",
+  "cxx_standard": "C++17",
+  "build_type": "Release",
+  "openmp_runtime": "GCC libgomp",
+  "openmp_runtime_version": "OpenMP 5.2",
+  "omp_num_threads_env": "unset",
+  "omp_dynamic_env": "FALSE",
+  "requested_threads": 12,
+  "actual_threads_observed": [
+    1,
+    12
+  ],
+  "warmup_count": 1,
+  "repeat_count": 15,
+  "schedule": "static",
+  "chunk_size": 0,
+  "seed": 42,
+  "data_sizes": [
+    100000,
+    1000000,
+    10000000,
+    50000000
+  ],
+  "csv_file": "E:\\2026.1\\TTSS\\Project\\parallel-segmented-sieve\\a1_dot_product\\benchmarks\\results\\a1_20261225_threads_threads-12.csv"
+}

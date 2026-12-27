@@ -44,6 +44,8 @@
 4. Phối hợp kiểm chứng kết quả với các phiên bản Segmented Sieve.
 5. Sửa lỗi trong phạm vi module được phân công và phối hợp cross-review khi tích hợp.
 
+| Bài toán A1 (Code Owner) | `a1_dot_product/` (`dot_product.h`, `dot_product_seq.cpp`, `dot_product_omp.cpp`, `main.cpp`, `tests/`, `benchmarks/`, `README.md`) | Thiết kế và triển khai trọn bộ bài toán chung A1 (tích vô hướng 2 vector tuần tự & OpenMP `reduction` + `schedule(runtime)`), bộ kiểm thử 5 CTest (biên, sai số Kahan `long double`, stress test, smoke), runner benchmark có `executable_sha256`, script thống kê/vẽ biểu đồ Effective Memory Bandwidth (GB/s) và gói bàn giao kỹ thuật cho báo cáo A1 |
+
 ## 3. Thành viên Hiền – Scheduling và Benchmark Execution
 
 | File/module                        | Công việc                                                |
