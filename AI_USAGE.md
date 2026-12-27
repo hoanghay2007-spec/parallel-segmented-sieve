@@ -305,17 +305,59 @@ Nhóm chịu trách nhiệm về tính đúng đắn, bản quyền, số liệu
 - **Kiểm chứng:** Đã kiểm tra trên branch cleanup: hai tài liệu V2 không còn, `benchmark_analysis/` không còn file được track; `benchmarks/results/` được giữ nguyên. PR #21 đang chờ CI Debug/Release + CTest; chưa merge vào main tại thời điểm ghi nhật ký.
 - **Commit/issue liên quan:** PR #21; cleanup commit `acdda573ec7adc643e2850a7e1de9fcb0ede2b5f`.
 
-### 24. Triển khai, kiểm thử và benchmark bài toán chung A1 (Tích vô hướng hai vector)
-- **Thời gian:** 2026-12-25
-- **Người sử dụng:** Phạm Ngọc Đức Anh (`CaCanCu`)
-- **Công cụ/mô hình:** Gemini
-- **Mục đích sử dụng:** Hỗ trợ thiết kế cấu trúc module cô lập `a1_dot_product/` tương thích với CMake/CTest của A2, cài đặt bản tuần tự và OpenMP (`reduction` + `schedule(runtime)`), xây dựng bộ unit test (kiểm tra sai số Kahan `long double`, biên, stress test), benchmark runner có `executable_sha256` và script thống kê/vẽ biểu đồ băng thông bộ nhớ (GB/s).
-- **Tóm tắt Prompt:** Rà soát phân công Code Owner A1 trong tài liệu nhóm và cấu trúc repo `main` (`b84b13b`); tổ chức thư mục `a1_dot_product/` không xung đột `BenchmarkArtifactTriplets` của A2; tạo interface, code tuần tự/OpenMP, CLI, test, runner, analyzer và README bàn giao kỹ thuật.
-- **Kết quả tiếp nhận:** Mã nguồn trong `a1_dot_product/` (`include/dot_product.h`, `src/*.cpp`, `tests/*`, `benchmarks/*.py`, `CMakeLists.txt`, `README.md`).
-- **Phần đã sử dụng:** Toàn bộ cấu trúc mã nguồn, test và script benchmark/phân tích sau khi tự rà soát và chạy thực tế.
-- **Chỉnh sửa của nhóm:** Chốt bộ kích thước $N \in \{10^5, 10^6, 10^7, 5\times 10^7\}$ phù hợp giới hạn RAM 8–16 GB; xử lý lỗi tên tệp khi tạo file cục bộ và rà soát đầy đủ nội dung `run_benchmark.py` trước khi đo thật; đối chiếu toàn bộ số liệu bảng trong `README.md` với kết quả chạy thực tế.
-- **Kiểm chứng:** Biên dịch sạch 0 cảnh báo (`-Wall -Wextra -Wpedantic`, GCC 16.2.0 MSYS2 UCRT64, C++17, OpenMP 5.2); CTest đạt **17/17 Passed** (12 test A2 + 5 test A1) ở cả Debug (`33.61 s`) và Release (`30.07 s`) và **5/5 Passed** khi build độc lập; thực thi thật 7 cấu hình benchmark (5 mức threads + 2 mức schedule, 15 repeats/cấu hình, 100% bản ghi `valid == 1`, sai số tương đối $\le 2.79 \times 10^{-13}$), sinh đầy đủ CSV, metadata JSON (`executable_sha256`), log và 5 biểu đồ PNG.
-- **Commit/issue liên quan:** Nhánh `feat/a1-dot-product` (commits `24d34c3`, `a346c8e`, `f2aa7cf` và các commit kết quả/tài liệu tiếp theo).
+
+### 24. Chuẩn hóa nguồn benchmark chính thức và bổ sung đo marker-buffer
+
+- **Thời gian:** 2026-12-26
+- **Người sử dụng:** Nhóm Segmented Sieve
+- **Công cụ/mô hình:** ChatGPT – GPT-6
+- **Mục đích sử dụng:** Tách bộ dữ liệu benchmark chính thức ngày 22/12 khỏi các lần chạy 24/12; mở rộng sweep segment size và đo riêng chi phí cấp phát/khởi tạo marker buffer.
+- **Tóm tắt Prompt:** Giữ dữ liệu 22/12 làm baseline chính thức, loại dữ liệu 24/12 khỏi phân tích báo cáo nhưng không xóa raw artifacts; bổ sung segment sizes 1, 4, 8, 16, 32, 64, 128 KiB, 1 MiB và 4 MiB; đo allocation riêng và cập nhật analyzer.
+- **Phần kết quả tiếp nhận:** Tạo branch `work/a2-benchmark-cleanup-segment-allocation`; thêm `benchmarks/results/RESULTS_POLICY.md`; sao chép CSV/metadata/log baseline 22/12 từ branch `benchmark/final-rerun-20261222`; cập nhật default segment sweep; thêm các trường `marker_alloc_ms`, `marker_init_ms`, `marker_alloc_count`, `marker_reuse_count` vào `SieveResult` và benchmark CSV; cập nhật analyzer để sinh thống kê/biểu đồ allocation và initialization.
+- **Lưu ý kiểm chứng:** `marker_alloc_ms` đo thời gian bên trong `vector::reserve()`; `marker_init_ms` đo `vector::resize(..., 0)`. Với V3-P, hai thời lượng là tổng worker operation time, không phải wall-clock latency. Cache-P cấp phát buffer trước vòng OpenMP và reuse theo worker; số buffer cấp phát phản ánh requested workers, còn reuse count dùng actual team size. `resize` và `reserve` không tách tuyệt đối chi phí allocator với page commitment trên mọi OS. Các thao tác `std::fill` để reset buffer ở mỗi segment của Cache vẫn nằm trong Compute và chưa được đo thành metric riêng. Chưa chạy build, CTest hoặc benchmark trên máy Windows của nhóm; không có số liệu/biểu đồ mới được tạo. Cần kiểm thử Debug/Release, correctness tests và chạy benchmark thật trước khi dùng kết quả.
+- **Commit/issue liên quan:** Branch `work/a2-benchmark-cleanup-segment-allocation`; các commit được ghi trong Git history của branch.
+
+
+
+### 25. Điều chỉnh artifact validator cho baseline benchmark lịch sử
+
+- **Thời gian:** 2026-12-26
+- **Người sử dụng:** Nhóm Segmented Sieve
+- **Công cụ/mô hình:** ChatGPT – GPT-6
+- **Mục đích sử dụng:** Khắc phục lỗi CTest `BenchmarkArtifactTriplets` do metadata baseline ngày 22/12 không có hai trường executable provenance được bổ sung ở schema mới.
+- **Tóm tắt Prompt:** Giữ nguyên CSV/metadata/log baseline 22/12; chỉ tạo ngoại lệ validator cho đúng artifact lịch sử, không nới lỏng kiểm tra các benchmark mới.
+- **Phần kết quả tiếp nhận:** Sửa `tests/verify_benchmark_artifacts.py`: chỉ nhận diện ngoại lệ khi CSV có tên `rerun_20261222_final.csv` và `commit_hash` đúng bằng `8d9fa921488b4d9abc533416ad0cc7a2280db9a6`. Với đúng baseline này, validator không bắt buộc `executable_sha256` và `executable_size_bytes`; nếu một trong hai trường hiện diện thì vẫn kiểm tra định dạng/giá trị. Tất cả artifact khác vẫn bắt buộc đủ hai trường.
+- **Lưu ý kiểm chứng:** Không sửa hoặc tái tạo dữ liệu lịch sử và không điền hash/kích thước executable suy đoán. Commit thay đổi validator: `6fefe605af6672532685b6ee18c79e858d53b26c`. Cần pull commit về máy, chạy lại toàn bộ CTest (không loại trừ test nào) và xác nhận `BenchmarkArtifactTriplets` PASS. Chưa có kết quả kiểm chứng sau thay đổi tại thời điểm ghi mục này.
+
+
+### 26. Khắc phục CI: metadata timestamp và benchmark log triplets
+
+- **Thời gian:** 2026-12-26
+- **Người sử dụng:** Nhóm Segmented Sieve
+- **Công cụ/mô hình:** ChatGPT – GPT-6
+- **Mục đích sử dụng:** Sửa hai lỗi CTest trên GitHub Actions Debug/Release trong PR #28.
+- **Tóm tắt Prompt:** Bổ sung validation ISO-8601 có timezone cho metadata benchmark và phục hồi các log gốc tương ứng với 9 CSV segment sweep ngày 26/12.
+- **Phần kết quả tiếp nhận & Lưu ý kiểm chứng:** Cập nhật `benchmarks/analyze_benchmark.py` để parse `timestamp_utc` bằng `datetime.fromisoformat`, chấp nhận hậu tố `Z` và từ chối timestamp sai định dạng hoặc thiếu timezone. Bổ sung 9 file `.log` nguyên bản từ branch benchmark nguồn vào `benchmarks/results/`, không tạo log giả và không thay đổi CSV/metadata. Cần CI Debug/Release chạy lại toàn bộ CTest; đặc biệt xác nhận `AnalyzerRejectsMalformedMetadata` và `BenchmarkArtifactTriplets` PASS. Chưa có kết quả CI sau commit tại thời điểm ghi mục này.
+- **Commit/issue liên quan:** PR #28, branch `integration/segment-allocation-validation`.
+
+
+### 27. Tổ chức phân tích scheduling, thread scaling và segment-size theo provenance
+
+- **Thời gian:** 2026-12-26
+- **Người sử dụng:** Nhóm Segmented Sieve
+- **Công cụ/mô hình:** ChatGPT – GPT-6
+- **Mục đích sử dụng:** Xây dựng pipeline phân tích các benchmark scheduling, thread scaling và segment-size theo đúng phạm vi dữ liệu đã thống nhất.
+- **Tóm tắt Prompt:** Chỉ dùng V2 baseline, scheduling và thread scaling ngày 22/12; ghép segment-size ngày 22/12 với các segment bổ sung ngày 26/12; tuyệt đối loại ngày 24/12.
+- **Phần kết quả tiếp nhận:** Thêm `benchmarks/analysis/analyze_campaign_comparison.py`, `plot_campaign_comparison.py` và tài liệu `campaign_comparison/README.md`. Sao chép CSV, log và metadata gốc ngày 22/12 vào `benchmarks/results/campaign_20261222/`. Pipeline xuất thống kê Median, Min/Max, Q1/Q3, IQR, Std; tách Init/Compute/I/O/Total; tính speedup/efficiency thread scaling V2 dựa trên baseline V2 một luồng và actual thread count. Segment-size giữ campaign ngày 22/12 và 26/12 thành hai nhóm độc lập, không gộp repetitions.
+- **Lưu ý kiểm chứng:** Không sử dụng dữ liệu ngày 24/12. Hai campaign segment-size khác schedule/chunk/provenance nên không được kết luận khác biệt thời gian chỉ do segment size. Không có số liệu mới được tự tạo. Cần chạy script phân tích và plotting trên checkout đầy đủ, kiểm tra output CSV/PNG, sau đó đối chiếu các summary với raw CSV. CI Debug/Release không thay thế việc chạy pipeline phân tích dữ liệu.
+- **Commit/issue liên quan:** PR #29, branch `analysis/scheduling-thread-scaling-segment-merged`.
+
+
+## 2026-12-26 — Sửa và bổ sung kiểm chứng pipeline phân tích campaign (PR #29)
+- **Mục đích sử dụng:** Rà soát lỗi còn sót trong script phân tích/plot sau khi CI C++ báo thành công.
+- **Tóm tắt Prompt:** Kiểm tra toàn bộ pipeline V2 scheduling, thread scaling và segment-size; sửa lỗi cú pháp, baseline lookup và tăng kiểm chứng dữ liệu.
+- **Phần kết quả tiếp nhận & Lưu ý kiểm chứng:** Sửa literal `\\n` còn sót trong hai script; sửa khóa tra cứu baseline 1-thread từ chuỗi `"1"` thành số nguyên `1`; bổ sung kiểm tra repeat index đủ 1..15 và không trùng; thêm bước `py_compile`, chạy analyzer và plotting vào CI. Chỉ coi pipeline được xác nhận khi CI mới chạy qua bước này. Không tạo số liệu benchmark mới; dữ liệu 24/12 vẫn bị loại trừ.
+
 
 ### A1 – Rà soát PR và chuẩn hóa kiểm chứng
 - **Mục đích sử dụng:** Tách A1 khỏi các artifact A2 bị lẫn trong PR #24 và tăng độ độc lập của kiểm chứng số học.
